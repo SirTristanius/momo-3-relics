@@ -47,6 +47,21 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Doors clear their doorway cells and carve a forecourt (`court`, `courtW` per door). After changing doors run
   `tools/door_bypass_check.py` so no forecourt opens a way around a locked door.
 
+### Natural terrain (not in Petal Meadow)
+- `roughChunk` (in `buildChunk`, visual only): exposed faces of natural block types (`ROCKT`) get clustered pockets and
+  lumps (`rnz` noise), top rims get chipped and wall tops get small heaps. Collision stays on the block grid.
+- `roughTerrain` (in `loadLevel` after `LF.build`): off-route wall columns get jagged tops, only ever raised; rooms,
+  mazes, doors, platforms, pads, the ring, the shaft and trees are left alone.
+- Maze walls are 3–4 blocks high (`LF.mzh`, never below 3 so Momo cannot climb out). Dunes feature walls/floors are sand.
+- Nothing should look built unless it is a building: keep new walls, mazes and pits natural.
+
+### Difficulty and drops
+- `SET.diff` = easy/normal/hard/heroic (`DIFS`): enemy health (`spawnEnemy`), damage per hit (`hurt`) and hearts
+  (`maxHP()`, use it instead of `HERO[..].hp`). Chosen on the start card (`#sdiff`) or in the Esc settings; `setDiff`
+  rescales living enemies and your hearts.
+- Gear drops favour weapons (`pickW`: 60% while one is missing); ordinary foes drop a missing weapon 4% of the time
+  (elites 50%); chest and mini-boss gear chances are higher.
+
 ### Mazes and invisible fences
 - Maze wall blocks (type 31) are drawn as the ground around them: `MAZEL[theme]=[top,body]` block types, used by
   `blockVox` and by the moving `mwall_<theme>` models.

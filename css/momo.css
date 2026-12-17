@@ -111,6 +111,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .sr b{font:700 17px 'Pixelify Sans',sans-serif;color:#ece6f4;letter-spacing:.5px}
 .sr small{grid-column:2/-1;color:#8a8298;font:500 13px/1.3 'Pixelify Sans',sans-serif}
 .sopt{display:flex;gap:6px;flex-wrap:wrap}
+.sdiff{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:4px 0 14px}.sdiff b{font:700 16px 'Pixelify Sans',sans-serif;color:#ece6f4}.sdiff small{flex-basis:100%;color:#8a8298;font:500 13px/1.3 'Pixelify Sans',sans-serif}
 .sopt button{min-height:34px;padding:0 14px;border:0;border-radius:0;background:#24212d;color:#b8b0c8;font:700 15px 'Pixelify Sans',sans-serif;box-shadow:inset 0 -3px 0 #14121a,0 0 0 2px #070609;cursor:pointer}
 .sopt button:hover{background:#2e2a38;color:#ece6f4}
 .sopt button[aria-pressed=true]{background:#3a3546;color:#ffd34e;box-shadow:inset 0 -3px 0 #ffd34e,0 0 0 2px #070609}
