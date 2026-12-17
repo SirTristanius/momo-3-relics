@@ -51,8 +51,14 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - `roughChunk` (in `buildChunk`, visual only): exposed faces of natural block types (`ROCKT`) get clustered pockets and
   lumps (`rnz` noise), top rims get chipped and wall tops get small heaps. Collision stays on the block grid.
 - `roughTerrain` (in `loadLevel` after `LF.build`): off-route wall columns get jagged tops, only ever raised; rooms,
-  mazes, doors, platforms, pads, the ring, the shaft and trees are left alone.
-- Maze walls are 3–4 blocks high (`LF.mzh`, never below 3 so Momo cannot climb out). Dunes feature walls/floors are sand.
+  mazes, doors, platforms, pads, the ring, the shaft and trees are left alone (`natKeep`).
+- `erodeEdges` (after `roughTerrain`): no sheer straight drops. Rock behind every cliff foot (a walkable cell or water
+  with a neighbour 3+ higher; never pits) is lowered by distance from the foot: 1 above the floor at the edge, then
+  rough noisy steps up to the old top; ~20% stays as steep crags. Never touches the path corridor (CELL d ≤ r+0.5),
+  door flanks, mazes, platform paths (+2), pad targets, the ring, the shaft, cracks or trees (`natKeep(false,true)`).
+  Every eroded column is marked in `ERO` and fenced from its surface: the slopes are scenery, never a new path.
+- Maze walls are 3–5 blocks high (`LF.mzh`); the outer wall steps down to 2–3 beside entrances and rises to meet higher
+  ground outside (`m.hb`). Every maze wall (A, B and #) is fenced from its top, so none can be walked on. Dunes feature walls/floors are sand.
 - Nothing should look built unless it is a building: keep new walls, mazes and pits natural.
 
 ### Difficulty and drops
@@ -71,7 +77,12 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   platforms, lock-ins, the shaft and the cells of objects. Spots only Rook reaches, and off-route spots 2+ blocks above
   the route floor, get a player-only invisible wall `FLO..FHI` (to far above jump height). Maze walls are always fenced
   from 3 blocks above the maze floor. `hits()` checks `LF.fenceHit` for the player only; enemies, camera and items ignore it.
-- Cells holding an object are never fenced. After changing terrain or features run `tools/fence_check.py`.
+- Also fenced: eroded rock (`ERO`), door side walls 2+ above the door floor, the bramble ring. A door's playable zone
+  (±7) only includes ground at most 3 above its floor. A second pass with all doors closed fences every spot Rook
+  could reach by a 3-block climb that Momo cannot reach yet (never path corridor cells).
+- Gap jumps in the reachability model: up to 6 cells at the same height or lower, up to 4 cells landing 1 higher.
+- Cells holding an object are never fenced. After changing terrain, doors or features run `tools/fence_check.py`,
+  `tools/door_bypass3d.py` and `tools/reach_all.py` (both with `BASE=` an older build's index.html to compare).
 
 ### Rendering & settings
 - WebGL renderer with a software fallback (`SOFT`). Particles are drawn in one batch (`ptBatch`).
@@ -103,7 +114,10 @@ Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's b
 - `tools/regression.py` – loads every world with several weapons, then every viewer tab and light in `models.html`.
 - Model-view tests (`door_models`, `lineup_shot`, `weapon_still`, the first half of `mossjaw_fight`) open `models.html`.
 - `tools/doors_open.py`, `tools/keydoors_walk.py` – every door opens and can be walked through.
-- `tools/door_bypass_check.py` – reachability with all doors closed (set `BASE=path/to/old.html` to compare).
+- `tools/door_bypass_check.py` – quick 2D reachability with all doors closed (`BASE=` to compare).
+- `tools/door_bypass3d.py` – 3D standing-spot check with doors closed and fences, Momo and Rook: no new way around a door.
+- `tools/reach_all.py` – doors open, mazes lowered: Momo can still reach every chest, key, lever, plate, cage, heart,
+  checkpoint and the arena (`BASE=` to only fail on things that were reachable before).
 - `tools/fence_check.py` – Rook cannot get onto maze walls or fenced walls (and can without fences); no object inside a fence.
 - `tools/run_save.py` – save mid-world, reload, Continue: position, boss health, doors, chests… come back.
 - `tools/mossjaw_fight.py`, `tools/settings_box.py`, `tools/loadout_stability.py`, `tools/water_load.py`,

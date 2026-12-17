@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 JS="""(()=>{const G=__vox.G,gg=__vox.gget;const [W,L,LH]=__vox.dims(),SH=t=>!(!t||t===6||t===9||t===15||t===30),BS=6;const hh=(x,z)=>{for(let y=LH-1;y>=0;y--){const t=gg(x,y,z);if(t===30||(t&&SH(t)))return y+1;}return 0;};
 const H=new Int16Array(W*L);for(let z=0;z<L;z++)for(let x=0;x<W;x++)H[z*W+x]=hh(x,z);
 const sx=Math.floor(G.p.x/BS),sz=Math.floor(G.p.z/BS);const seen=new Uint8Array(W*L);const q=[sz*W+sx];seen[q[0]]=1;
-while(q.length){const c=q.pop(),x=c%W,z=(c/W)|0;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=W||nz>=L)continue;const n=nz*W+nx;if(seen[n])continue;if(H[n]<=0||H[n]>H[c]+2)continue;seen[n]=1;q.push(n);}}
+while(q.length){const c=q.pop(),x=c%W,z=(c/W)|0;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=W||nz>=L)continue;const n=nz*W+nx;if(seen[n])continue;if(H[n]<=0||H[n]>H[c]+2)continue;if(window.FLO&&FLO[n]&&FLO[n]<=H[n]+1&&FHI[n]>H[n])continue; /* invisible borders block like in the game */seen[n]=1;q.push(n);}}
 let cnt=0;for(const v of seen)cnt+=v;const out={cnt,doors:{},W,seen:Array.from(seen).join('')};
 for(const d of G.lf.doors){if(d.state!=='closed')continue;const r=[];for(const sd of [-1,1]){const k=3,cx=d.ax==='x'?d.c[0]:d.c[0]+sd*k,cz=d.ax==='x'?d.c[1]+sd*k:d.c[1];r.push(seen[cz*W+cx]);}out.doors[d.id]=r;}return out;})()"""
 async def run(pg,f):

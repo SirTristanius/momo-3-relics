@@ -877,7 +877,7 @@ function outH(x,z){const k=(x+64)*8192+(z+64);let h=OUTH.get(k);if(h!==undefined
  h=dist<=2?-1:Math.min(LH-2,top+3+Math.floor((dist-2)/3)+hx(x,z,77)%3+(THEME==='mine'?2:0));OUTH.set(k,h);return h;}
 function outT(x,y,z){const h=outH(x,z);if(h<0){const t=GR[gi(clamp(x,0,LW-1),y,clamp(z,0,LL-1))];return t===5||t===15?0:t;}
  if(y>=h)return 0;const mine=THEME==='mine';if(mine)return 14;if(THEME==='crystal')return 21;if(THEME==='dunes')return y>=h-1?25:26;if(THEME==='thorn')return y>=h-3?16:3;const dep=h-1-y;return dep===0?1:dep<=2?2:(hx(x,y,z)%5===0?10:3);}
-function loadLevel(n){LVL=n;ROUTE=[ROUTE0,ROUTE1,ROUTE2,ROUTE3,ROUTE4,ROUTE5][n];THEME=['meadow','meadow','mine','thorn','crystal','dunes'][n];LL=[112,292,300,290,480,312][n];LW=n===5?92:n===2?96:60;OUTON=false;OUTH=new Map();GR=new Uint8Array(LW*LH*LL);FALL=new Uint8Array(LW*LL);buildLevel();if(LF)LF.build();roughTerrain();initChunks();}
+function loadLevel(n){LVL=n;ROUTE=[ROUTE0,ROUTE1,ROUTE2,ROUTE3,ROUTE4,ROUTE5][n];THEME=['meadow','meadow','mine','thorn','crystal','dunes'][n];LL=[112,292,300,290,480,312][n];LW=n===5?92:n===2?96:60;OUTON=false;OUTH=new Map();GR=new Uint8Array(LW*LH*LL);FALL=new Uint8Array(LW*LL);buildLevel();if(LF)LF.build();roughTerrain();erodeEdges();initChunks();}
 let DFN5=null;
 function LFT(x,z,s,d,hi,edge){const mn=THEME==='mine',base=mn?14:3,flr=mn?13:19,wallT=mn?14:16,col=(H,top)=>{for(let y=0;y<H;y++)gset(x,y,z,y===H-1?top:base);};
  if(DFN5&&s.kind!=='arena'){let F=null,df=0;for(const n of DFN5){const q=Math.hypot(x-n[0],z-n[1]);if(q<=n[3]+3){F=n;df=q;break;}}
@@ -1122,15 +1122,38 @@ function roughChunk(v,bx0,bz0,bx1,bz1){if(THEME==='meadow')return;
     if(rim&&n<.42){v.a[i]=0;continue;}
     if(wallTop&&n>.68){const o=ix(v,X,Y+1,Z);if(o>=0&&!v.a[o])v.a[o]=v.a[i];if(n>.8){const o2=ix(v,X,Y+2,Z);if(o2>=0&&!v.a[o2])v.a[o2]=v.a[i];}}}}}}
 // block level: off-route walls get jagged, uneven tops (only ever raised, so no new way out opens)
-function roughTerrain(){if(THEME==='meadow'||!CELL)return;const S=LF.spec||{},keep=new Set(),k=(x,z)=>x+','+z,area=(x0,z0,x1,z1)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)keep.add(k(x,z));};
+function natKeep(rooms,tight){const M=tight?0:2;const S=LF.spec||{},keep=new Set(),k=(x,z)=>x+','+z,area=(x0,z0,x1,z1)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)keep.add(k(x,z));};
  for(const t of TREES)keep.add(k(Math.floor(t[0]/BS),Math.floor(t[2]/BS)));
- for(const r of S.rooms||[])area(r.x0-2,r.z0-2,r.x1+2,r.z1+2);
- for(const m of S.mazes||[])area(m.x0-2,m.z0-2,m.x0+m.rows[0].length+1,m.z0+m.rows.length+1);
- for(const d of S.doors||[])area(d.c[0]-9,d.c[1]-9,d.c[0]+9,d.c[1]+9);
- for(const p of S.plats||[])for(const e of [p.a,p.b])area(e[0]-3,e[1]-3,e[0]+3,e[1]+3);
+ if(rooms)for(const r of S.rooms||[])area(r.x0-2,r.z0-2,r.x1+2,r.z1+2);
+ for(const m of S.mazes||[])area(m.x0-M,m.z0-M,m.x0+m.rows[0].length-1+M,m.z0+m.rows.length-1+M);
+ for(const d of S.doors||[]){if(tight){const a=Math.ceil((d.w||3)/2)+(d.fl??d.flank??3)+1;area(d.c[0]-(d.ax==='x'?a:2),d.c[1]-(d.ax==='x'?2:a),d.c[0]+(d.ax==='x'?a:2),d.c[1]+(d.ax==='x'?2:a));}else area(d.c[0]-9,d.c[1]-9,d.c[0]+9,d.c[1]+9);}
+ for(const p of S.plats||[]){for(const e of [p.a,p.b]){const r=tight?1:3;area(e[0]-r,e[1]-r,e[0]+r,e[1]+r);}const n=Math.ceil(Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1]))*2+2;for(let q=0;q<=n;q++){const x=Math.round(p.a[0]+(p.b[0]-p.a[0])*q/n),z=Math.round(p.a[1]+(p.b[1]-p.a[1])*q/n);area(x-2,z-2,x+2,z+2);}}
  for(const p of S.pads||[]){area(p.c[0]-2,p.c[1]-2,p.c[0]+2,p.c[1]+2);area(p.to[0]-3,p.to[1]-3,p.to[0]+3,p.to[1]+3);}
  if(S.ring){const g=S.ring;area(Math.floor(g.c[0]-g.r1-3),Math.floor(g.c[1]-g.r1-3),Math.ceil(g.c[0]+g.r1+3),Math.ceil(g.c[1]+g.r1+3));}
  if(SHAFT)area(SHAFT.x-SHAFT.R-2,SHAFT.z-SHAFT.R-2,SHAFT.x+SHAFT.R+2,SHAFT.z+SHAFT.R+2);
+ for(const c of S.cracks||[])for(const [x,z] of c.cells||[])area(x-2,z-2,x+2,z+2);
+ return {keep,k};}
+// cliffs: no sheer, straight drops. Rock behind every cliff foot is reshaped by its distance from the foot: one block
+// above the floor at the edge, then rising in rough, noisy steps to the old top (some crags stay steep). Only ever
+// lowers rock; never pits, keep zones or trees. Off-route slopes cannot be climbed: LF.fence fences them.
+var ERO=null;
+function erodeEdges(){window.__eroC=[];ERO=new Uint8Array(LW*LL);if(THEME==='meadow'||!CELL)return;const {keep,k}=natKeep(false,true),W=LW,L=LL,N=W*L;
+ const surf=(x,z)=>{for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t&&(t===9||SH(t)))return y+1;}return 0;},D4=[[1,0],[-1,0],[0,1],[0,-1]];
+ const T=new Int16Array(N);for(let z=0;z<L;z++)for(let x=0;x<W;x++)T[z*W+x]=surf(x,z);
+ const dist=new Int8Array(N).fill(-1),base=new Int16Array(N),q=[];
+ // cliff feet: walkable cells (not pits) with a neighbour at least 3 blocks higher
+ for(let z=1;z<L-1;z++)for(let x=1;x<W-1;x++){const c=z*W+x,h=T[c];if(h<=0)continue;const C=CELL[c];if(C&&C.s&&h<Math.floor(C.s.h)-1&&gget(x,h-1,z)!==9)continue;
+  if(D4.some(([dx,dz])=>T[c+dz*W+dx]-h>=3)){dist[c]=0;base[c]=h;q.push(c);}}
+ for(let i=0;i<q.length;i++){const c=q[i],x=c%W,z=(c/W)|0;if(dist[c]>=4)continue;
+  for(const [dx,dz] of D4){const nx=x+dx,nz=z+dz;if(nx<1||nz<1||nx>=W-1||nz>=L-1)continue;const n=nz*W+nx;if(dist[n]>=0||T[n]-base[c]<3)continue;dist[n]=dist[c]+1;base[n]=base[c];q.push(n);}}
+ if(window.__eroDbgOn)window.__eroDbg={dist,base,T,keep:[...keep]};
+ let changed=0;
+ for(let c=0;c<N;c++){if(dist[c]<1)continue;const x=c%W,z=(c/W)|0;if(keep.has(k(x,z)))continue;const Cc=CELL[c];if(Cc&&Cc.s&&Cc.d<=Cc.s.r+.5)continue;/* the path itself is never cut */const Tw=T[c],tt=gget(x,Tw-1,z);if(!ROCKT.has(tt))continue;
+  if(rnz(x,z,61,3)>.8)continue; // a few steep crags stay
+  const target=base[c]+1+Math.floor((dist[c]-1)*1.7+rnz(x,z,57,2.2)*2.2);if(target>=Tw)continue;
+  const body=gget(x,Math.max(0,Tw-2),z)||tt;for(let y=target;y<Tw;y++)gset(x,y,z,0);gset(x,target-1,z,tt);if(target>1&&!SH(gget(x,target-2,z)))gset(x,target-2,z,body);changed++;ERO[c]=1;if(window.__eroDbgOn)window.__eroC.push([x,z,Tw-target]);}
+ window.__eroN=changed;}
+function roughTerrain(){if(THEME==='meadow'||!CELL)return;const {keep,k}=natKeep(true);
  for(let z=1;z<LL-1;z++)for(let x=1;x<LW-1;x++){const C=CELL[z*LW+x];if(!C||!C.s||C.d<=C.s.r+.6||keep.has(k(x,z)))continue;
   let top=-1;for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t){top=y;break;}}if(top<0)continue;const tt=gget(x,top,z);if(!ROCKT.has(tt)||top+1<Math.floor(C.s.h)+3)continue;
   const n=rnz(x,z,77,2.6),add=(hx(x,z,91)%41===0?3:0)+(n>.7?2:n>.5?1:0);if(!add)continue;const body=gget(x,top-1,z)||tt;
@@ -3228,13 +3251,13 @@ LF.base=()=>({dunes:26,crystal:21,mine:14,thorn:3}[LF.th()]);LF.wall=()=>({dunes
 // Reachability runs over standing spots (x,z,y). FLO/FHI[z*LW+x] = fenced block range (0 = none). Only the player collides.
 var FLO=null,FHI=null;
 LF.CLIMB={momo:2,rook:4};
-LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;FLO=new Uint16Array(N);FHI=new Uint16Array(N);LF.fenceN=0;LF.fenceSkip=[];if(!(G.lvl>1))return; // Petal Meadow (1) is left as it is
+LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;FLO=new Uint16Array(N);FHI=new Uint16Array(N);const FW=window.__FW=new Uint8Array(N);LF.fenceN=0;LF.fenceSkip=[];if(!(G.lvl>1))return; // Petal Meadow (1) is left as it is
  const idx=(x,z)=>z*W+x,inb=(x,z)=>x>=0&&z>=0&&x<W&&z<L;
  // treat doors as open, cracks as broken and maze walls as lowered: all of them open up eventually
  const open=new Set(),ok=(x,y,z)=>x+','+y+','+z;
  for(const m of Lf?Lf.mazes:[])m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='A'||row[i]==='B')for(let y=m.y;y<m.y+LF.mzh(m,i,j);y++)open.add(ok(m.x0+i,y,m.z0+j));});
  for(const k of Lf?Lf.cracks:[])for(const [x,z] of k.cells)for(let y=k.y;y<k.y+3;y++)open.add(ok(x,y,z));
- const T=(x,y,z)=>{if(y<0)return 3;if(y>=LH)return 0;const t=gget(x,y,z);return !t||t===30||(open.size&&open.has(ok(x,y,z)))?0:t;};
+ let CLOSED=false;const T=(x,y,z)=>{if(y<0)return 3;if(y>=LH)return 0;const t=gget(x,y,z);if(CLOSED)return t;return !t||t===30||(open.size&&open.has(ok(x,y,z)))?0:t;};
  const solid=(x,y,z)=>{const t=T(x,y,z);return t&&t!==9&&SH(t)>0;},air=(x,y,z)=>{const t=T(x,y,z);return !t||t===9&&false||!SH(t)&&t!==9;};
  // extra floors: moving platforms and crumbling tiles
  const xf=new Set(),nearPlat=new Set();
@@ -3248,7 +3271,9 @@ LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;FLO=new Uint16Array(N);FHI=new Uint1
  for(const r of S.rooms||[])for(let z=r.z0-1;z<=r.z1+1;z++)for(let x=r.x0-1;x<=r.x1+1;x++)des(x,z);
  for(const m of Lf?Lf.mazes:[])for(let j=-1;j<=m.rows.length;j++)for(let i=-1;i<=m.rows[0].length;i++)des(m.x0+i,m.z0+j);
  for(const k of Lf?Lf.cracks:[])for(const [x,z] of k.cells)des(x,z,1);
- for(const d of Lf?Lf.doors:[])for(const [x,z] of d.cells)des(x,z,7);
+ // doors: only the low ground around them (forecourts) is playable, not the rock beside them
+ const ctop=(x,z)=>{for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t&&t!==30&&SH(t))return y+1;}return 0;};
+ for(const d of Lf?Lf.doors:[])for(const [x0,z0] of d.cells)for(let dz=-7;dz<=7;dz++)for(let dx=-7;dx<=7;dx++){const x=x0+dx,z=z0+dz;if(inb(x,z)&&ctop(x,z)<=d.y0+3)DES[idx(x,z)]=1;}
  for(const pd of Lf?Lf.pads:[]){desW(pd.x,pd.z,2);des(pd.to[0],pd.to[1],2);}
  for(const li of Lf?Lf.lockins:[])desW(li.x,li.z,Math.ceil(li.R/BS));
  for(const k of xf){const [x,,z]=k.split(',').map(Number);des(x,z,1);}
@@ -3256,7 +3281,8 @@ LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;FLO=new Uint16Array(N);FHI=new Uint1
  for(const o of [...G.chests,...G.carts,...(Lf?[...Lf.levers,...Lf.plates,...Lf.items,...Lf.hearts,...Lf.cages]:[])])desW(o.x,o.z,1);
  if(SHAFT)des(Math.floor(SHAFT.x),Math.floor(SHAFT.z),Math.ceil(SHAFT.R)+1);
  const wet=(x,y,z)=>T(x,y-1,z)===9;
- const stand=(x,y,z)=>inb(x,z)&&y>0&&y<LH&&air(x,y,z)&&air(x,y+1,z)&&(solid(x,y-1,z)||wet(x,y,z)&&!(T(x,y,z)===9)||xf.has(ok(x,y,z)));
+ const fz=(x,y,z)=>{if(!CLOSED)return false;const c=idx(x,z);return FLO[c]&&y+1.7>FLO[c]&&y<FHI[c];};
+ const stand=(x,y,z)=>inb(x,z)&&y>0&&y<LH&&!fz(x,y,z)&&air(x,y,z)&&air(x,y+1,z)&&(solid(x,y-1,z)||wet(x,y,z)&&!(T(x,y,z)===9)||xf.has(ok(x,y,z)));
  const fall=(x,z,y)=>{for(let yy=y;yy>0;yy--){if(!air(x,yy,z)&&!(T(x,yy,z)===9))return -1;if(stand(x,yy,z))return yy;}return -1;};
  // one-way links: launch pads and minecart rails (from any spot in the cell)
  const links=new Map(),link=(a,b)=>{if(!links.has(a))links.set(a,[]);links.get(a).push(b);};
@@ -3270,7 +3296,7 @@ LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;FLO=new Uint16Array(N);FHI=new Uint1
     if(dx&&dz&&!(air(x+dx,y,z)&&air(x+dx,y+1,z))&&!(air(x,y,z+dz)&&air(x,y+1,z+dz)))continue;
     if(air(nx,y,nz)&&air(nx,y+1,nz)){const ny=fall(nx,nz,y);if(ny>0)push(nx,nz,ny,'walk');
      // jump or glide across a gap of up to 8 cells onto ground no higher than one block up
-     if(ny<y-1)for(let g=2;g<=8;g++){const gx=x+dx*g,gz=z+dz*g;if(!inb(gx,gz))break;if(!(air(gx,y+1,gz)&&air(gx,y+2,gz)))break;let hit=-1;for(const yy of [y+1,y,y-1])if(stand(gx,yy,gz)){hit=yy;break;}if(hit>0){if(hit<=y||upOk(gx,gz))push(gx,gz,hit,'gap');break;}}}
+     if(ny<y-1)for(let g=2;g<=6;g++){const gx=x+dx*g,gz=z+dz*g;if(!inb(gx,gz))break;if(!(air(gx,y+1,gz)&&air(gx,y+2,gz)))break;let hit=-1;for(const yy of g<=4?[y+1,y,y-1]:[y,y-1])if(stand(gx,yy,gz)){hit=yy;break;}if(hit>0){if(hit<=y||upOk(gx,gz))push(gx,gz,hit,'gap');break;}}}
     else for(let dy=1;dy<=lim;dy++){if(!air(x,y+dy+1,z))break;if(stand(nx,y+dy,nz)){if(upOk(nx,nz))push(nx,nz,y+dy,'climb');break;}}}
    for(const [tx,tz,ty] of links.get(c)||[]){const ny=fall(tx,tz,ty+1);push(tx,tz,ny>0?ny:ty,'link');}}
   return seen;};
@@ -3284,15 +3310,34 @@ LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;FLO=new Uint16Array(N);FHI=new Uint1
  const fy=(c,y)=>{const k=c*LH+y;if(!rook[k])return false;if(!momo[k])return true;if(DES[c])return false;const C=CELL&&CELL[c];return !!(C&&C.s&&y>=Math.floor(C.s.h)+2);};
  for(let c=0;c<N;c++){if(nearPlat.has(c))continue;let lo=0;for(let y=1;y<LH;y++)if(fy(c,y)){lo=y;break;}if(!lo)continue;
   if(busy.has(c)){LF.fenceSkip.push([c%W,(c/W)|0,lo]);continue;}
-  let hi=LH+40;for(let y=lo+1;y<LH;y++)if(momo[c*LH+y]&&!fy(c,y)){hi=y-2;break;}if(hi<=lo)continue;FLO[c]=lo;FHI[c]=hi;LF.fenceN++;}
+  let hi=LH+40;for(let y=lo+1;y<LH;y++)if(momo[c*LH+y]&&!fy(c,y)){hi=y-2;break;}if(hi<=lo)continue;FLO[c]=lo;FHI[c]=hi;FW[c]=1;LF.fenceN++;}
+ // reshaped (eroded) rock is scenery only: fenced from its surface so the new slopes never form a path
+ if(ERO)for(let c=0;c<N;c++){if(!ERO[c]||busy.has(c)||nearPlat.has(c))continue;const x=c%W,z=(c/W)|0;let top=0;for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t&&t!==30&&SH(t)){top=y+1;break;}}if(!top)continue;if(!FLO[c]||FLO[c]>top){FLO[c]=top;FHI[c]=LH+40;FW[c]=2;}}
+ // door side walls are never walked on: fence them (and the row in front/behind) so nobody climbs around a closed door
+ for(const d of Lf?Lf.doors:[]){const half=(d.w-1)/2,fl=(d.fl??d.flank??3)+2;for(const sd of [-1,1])for(let q=1;q<=fl;q++)for(const t of [-1,0,1]){const o=sd*(half+q),cx=d.ax==='x'?Math.round(d.c[0]+o):d.c[0]+t,cz=d.ax==='z'?Math.round(d.c[1]+o):d.c[1]+t;
+  if(!inb(cx,cz))continue;const c=idx(cx,cz);if(busy.has(c))continue;let top=0;for(let y=LH-1;y>=0;y--){const tt=gget(cx,y,cz);if(tt&&tt!==30&&SH(tt)){top=y+1;break;}}if(top>=d.y0+2&&(!FLO[c]||FLO[c]>top)){FLO[c]=top;FHI[c]=LH+40;FW[c]=3;}}}
+ // the bramble ring around the Thornwood arena is a wall, never a path
+ {const g=(LF.spec||{}).ring;if(g)for(let z=Math.floor(g.c[1]-g.r1-1);z<=g.c[1]+g.r1+1;z++)for(let x=Math.floor(g.c[0]-g.r1-1);x<=g.c[0]+g.r1+1;x++){if(!inb(x,z))continue;const q=Math.hypot(x+.5-g.c[0]-.5,z+.5-g.c[1]-.5);if(q<g.r0-.5||q>g.r1+.5)continue;const c=idx(x,z);if(busy.has(c))continue;let top=0;for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t&&t!==30&&SH(t)){top=y+1;break;}}if(top&&(!FLO[c]||FLO[c]>top)){FLO[c]=top;FHI[c]=LH+40;FW[c]=4;}}}
  // maze walls: always capped just above the wall top, so lowered walls can still be walked through
- for(const m of Lf?Lf.mazes:[])m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const x=m.x0+i,z=m.z0+j;if(!inb(x,z)||(row[i]!=='A'&&row[i]!=='B'))continue;const c=idx(x,z);FLO[c]=m.y+3;FHI[c]=LH+40;}});
- if(window.__fenceDbg)LF._dbg={momo,rook,DES,nearPlat,busy,CELL};};
+ for(const m of Lf?Lf.mazes:[])m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const x=m.x0+i,z=m.z0+j,ch=row[i];if(!inb(x,z)||(ch!=='A'&&ch!=='B'&&ch!=='#'))continue;const c=idx(x,z);if(ch==='#'&&busy.has(c))continue;FLO[c]=m.y+(ch==='#'?LF.mzh(m,i,j):3);FHI[c]=LH+40;FW[c]=5;}});
+ // doors closed: wherever Rook could climb from the start area onto a spot Momo cannot reach yet, fence that entry
+ CLOSED=true;for(let it=0;it<3;it++){const mc=reach(LF.CLIMB.momo,null,DES),rc=reach(3);let added=0;
+  for(let c=0;c<N;c++){if(nearPlat.has(c)||busy.has(c))continue;const C=CELL&&CELL[c];if(C&&C.s&&C.d<=C.s.r+.3)continue;const x=c%W,z=(c/W)|0;
+   for(let y=1;y<LH;y++){const k=c*LH+y;if(!rc[k]||mc[k])continue;
+    // an entry: a neighbouring spot Momo reaches lies lower (Rook climbed up from it)
+    let entry=false;for(const [dx,dz] of D8){const nx=x+dx,nz=z+dz;if(!inb(nx,nz))continue;const nc=idx(nx,nz);for(let yy=Math.max(1,y-4);yy<=y-3;yy++)if(mc[nc*LH+yy]){entry=true;break;}if(entry)break;}
+    if(entry&&(!FLO[c]||FLO[c]>y)){FLO[c]=y;FHI[c]=LH+40;FW[c]=6;added++;}break;}}
+  if(window.__fenceDbg&&it===0){window.__mc=mc;window.__rc=rc;}if(!added)break;}
+ CLOSED=false;
+ if(window.__fenceDbg)LF._dbg={momo,rook,DES,nearPlat,busy,CELL};window.__CELL=CELL;};
 // player-only: does the box overlap a fenced range? A player already standing inside one can walk out.
 LF.fenceHit=(o,w,h)=>{const W=LW,inF=(c,y0,y1)=>FLO[c]&&y1>FLO[c]*BS+.01&&y0<FHI[c]*BS-.01;const cx=Math.floor(o.x/BS),cz=Math.floor(o.z/BS);
  if(cx>=0&&cz>=0&&cx<W&&cz<LL&&inF(cz*W+cx,o.y,o.y+h))return false;
  for(let bx=Math.floor((o.x-w)/BS);bx<=Math.floor((o.x+w)/BS);bx++)for(let bz=Math.floor((o.z-w)/BS);bz<=Math.floor((o.z+w)/BS);bz++){if(bx<0||bz<0||bx>=W||bz>=LL)continue;if(inF(bz*W+bx,o.y,o.y+h))return true;}return false;};
-LF.mzh=(m,i,j)=>3+(hx(m.x0+i,41,m.z0+j)%3===0?1:0);
+LF.mzh=(m,i,j)=>{if(m.hb&&m.hb[i+','+j])return m.hb[i+','+j];const R=m.rows,H=R.length,Wd=R[0].length,edge=i===0||j===0||i===Wd-1||j===H-1;
+ // outer wall next to an entrance gap: rocks step down into the opening
+ if(edge&&R[j][i]==='#'){let g=9;for(let q=1;q<=2;q++)for(const [a,b] of [[i-q,j],[i+q,j],[i,j-q],[i,j+q]]){if(a<0||b<0||a>=Wd||b>=H)continue;const oe=a===0||b===0||a===Wd-1||b===H-1;if(oe&&R[b][a]==='.')g=Math.min(g,q);}if(g===1)return 2;if(g===2)return 3;}
+ return 3+(hx(m.x0+i,41,m.z0+j)%3===0?1:0)+(rnz(m.x0+i,m.z0+j,43,2.5)>.7?1:0)+(hx(m.x0+i,47,m.z0+j)%23===0?1:0);};
 LF.c2w=(cx,cz)=>[cx*BS+BS/2,cz*BS+BS/2];
 LF.top=(cx,cz)=>{for(let y=LH-1;y>=0;y--){const t=gget(cx,y,cz);if(t&&t!==30&&SH(t))return y+1;}return 0;};
 LF.stampDoor=(d,on)=>{LF.dirty=1;for(const [cx,cz] of d.cells)for(let y=d.y0;y<d.y0+d.h;y++)if(on){if(!gget(cx,y,cz))gset(cx,y,cz,30);}else if(gget(cx,y,cz)===30)gset(cx,y,cz,0);};
@@ -3306,7 +3351,11 @@ LF.build=()=>{const S=LF.spec=LF.defs[LVL]?LF.defs[LVL]():null;if(!S)return;
   if(!cells.length&&lastR)cells.push(lastR);const side=Math.abs(tx-fx)>=Math.abs(tz-fz)?[0,1]:[1,0];k.cells=cells.concat(cells.map(([x,z])=>[x+side[0],z+side[1]]));k.auto=null;}
  for(const k of S.cracks||[])for(const [cx,cz] of k.cells){for(let y=0;y<LH;y++)gset(cx,y,cz,y<k.y?LF.base():y<k.y+3?32:0);}
  if(S.ring){const g=S.ring;for(let z=Math.floor(g.c[1]-g.r1-1);z<=g.c[1]+g.r1+1;z++)for(let x=Math.floor(g.c[0]-g.r1-1);x<=g.c[0]+g.r1+1;x++){const q=Math.hypot(x+.5-g.c[0]-.5,z+.5-g.c[1]-.5);if(q<g.r0||q>g.r1)continue;if(x>=g.gx[0]&&x<=g.gx[1]&&z<g.gz)continue;const t=LF.top(x,z);for(let y=Math.max(1,t-1);y<t+g.h;y++)gset(x,y,z,31);}}
- for(const m of S.mazes||[]){m.y=m.y??LF.top(m.x0+1,m.z0+1);m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i],cx=m.x0+i,cz=m.z0+j;for(let y=0;y<LH;y++)gset(cx,y,cz,y<m.y?(y===m.y-1?LF.floor():LF.base()):0);if(ch==='#'||ch==='A')for(let y=m.y;y<m.y+LF.mzh(m,i,j);y++)gset(cx,y,cz,31);}});}
+ for(const m of S.mazes||[]){m.y=m.y??LF.top(m.x0+1,m.z0+1);
+  // outer wall: where the land outside stands higher, the wall rises to meet it (the maze is cut into the hill)
+  m.hb=null;{const R=m.rows,Hh=R.length,Wd=R[0].length,hb={};for(let j=0;j<Hh;j++)for(let i=0;i<Wd;i++){if(R[j][i]!=='#'||(i>0&&j>0&&i<Wd-1&&j<Hh-1))continue;const b0=LF.mzh(m,i,j);if(b0<3)continue;
+    let ot=0;for(const [a,b] of [[i-1,j],[i+1,j],[i,j-1],[i,j+1]])if(a<0||b<0||a>=Wd||b>=Hh)ot=Math.max(ot,LF.top(m.x0+a,m.z0+b));
+    const want=Math.min(8,ot-m.y+(hx(m.x0+i,53,m.z0+j)%3)-1);if(want>b0)hb[i+','+j]=want;}m.hb=hb;}m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i],cx=m.x0+i,cz=m.z0+j;for(let y=0;y<LH;y++)gset(cx,y,cz,y<m.y?(y===m.y-1?LF.floor():LF.base()):0);if(ch==='#'||ch==='A')for(let y=m.y;y<m.y+LF.mzh(m,i,j);y++)gset(cx,y,cz,31);}});}
  const inMz=(x,z)=>(S.mazes||[]).some(m=>x>=m.x0-1&&x<=m.x0+m.rows[0].length&&z>=m.z0-1&&z<=m.z0+m.rows.length);
  for(const d of S.doors||[])d.cells=LF.doorCells(d);
  const inRing=(x,z)=>{if(!S.ring)return false;const r=Math.hypot(x+.5-S.ring.c[0]-.5,z+.5-S.ring.c[1]-.5);return r>=S.ring.r0-1.5&&r<=S.ring.r1+1.5;};
