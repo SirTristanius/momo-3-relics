@@ -47,6 +47,17 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Doors clear their doorway cells and carve a forecourt (`court`, `courtW` per door). After changing doors run
   `tools/door_bypass_check.py` so no forecourt opens a way around a locked door.
 
+### Mazes and invisible fences
+- Maze wall blocks (type 31) are drawn as the ground around them: `MAZEL[theme]=[top,body]` block types, used by
+  `blockVox` and by the moving `mwall_<theme>` models.
+- `LF.fence()` runs at the end of `newGame` (not in Petal Meadow). It does a reachability pass over standing spots
+  for Momo (climb 2 blocks, may only climb onto the playable area) and Rook (climb 4, anywhere). The playable area
+  (`DES`) is the route corridor (`CELL` distance ≤ radius + 0.3), branches, rooms, mazes, doors (+7), cracks, pads,
+  platforms, lock-ins, the shaft and the cells of objects. Spots only Rook reaches, and off-route spots 2+ blocks above
+  the route floor, get a player-only invisible wall `FLO..FHI` (to far above jump height). Maze walls are always fenced
+  from 3 blocks above the maze floor. `hits()` checks `LF.fenceHit` for the player only; enemies, camera and items ignore it.
+- Cells holding an object are never fenced. After changing terrain or features run `tools/fence_check.py`.
+
 ### Rendering & settings
 - WebGL renderer with a software fallback (`SOFT`). Particles are drawn in one batch (`ptBatch`).
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,
@@ -78,6 +89,7 @@ Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's b
 - Model-view tests (`door_models`, `lineup_shot`, `weapon_still`, the first half of `mossjaw_fight`) open `models.html`.
 - `tools/doors_open.py`, `tools/keydoors_walk.py` – every door opens and can be walked through.
 - `tools/door_bypass_check.py` – reachability with all doors closed (set `BASE=path/to/old.html` to compare).
+- `tools/fence_check.py` – Rook cannot get onto maze walls or fenced walls (and can without fences); no object inside a fence.
 - `tools/run_save.py` – save mid-world, reload, Continue: position, boss health, doors, chests… come back.
 - `tools/mossjaw_fight.py`, `tools/settings_box.py`, `tools/loadout_stability.py`, `tools/water_load.py`,
   `tools/gates_shots.py`, `tools/door_models.py`, `tools/lineup_shot.py`, `tools/weapon_still.py`.
