@@ -14,6 +14,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 
 - `index.html` – the game page (`<html data-app="game">`): Play only. Lighting is set by each level (`setLight` in `newGame`).
 - `models.html` – the model viewer (`<html data-app="viewer">`): Diorama, Lineup, Models and the Sunny/Torchlight switch.
+  **Never publish `models.html` to the public artifact** and never link to it from the game: players must not see the
+  3D models. Publish only `index.html`, `css/` and `js/`.
 - `css/momo.css` – all styles. `js/stage.js` – shared page markup (stage, HUD, menus), written in place by both pages.
 - `js/momo.js` – the whole game and viewer code (models, levels, renderer, audio, UI). `APP` is `'game'` or `'viewer'`;
   the viewer builds the floor and diorama, the game skips them. Header elements (`#views`, `#lights`, `#gfx`) exist on
