@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-app="viewer">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Momo and the Three Relics 3D models</title>
+<meta name="claude:search" content="A blocky 3D voxel model viewer for the game Momo and the Three Relics. Spin and zoom heroes, weapons, enemies, bosses, villagers, blocks and town buildings, and play their animations. Shows a character lineup sheet and a floating island diorama in sunny or torchlit lighting.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/momo.css">
+</head>
+<body>
+<header class="top">
+ <h1>Momo <b>&amp;</b> the Three Relics · Models</h1>
+ <div class="seg" id="views" role="group" aria-label="View">
+  <button data-v="diorama" aria-pressed="true">Diorama</button><button data-v="lineup" aria-pressed="false">Lineup</button><button data-v="model" aria-pressed="false">Models</button>
+ </div>
+ <div class="seg l" id="lights" role="group" aria-label="Lighting">
+  <button data-l="sun" aria-pressed="true">Sunny</button><button data-l="torch" aria-pressed="false">Torchlight</button>
+ </div>
+ <a class="seg l lnk" href="index.html" title="Back to the game">Play ↗</a>
+</header>
+<script src="js/stage.js"></script>
+<script src="js/momo.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>

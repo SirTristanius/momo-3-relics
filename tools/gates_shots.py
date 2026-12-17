@@ -10,7 +10,7 @@ async def main():
     errs=[];pg=await b.new_page(viewport={'width':640,'height':480});pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
     await pg.goto('file://'+ROOT+'/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     ev=lambda js:pg.evaluate(js)
-    await pg.click('#views button[data-v="play"]');await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(300)
     tag=sys.argv[1] if len(sys.argv)>1 else 'a'
     for lv,did in CASES:
       await ev(f"newGame('rook',{lv});ov(null);__vox.G.state='play';0");await pg.wait_for_timeout(400)

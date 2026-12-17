@@ -9,7 +9,7 @@ async def main():
     errs=[];pg=await b.new_page(viewport={'width':400,'height':300});pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
     await pg.goto('file://'+ROOT+'/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     ev=lambda js:pg.evaluate(js)
-    await pg.click('#views button[data-v="play"]');await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(300)
     for lv,did in [(2,'m_key'),(3,'t_key'),(4,'c_key'),(5,'w_key')]:
       await ev(f"newGame('rook',{lv});ov(null);__vox.G.state='play';0");await pg.wait_for_timeout(300)
       await ev(f"""const G=__vox.G,d=LF.door('{did}'),f=[Math.sin(d.I.ry),Math.cos(d.I.ry)];G.en.length=0;G.lf.inv.dkey=1;G.p.x=d.x+f[0]*9;G.p.z=d.z+f[1]*9;G.p.y=groundAt(G.p.x,G.p.z,99);G.p.vx=G.p.vz=0;0""")

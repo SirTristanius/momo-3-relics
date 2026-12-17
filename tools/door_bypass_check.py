@@ -12,7 +12,7 @@ let cnt=0;for(const v of seen)cnt+=v;const out={cnt,doors:{},W,seen:Array.from(s
 for(const d of G.lf.doors){if(d.state!=='closed')continue;const r=[];for(const sd of [-1,1]){const k=3,cx=d.ax==='x'?d.c[0]:d.c[0]+sd*k,cz=d.ax==='x'?d.c[1]+sd*k:d.c[1];r.push(seen[cz*W+cx]);}out.doors[d.id]=r;}return out;})()"""
 async def run(pg,f):
     await pg.goto('file://'+f);await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
-    await pg.click('#views button[data-v="play"]');await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(300)
     res={}
     for lv in LVS:
       await pg.evaluate(f"newGame('rook',{lv});ov(null);__vox.G.state='paused';0");await pg.wait_for_timeout(300)

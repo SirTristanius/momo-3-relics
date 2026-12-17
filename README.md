@@ -1,12 +1,13 @@
 # Momo & the Three Relics
 
-A voxel action-adventure in a single HTML file. Pick Momo or Rook, cross five worlds — Petal Meadow,
+A voxel action-adventure in plain HTML and JavaScript. Pick Momo or Rook, cross five worlds — Petal Meadow,
 Glowroot Mine, Thornwood Hollow, Crystal Hollows and Windy Dunes — solve gates and mazes, forge blueprint
 gear at the village smith, and beat each world's boss to win the three relics.
 
 ## Play
 
-Open `index.html` in a modern browser. No install or build step.
+Open `index.html` in a modern browser to play. No install or build step.
+Open `models.html` for the model viewer: diorama, character lineup and every model, in sunny or torchlit lighting.
 
 | Keys | |
 |---|---|

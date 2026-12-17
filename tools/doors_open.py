@@ -9,7 +9,7 @@ async def main():
     errs=[];pg=await b.new_page(viewport={'width':400,'height':300});pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
     await pg.goto('file://'+ROOT+'/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     ev=lambda js:pg.evaluate(js)
-    await pg.click('#views button[data-v="play"]');await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(300)
     for lv in [2,3,4,5]:
       await ev(f"newGame('rook',{lv});ov(null);__vox.G.state='play';0");await pg.wait_for_timeout(800)
       r=await ev("""(()=>{const G=__vox.G,gg=__vox.gget,out=[];for(const d of G.lf.doors){const blk=()=>{let n=0,ids=new Set();for(const [cx,cz] of d.cells)for(let y=d.y0;y<d.y0+d.h;y++){const v=gg(cx,y,cz);if(v){n++;ids.add(v);}}return [n,[...ids].join('/')];};out.push({id:d.id,kind:d.kind,w:d.w,h:d.h,ax:d.ax,state:d.state,before:blk(),y0:d.y0,c:d.c});LF.openDoor(d,true);}return out;})()""")

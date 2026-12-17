@@ -7,7 +7,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     errs=[];pg=await b.new_page(viewport={'width':600,'height':520});pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
-    await pg.goto('file://'+ROOT+'/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
+    await pg.goto('file://'+ROOT+'/models.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     ev=lambda js:pg.evaluate(js)
     await pg.click('#views button[data-v="model"]');await pg.wait_for_timeout(500)
     for i,y in enumerate([1.57,0.3,2.6]):

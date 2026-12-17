@@ -1,7 +1,7 @@
 # Momo & the Three Relics — notes for Claude
 
-A single-file voxel action-adventure game: `index.html` (~630 KB, no build step, no dependencies).
-Open it in a browser to play. Everything — models, levels, renderer, audio, UI — lives in that file.
+A voxel action-adventure game in plain HTML/JS (no build step, no dependencies). Open `index.html` to play;
+open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/Torchlight switch).
 
 ## House rules (from the owner — always follow)
 
@@ -10,13 +10,18 @@ Open it in a browser to play. Everything — models, levels, renderer, audio, UI
 2. **Every level map must be unique.** Never copy or reuse the layout of another level.
 3. **Leave Petal Meadow (level 1) alone** unless explicitly asked to change it.
 
-## Layout of index.html
+## Files
 
-- Two `<script>` blocks. Block 0 is the game; block 1 is the no-scroll layout / pixel scrollbars / panel fitting.
-- After every edit, syntax-check both blocks:
+- `index.html` – the game page (`<html data-app="game">`): Play only. Lighting is set by each level (`setLight` in `newGame`).
+- `models.html` – the model viewer (`<html data-app="viewer">`): Diorama, Lineup, Models and the Sunny/Torchlight switch.
+- `css/momo.css` – all styles. `js/stage.js` – shared page markup (stage, HUD, menus), written in place by both pages.
+- `js/momo.js` – the whole game and viewer code (models, levels, renderer, audio, UI). `APP` is `'game'` or `'viewer'`;
+  the viewer builds the floor and diorama, the game skips them. Header elements (`#views`, `#lights`, `#gfx`) exist on
+  only one page, so guard them.
+- `js/layout.js` – no-scroll layout / pixel scrollbars / panel fitting.
+- After every edit, syntax-check the scripts:
   ```bash
-  python3 -c "import re;s=open('index.html').read();[open(f'/tmp/b{i}.js','w').write(m) for i,m in enumerate(re.findall(r'<script>(.*?)</script>',s,re.S))]"
-  for f in /tmp/b0.js /tmp/b1.js; do node -e "new Function(require('fs').readFileSync('$f','utf8'))" && echo ok; done
+  for f in js/*.js; do node -e "new Function(require('fs').readFileSync('$f','utf8'))" && echo ok $f; done
   ```
 - Functions are global; `let`/`const` are not reachable from page.evaluate — use the `window.__vox` hooks
   (`G`, `SAVE()`, `pick(id,anim)`, `cam`, `dims()`, `gget`, `AR()`, `MX()`, `setMode`, `setLight`…).
@@ -40,7 +45,7 @@ Open it in a browser to play. Everything — models, levels, renderer, audio, UI
 - WebGL renderer with a software fallback (`SOFT`). Particles are drawn in one batch (`ptBatch`).
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,
   fireflies, single-colour water). Settings object `SET` (music, volumes, shake, panels) saved in localStorage
-  (`momo3d-set`, `momo3d-gfx`). Esc opens the pause/settings box.
+  (`momo3d-set`, `momo3d-gfx`). Esc opens the pause/settings box. There is no lighting setting in the game; each level picks sun or torch.
 
 ### Run save (progress inside a world)
 - `RUN` (also `window.RUN`) keeps one snapshot per world in localStorage `momo3d-run`: position, hearts, gems, keys,
@@ -63,7 +68,8 @@ Open it in a browser to play. Everything — models, levels, renderer, audio, UI
 Playwright + Chromium (headless). Scripts live in `tools/`; screenshots go to `shots/` (git-ignored).
 Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's bundled Chromium is used.
 
-- `tools/regression.py` – loads every world with several weapons, reports page errors.
+- `tools/regression.py` – loads every world with several weapons, then every viewer tab and light in `models.html`.
+- Model-view tests (`door_models`, `lineup_shot`, `weapon_still`, the first half of `mossjaw_fight`) open `models.html`.
 - `tools/doors_open.py`, `tools/keydoors_walk.py` – every door opens and can be walked through.
 - `tools/door_bypass_check.py` – reachability with all doors closed (set `BASE=path/to/old.html` to compare).
 - `tools/run_save.py` – save mid-world, reload, Continue: position, boss health, doors, chests… come back.

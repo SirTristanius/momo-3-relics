@@ -26,7 +26,7 @@ async def main():
         await pg.goto(url); await pg.wait_for_function('window.__vox&&window.__vox.ready', timeout=180000)
         ev = pg.evaluate
         await ev("localStorage.removeItem('momo3d-run');const S=__vox.SAVE();S.hero='rook';S.tut=1;localStorage.setItem('momo3d-gear',JSON.stringify(S));0")
-        await pg.click('#views button[data-v="play"]'); await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(300)
         await ev(f"newGame('rook',{LVL});ov(null);__vox.G.state='play';__vox.G.gs=gearStats();0")
         # change a lot of state
         await ev("""(()=>{const G=__vox.G,L=G.lf,p=G.p;
@@ -45,7 +45,7 @@ async def main():
         saved = await ev("!!RUN.get(__vox.G.lvl)")
         # reload and continue
         await pg.reload(); await pg.wait_for_function('window.__vox&&window.__vox.ready', timeout=180000)
-        await pg.click('#views button[data-v="play"]'); await pg.wait_for_timeout(600)
+        await pg.wait_for_timeout(300)
         info = await ev("document.getElementById('startinfo').innerText")
         await ev("document.getElementById('go').click();0"); await pg.wait_for_timeout(500)
         await ev("for(let i=0;i<30;i++)gameStep(1/60);0")

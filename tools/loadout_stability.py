@@ -8,7 +8,7 @@ async def main():
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     errs=[];pg=await b.new_page(viewport={'width':int(sys.argv[1]),'height':int(sys.argv[2])});pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
     await pg.goto('file://'+ROOT+'/'+sys.argv[3]);await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
-    await pg.click('#views button[data-v="play"]');await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(300)
     await pg.evaluate("newGame('rook',1);ov(null);__vox.G.state='play';0");await pg.wait_for_timeout(500)
     await pg.keyboard.press('l');await pg.wait_for_timeout(1500)
     r=await pg.evaluate("""(()=>{const inv=document.querySelector('#loadout .inv'),bx=()=>{const r=inv.getBoundingClientRect();return [Math.round(r.y),Math.round(r.height)].join(',');},d=document.getElementById('ldet');const out=[bx()];let m=0;

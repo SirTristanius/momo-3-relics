@@ -9,7 +9,7 @@ async def main():
     errs=[];pg=await b.new_page(viewport={'width':400,'height':280});pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
     await pg.goto('file://'+ROOT+'/'+sys.argv[1]);await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     ev=lambda js:pg.evaluate(js)
-    await pg.click('#views button[data-v="play"]');await pg.wait_for_timeout(300)
+    await pg.wait_for_timeout(300)
     for lv,spots in [(1,{'dry':[33,189],'wet':[177,837]}),(3,{'dry':[33,189],'wet':[69,531]})]:
       await ev(f"newGame('rook',{lv});ov(null);__vox.G.state='play';for(let i=0;i<400;i++)buildNear(__vox.G.p.x,__vox.G.p.z,9999,1);0")
       for name,(x,z) in spots.items():
