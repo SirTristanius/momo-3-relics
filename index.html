@@ -2135,7 +2135,7 @@ const KEYS=new Set(),TS={mx:0,my:0,jump:0,atk:0,roll:0,rel:0,talk:0,pause:0};let
 const bw=(x,z)=>[x*BS+BS/2,z*BS+BS/2];
 const HMC={};function heroModel(){const e=SAVE.eq,key=[G.hero,e.helmet,e.chest,e.legs,e.boots,e.weapon].join('|');if(!HMC[key])HMC[key]=model(G.hero,'hero',20,humanoid({...(G.hero==='momo'?MOMO:ROOK),wep:e.weapon,armor:e}));return HMC[key];}
 function mkInst(id,x,y,z,ry,anim,o={}){return {m:MODELS[id],x,y,z,ry,anim:anim||'Idle',t:Math.random()*3,s:1,...o};}
-function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(lvl>0){SAVE.last=lvl;saveGear();}const tut=lvl===0;if(!CHQ.length||LVL!==lvl)loadLevel(lvl);G.lvl=lvl;
+function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(lvl>0){SAVE.last=lvl;saveGear();}const tut=lvl===0;if(!CHQ.length||LVL!==lvl||LF.dirty){loadLevel(lvl);LF.dirty=0;}G.lvl=lvl;
  Object.assign(G,{hero,insts:[...CHUNKS],en:[],pk:[],cps:[],npcs:[],chests:[],waves:[],carts:[],orbs:[],ar:[],pt:[],rings:[],fxs:[],shake:0,hitstop:0,time:0,falls:0,gems:0,gemTotal:0,lockC:null,dlg:null,haz:[],loot:[],bram:null,wyrm:null,ff:null,titan:null,mini:null,keys:0,ftiles:[],loSeen:0,tut:null,flora:[],djinn:null,devils:[],qs:[],storm:0,windCirc:0,obel:[],gust:0,rune:null,trans:null,state:'play',won:false,portalOpen:false,ride:null,queen:null,regenT:0});
  const add=I=>{G.insts.push(I);return I;},gy=(x,z)=>groundAt(x,z,LH*BS),face=(x,z,cx,cz)=>Math.atan2(cx-x,cz-z),mine=lvl===2;
  const R0=ROUTE[0],[tcx,tcz]=bw(R0[0],R0[1]),thorn=lvl===3,crys=lvl===4,dunes=lvl===5;
@@ -2198,7 +2198,7 @@ function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(lvl>0){SAVE.last=lvl;saveGear();
  buildNear(sx,sz,240,99);G.insts=[...CHUNKS,...G.insts.filter(I=>I.m.kind!=='chunk')];
  setLight(mine||crys?'torch':thorn?'dusk':'sun');stage.classList.toggle('dunes',dunes);if(dunes)MUS.layer=1;if(LF)LF.spawn();stage.classList.toggle('mine',mine);stage.classList.toggle('thorn',thorn);stage.classList.toggle('crystal',crys);if(crys)MUS.layer=1;
  {const [rx,rz]=tut?bw(30,95):bw(30,8);G.rune={x:rx,z:rz,I:add(mkInst('rune',rx,gy(rx,rz),rz,0,'Still',{s:.55}))};}
- cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=150;cam.tgt=[sx,G.p.y+8,sz];cam.auto=false;insts=G.insts;G.tut=null;hud(true);if(tut)tutSetup();}
+ cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=150;cam.tgt=[sx,G.p.y+8,sz];cam.auto=false;insts=G.insts;G.tut=null;hud(true);if(tut)tutSetup();RUN.enter(lvl);}
 // ===== tutorial: the Starting Glade =====
 const TUTS=['Choose your hero','Move','Jump','Fight','Roll','Treasure','Loadout','The Orb'];
 function hedge(z0,on){const xs=[],h=6;for(let z=z0;z<z0+2;z++)for(let x=16;x<=44;x++){const [t,y]=topAt(x,z);if(on){if(t&&y>=h-1&&y<=h+1)for(let k=1;k<=3;k++)if(!gget(x,y+k,z))gset(x,y+k,z,8);}
@@ -2881,7 +2881,7 @@ function stepWorld(d){const p=G.p;
    if(k.type==='key'){G.keys=(G.keys||0)+1;hudKeys();toast('You got a key! It opens an epic chest.',2.4);burst(k.x,k.y,k.z,[1,.85,.3],16,30,1.2,30);tone(660,0,.12,'triangle',.06);tone(990,.1,.25,'triangle',.05);}
    else if(k.type==='gem'){G.gems++;burst(k.x,k.y,k.z,[.4,.95,1],8,25,1,30);const n=G.gemChain=(G.time-(G.gemT||0)<.6?(G.gemChain||0)+1:0);G.gemT=G.time;tone(880*Math.pow(1.06,Math.min(n,12)),0,.07,'square',.025);tone(1320*Math.pow(1.06,Math.min(n,12)),.05,.09,'square',.02);}else{p.hp++;burst(k.x,k.y,k.z,[1,.35,.45],8,25,1,30);hudHearts();}hudGems();}}
  for(const c of G.cps){if(!c.on&&Math.hypot(p.x-c.x,p.z-c.z)<12){c.on=true;c.I.altP={flag:1};G.cp={x:c.x,y:c.y,z:c.z};toast('Checkpoint!',1.8);burst(c.x+5,c.y+16,c.z,[1,.5,.7],14,30,1.2,40);}}
- for(const w of G.waves){if(w.done||Math.hypot(p.x-w.x,p.z-w.z)>w.R)continue;w.done=true;toast('Ambush!',1.6);shake(.5);for(let k=0;k<5;k++){const an=k/5*6.283+.4,x=w.x+Math.cos(an)*w.R*.7,z=w.z+Math.sin(an)*w.R*.7;if(groundAt(x,z,LH*BS)>0){const e=spawnEnemy(k===4?'bat':w.k===13?'bat':'slime',x,z);burst(e.x,e.y+4,e.z,[.6,1,.5],10,30,1.3);}}}
+ for(const w of G.waves){if(w.done||Math.hypot(p.x-w.x,p.z-w.z)>w.R)continue;w.done=true;toast('Ambush!',1.6);shake(.5);for(let k=0;k<5;k++){const an=k/5*6.283+.4,x=w.x+Math.cos(an)*w.R*.7,z=w.z+Math.sin(an)*w.R*.7;if(groundAt(x,z,LH*BS)>0){const e=spawnEnemy(k===4?'bat':w.k===13?'bat':'slime',x,z);e.wv=1;burst(e.x,e.y+4,e.z,[.6,1,.5],10,30,1.3);}}}
  let nc=null;for(const c of G.chests){if(c.open)continue;if(Math.hypot(p.x-c.x,p.z-c.z)<12&&Math.abs(p.y-c.y)<8)nc=c;}
  for(const c of G.chests)if(c.open&&c.I.open<1)c.I.open=Math.min(1,c.I.open+d*3);
  for(const c of G.chests)if(c!==nc&&!c.open&&c.prog){c.prog=Math.max(0,c.prog-d*2);c.I.x=c.x;}
@@ -2945,7 +2945,7 @@ function stepRide(d){const R=G.ride,p=G.p,c=R.c;R.s+=d*64/1.5;const i=Math.min(M
  if(R.s>=c.b){c.used=true;c.x=x;c.z=z;c.y=y;G.ride=null;p.vy=55;p.ground=false;p.y+=2;p.x+=Math.sin(ry)*6;p.z+=Math.cos(ry)*6;toast('Wheee!',1);}}
 function showDlg(){const g=G.dlg,ls=getLines(g.n.id);$('dlgn').textContent=NPC[g.n.id].n;g.full=ls[g.i].replace('{h}',HERO[G.hero].n);g.c=0;$('dlgt').textContent='';$('dlg').classList.add('on','typing');}
 function advDlg(){const g=G.dlg;if(g.full&&g.c<g.full.length){g.c=g.full.length;$('dlgt').textContent=g.full;$('dlg').classList.remove('typing');return;}g.i++;if(g.i>=getLines(g.n.id).length){$('dlg').classList.remove('on');g.n.I.anim=g.n.id==='elder'?'Talk':'Idle';G.state='play';G.dlg=null;if(LF)LF.dlgEnd(g.n.id);PREV.jump=true;PREV.atk=true;return;}showDlg();}
-function win(){for(const L of G.loot||[])grantGear(L.it,true);G.loot=[];G.state='won';G.portalOpen=false;const t=Math.round(G.time),mm=Math.floor(t/60),ss=String(t%60).padStart(2,'0');
+function win(){RUN.clear(G.lvl);RUN.off=true;for(const L of G.loot||[])grantGear(L.it,true);G.loot=[];G.state='won';G.portalOpen=false;const t=Math.round(G.time),mm=Math.floor(t/60),ss=String(t%60).padStart(2,'0');
  SAVE.clr=SAVE.clr||[];SAVE.wins=(SAVE.wins||0)+1;SAVE.bank=(SAVE.bank||0)+(G.gems||0);if(!SAVE.clr.includes(G.lvl))SAVE.clr.push(G.lvl);saveGear();$('next').textContent='Back to the orb';$('won').querySelector('h2').textContent='World '+G.lvl+' clear!';$('won').querySelector('p').textContent=G.lvl===1?'Queen Gloop is defeated and Petal Meadow is safe again.':G.lvl===2?'The vault is yours. The Glowroot Mine is quiet again.':G.lvl===3?'Mossjaw sinks for good. The Thornwood bog is calm again.':G.lvl===4?'Prismarch lies in pieces. The Crystal Hollows sing again.':'Sirocco is scattered on the wind. The Windy Dunes are calm again.';$('wstats').innerHTML=`<div><b>${G.gems}</b><span>gems</span></div><div><b>${mm}:${ss}</b><span>time</span></div><div><b>${G.falls}</b><span>knockouts and falls</span></div>`;ov('won');}
 
 
@@ -3053,7 +3053,7 @@ function stepCine(dt){const c=G.cine,e=c.e,I=e.I,t=(c.t+=dt),C=c.C,p=G.p;const k
  G.shake*=Math.exp(-6*dt);const a=SET.shake?G.shake:0;cam.sh=[(Math.random()-.5)*a*2,(Math.random()-.5)*a*2,(Math.random()-.5)*a*2];}
 
 /* ---- per frame ---- */
-function gameStep(dt){readInput(dt);
+function gameStep(dt){readInput(dt);RUN.tick(dt);
  if(IN.pauseP){if(G.state==='play'){G.state='paused';ov('pause');}else if(G.state==='paused'){G.state='play';ov(null);}}
  if(G.state==='choose'){G.gdt=dt;G.time+=dt;stepChoose(dt);stepFx(dt);IN.atkTap=false;return;}
  if(G.state==='cine'&&G.cine){buildNear(cam.tgt[0],cam.tgt[2],300,2);G.gdt=dt;G.time+=dt;stepCine(dt);stepFx(dt);for(const e of G.en)if(!e.dead)Object.assign(e.I,{x:e.x,y:e.y,z:e.z});return;}
@@ -3211,7 +3211,7 @@ function ov(which){if(which==='start')try{refreshStart();}catch(e){}for(const id
 const $=id=>document.getElementById(id),labBox=$('labels');
 function makeLabels(){labBox.innerHTML='';for(const L of labels){const b=document.createElement(L.row?'div':'button');b.className='lab'+(L.row?' row':'');b.textContent=L.txt;if(!L.row)b.onclick=()=>{cur=L.id;selAnim=null;setMode('model');};labBox.appendChild(b);L.el=b;}}
 function setMode(m){if(mode==='play'&&m!=='play'&&G.state==='play'){G.state='paused';}mode=m;sceneVer++;hud(m==='play');$('hint').style.display=m==='play'?'none':'';for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===m);fx=[];cam.auto=true;
- if(m==='play'){if(!G.p){newGame('momo');G.state='start';}insts=G.insts;labels=[];ov(G.state==='start'?'start':G.state==='paused'?'pause':G.state==='won'?'won':null);cam.auto=false;$('panel').classList.remove('on');makeLabels();return;}else ov(null);
+ if(m==='play'){if(!G.p){const l=SAVE.last;RUN.skip=1;newGame('momo');if(l!=null){SAVE.last=l;saveGear();}G.state='start';}insts=G.insts;labels=[];ov(G.state==='start'?'start':G.state==='paused'?'pause':G.state==='won'?'won':null);cam.auto=false;$('panel').classList.remove('on');makeLabels();return;}else ov(null);
  if(m==='diorama'){sceneDiorama();Object.assign(cam,{yaw:.7,pitch:.6,dist:Math.min(230,190*Math.max(1,1.1*H/W)),tgt:[0,12,0]});}
  if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.82,dist:W<600?1040:780,tgt:[0,0,44]});cam.auto=false;}
  if(m==='model'){sceneModel();cam.yaw=.5;}
@@ -3266,9 +3266,9 @@ window.addEventListener('keydown',e=>{if(mode!=='model'||!['ArrowLeft','ArrowRig
 
 /* ---- game UI wiring ---- */
 function playFrom(lvl){newGame(SAVE.hero||'momo',lvl);ov(null);if(G.state!=='choose')G.state='play';G.gs=gearStats();PREV={jump:true,atk:true,talk:true};}
-$('go').onclick=()=>playFrom(SAVE.hero?(SAVE.last||1):0);$('gotut').onclick=()=>playFrom(0);
+$('go').onclick=()=>{RUN.wantPos=!!SAVE.hero;playFrom(SAVE.hero?(SAVE.last||1):0);};$('gotut').onclick=()=>playFrom(0);
 function refreshStart(){const h=SAVE.hero,c=(SAVE.clr||[]).length;$('go').textContent=h?'Continue':'Begin adventure';$('gotut').hidden=!h;$('golo').hidden=!h;if(h)G.hero=h;
- $('startinfo').innerHTML=h?`<div class="sh"><i class="sw ${h}"></i><div><b>${HERO[h].n}</b><span>${HERO[h].hp} hearts · ${h==='momo'?'glides':'double jumps'}</span></div><div class="ss"><b>${LVN[SAVE.last||1]}</b><span>Last land visited · ${c} cleared</span></div></div>`:`<p class="sintro">A new adventure begins in the <b>Starting Glade</b>. There you will choose your hero and learn the ways of the realm. The orb at its end opens the roads to every land.</p>`;}
+ $('startinfo').innerHTML=h?`<div class="sh"><i class="sw ${h}"></i><div><b>${HERO[h].n}</b><span>${HERO[h].hp} hearts · ${h==='momo'?'glides':'double jumps'}</span></div><div class="ss"><b>${LVN[SAVE.last||1]}</b><span>${RUN.get(SAVE.last||1)?'Progress saved':'Last land visited'} · ${c} cleared</span></div></div>`:`<p class="sintro">A new adventure begins in the <b>Starting Glade</b>. There you will choose your hero and learn the ways of the realm. The orb at its end opens the roads to every land.</p>`;}
 setTimeout(()=>{try{refreshStart();}catch(e){}},0);
 $('next').onclick=()=>{ov(null);G.state='play';$('boss').classList.remove('on');const [x,z]=bw(30,13);Object.assign(G.p,{x,z,y:groundAt(x,z,LH*BS)+2,vx:0,vy:0,vz:0});burst(x,G.p.y+6,z,[1,.9,.5],24,50,1.6);toast('Back at the orb. Touch it to choose a land.',2.4);PREV={jump:true,atk:true,talk:true};};
 let loSlot='helmet',loBack='play';
@@ -3452,6 +3452,85 @@ $('mapx').onclick=closeMap;$('mapnodes').onclick=e=>{const b=e.target.closest('.
 // travelling: the land breaks into its blocks, then the new land's blocks fly up and lock into place
 const TILEM={};function tileModel(t){const key=THEME+t;if(TILEM[key])return TILEM[key];const v=V(-1,-1,-1,7,7,7);blockVox(v,0,0,0,t);if(t===9||t===15){box(v,0,0,0,5,3,5,t===15?'#4a1a10':THEME==='mine'?'#1f4a5a':THEME==='thorn'?'#3a4a2a':'#2a6ab8');}return TILEM[key]=model('tile','tile',6,[part('b',v,[3,3,3],-1,{noise:.05})]);}
 function topAt(x,z){for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t)return [t,y];}return [0,-1];}
+// ===== run save: progress inside each world (position, bosses, doors, chests, quests...) =====
+// One snapshot per world in localStorage 'momo3d-run'. Entities are matched by spawn order, which newGame keeps fixed.
+const RUN={K:'momo3d-run',t:0,wantPos:false,off:false,
+ BOSS:['queen','matriarch','bramble','wyrm','titan','djinn','gloom','shardback','scorpk'],
+ all(){try{return JSON.parse(localStorage.getItem(this.K)||'{}')||{};}catch(e){return {};}},
+ put(lvl,s){const a=this.all();if(s)a[lvl]=s;else delete a[lvl];try{localStorage.setItem(this.K,JSON.stringify(a));}catch(e){}},
+ get(lvl){return this.all()[lvl]||null;},
+ clear(lvl){this.put(lvl,null);},
+ // only save where loading back is safe: standing still on solid ground, not riding, flying or swimming
+ safe(anyState){const p=G.p;return !this.off&&G.lvl>0&&G.n0&&p&&(anyState?['play','paused','loadout'].includes(G.state):G.state==='play')&&p.ground&&!p.onDyn&&!G.ride&&!G.trans&&!G.cine&&!(G.lf&&G.lf.fly)&&!p.swim&&p.hp>0;},
+ save(anyState){if(!this.safe(anyState))return false;try{this.put(G.lvl,this.snap());return true;}catch(e){return false;}},
+ tick(dt){if(G.state!=='play')return;this.t+=dt;if(this.t>=1.5){this.t=0;this.save();}},
+ snap(){const p=G.p,L=G.lf,N=G.n0,r1=v=>Math.round(v*100)/100;
+  const s={v:1,at:Date.now(),n:N,p:[p.x,p.y,p.z,p.ry,p.hp].map(r1),cp:G.cp?[G.cp.x,G.cp.y,G.cp.z].map(r1):null,
+   g:{gems:G.gems,gemTotal:G.gemTotal,keys:G.keys,falls:G.falls,time:r1(G.time),portal:G.portalOpen?1:0,vault:G.vault&&G.vault.cleared?1:0},
+   cps:G.cps.map(c=>c.on?1:0),waves:G.waves.map(w=>w.done?1:0),carts:G.carts.map(c=>c.used?[c.x,c.y,c.z].map(r1):0),
+   en:[],xen:[],pk:[],xpk:[],ch:[],xch:[],loot:(G.loot||[]).filter(l=>!l.got).map(l=>[l.it,r1(l.x),r1(l.land?l.g:l.y),r1(l.z)])};
+  G.en.forEach((e,i)=>{if(i<N.en)s.en.push(e.dead?0:[r1(e.hp),e.max,r1(e.x),r1(e.y),r1(e.z)]);else if(e.wv&&!e.dead)s.xen.push([e.t,r1(e.x),r1(e.z),r1(e.hp)]);});
+  G.pk.forEach((k,i)=>{if(i<N.pk){if(k.got)s.pk.push(i);}else if(!k.got)s.xpk.push([k.type,r1(k.x),r1(k.vy!=null?groundAt(k.x,k.z,k.y+6)+3:k.y),r1(k.z),k.keep?1:0]);});
+  G.chests.forEach((c,i)=>{if(i<N.ch){if(c.open)s.ch.push(i);}else s.xch.push([r1(c.x),r1(c.y),r1(c.z),c.tier||'common',c.hide||'',c.bp||0,c.lfItem||0,c.key||0,c.open?1:0]);});
+  if(L){const seqs={};for(const g in L.seqs)if(L.seqs[g].solved)seqs[g]=1;
+   s.lf={doors:L.doors.map(d=>(d.state==='open'||d.state==='opening')&&!(d.timer>0)?1:0),seals:L.doors.map(d=>d.I.seals||0),
+    levers:L.levers.map(l=>l.on?1:0),mazes:L.mazes.map(m=>m.s),seqs,lockins:L.lockins.map(li=>li.state==='done'?1:0),
+    cracks:L.cracks.map(k=>k.broken?1:0),secrets:L.secrets,inv:Object.assign({},L.inv),
+    items:L.items.map((it,i)=>i<N.items?(it.got?1:0):(it.got?0:[it.kind,r1(it.x),r1(it.z),r1(it.y),it.qid||0])),
+    hearts:L.hearts.map(h=>h.dead?-1:h.hp),cages:L.cages.map(c=>c.open?1:0),
+    quests:L.quests.map(q=>[q.state,q.have,q.target&&!q.target.dead?r1(q.target.hp):null])};}
+  return s;},
+ // remove an entity's instances (body, tail, fists, orbs...) from the scene
+ hide(e,gone,all){for(const k in e){const v=e[k];if(all.has(v))gone.add(v);else if(Array.isArray(v))for(const q of v){if(all.has(q))gone.add(q);else if(q&&typeof q==='object'&&all.has(q.I))gone.add(q.I);}}},
+ enter(lvl){const L=G.lf;G.n0={en:G.en.length,pk:G.pk.length,ch:G.chests.length,items:L?L.items.length:0};const pos=this.wantPos,skip=this.skip;this.wantPos=false;this.skip=0;this.off=false;this.t=0;
+  if(!(lvl>0)||skip)return;const s=this.get(lvl);if(!s||s.v!==1)return;try{this.apply(s,pos);}catch(e){console.warn('run save could not be loaded',e);}},
+ apply(s,pos){const N=G.n0,M=s.n||{},L=G.lf,all=new Set(G.insts),gone=new Set(),th=LF.th();
+  Object.assign(G,{gems:s.g.gems|0,gemTotal:s.g.gemTotal|0,keys:s.g.keys|0,falls:s.g.falls|0,time:s.g.time||0});
+  s.cps.forEach((on,i)=>{const c=G.cps[i];if(c&&on){c.on=true;c.I.altP={flag:1};}});
+  if(s.cp)G.cp={x:s.cp[0],y:s.cp[1],z:s.cp[2]};
+  s.waves.forEach((d,i)=>{if(G.waves[i])G.waves[i].done=!!d;});
+  s.carts.forEach((c,i)=>{const C=G.carts[i];if(C&&c){C.used=true;[C.x,C.y,C.z]=c;Object.assign(C.I,{x:c[0],y:c[1],z:c[2]});}});
+  // enemies and bosses: bosses keep their health but wait in their arena; the fight starts again when you walk in
+  if(M.en===N.en)s.en.forEach((r,i)=>{const e=G.en[i];if(!e)return;if(!r){e.dead=true;this.hide(e,gone,all);if(e===G.mini)G.mini=null;return;}
+   e.hp=Math.min(r[0],r[1]);e.max=r[1];if(!this.BOSS.includes(e.t)){e.x=r[2];e.y=r[3];e.z=r[4];}});
+  for(const [t,x,z,hp] of s.xen||[]){if(groundAt(x,z,LH*BS)<=0)continue;const e=spawnEnemy(t,x,z);e.hp=hp;e.wv=1;}
+  // pickups, chests and dropped gear
+  if(M.pk===N.pk)for(const i of s.pk){const k=G.pk[i];if(k){k.got=true;gone.add(k.I);}}
+  for(const [t,x,y,z,keep] of s.xpk||[]){addPk(t,x,y,z);if(keep)G.pk[G.pk.length-1].keep=1;}
+  if(M.ch===N.ch)for(const i of s.ch){const c=G.chests[i];if(c){c.open=true;c.prog=0;c.I.open=1;}}
+  for(const [x,y,z,tier,hide,bp,item,key,open] of s.xch||[]){const id=tier==='common'?'chest':tier==='rare'?'chest_rare':tier==='epic'?'chest_epic_'+(hide||'sand'):'chest_boss';
+   const I=mkInst(id,x,y,z,0,'Still',{s:.75,open:open?1:0});G.insts.push(I);G.chests.push({x,y,z,I,open:!!open,tier,hide,bp:bp||undefined,lfItem:item||undefined,key:key||undefined});}
+  for(const [it,x,y,z] of s.loot||[]){spawnLoot(it,x,y+4,z);const l=G.loot[G.loot.length-1];l.vx=l.vz=0;l.vy=0;}
+  if(s.g.vault&&G.vault)G.vault.cleared=true;
+  if(s.g.portal){G.portalOpen=true;if(G.portal){G.portal.rise=1;G.portal.y=G.portal.y0;}}
+  // level features
+  const F=s.lf;if(L&&F){const lockDoors=new Set();
+   L.lockins.forEach((li,i)=>{if(F.lockins[i])li.state='done';else for(const id of li.doors||[])lockDoors.add(id);});
+   L.doors.forEach((d,i)=>{if(F.seals[i])d.I.seals=F.seals[i];if(lockDoors.has(d.id)||F.doors[i]==null)return;const open=!!F.doors[i];
+    if(open&&d.state!=='open'){d.state='open';d.t=9;if(d.kind==='seal'){d.I.rise=0;d.I.s=0;}else d.I.open=1;LF.stampDoor(d,false);}
+    else if(!open&&d.state==='open'){d.state='closed';d.t=0;d.I.open=0;d.I.rise=1;LF.stampDoor(d,true);}});
+   L.levers.forEach((l,i)=>{if(F.levers[i]){l.on=true;l.I.pull=1;}});
+   L.mazes.forEach((m,i)=>{const want=F.mazes[i]|0;if(want===m.s)return;m.s=want;LF.dirty=1;
+    m.rows.forEach((row,j)=>{for(let k=0;k<row.length;k++){const ch=row[k];if(ch!=='A'&&ch!=='B')continue;const up=(ch==='A')!==(m.s===1);for(let y=m.y;y<m.y+3;y++)gset(m.x0+k,y,m.z0+j,up?31:0);}});
+    rebuildAt(m.x0,m.z0,m.x0+m.rows[0].length,m.z0+m.rows.length);});
+   for(const g in F.seqs||{}){const order=L.plates.filter(q=>q.group==g);L.seqs[g]={prog:order.length,demo:0,solved:1};for(const q of order){q.lock=1;q.I.press=1;}}
+   L.cracks.forEach((k,i)=>{if(!F.cracks[i]||k.broken)return;k.broken=true;LF.dirty=1;for(const [cx,cz] of k.cells)for(let y=k.y;y<k.y+3;y++)gset(cx,y,cz,0);
+    rebuildAt(Math.min(...k.cells.map(c=>c[0])),Math.min(...k.cells.map(c=>c[1])),Math.max(...k.cells.map(c=>c[0])),Math.max(...k.cells.map(c=>c[1])));});
+   L.secrets=F.secrets|0;Object.assign(L.inv,F.inv||{});
+   if(M.items===N.items)F.items.forEach((r,i)=>{const it=L.items[i];if(i<N.items){if(it&&r===1){it.got=true;gone.add(it.I);}}});
+   for(const r of F.items)if(Array.isArray(r))LF.addItem(r[0],r[1],r[2],r[3],{qid:r[4]||undefined});
+   L.hearts.forEach((h,i)=>{const v=F.hearts[i];if(v==null)return;if(v<0){h.dead=true;gone.add(h.I);}else h.hp=v;});
+   L.cages.forEach((c,i)=>{if(!F.cages[i])return;c.open=true;gone.add(c.I);gone.add(c.N);const [tx,tz]=LF.c2w(...(c.home||[31,13]));
+    const I=mkInst('v_'+c.npc,tx,groundAt(tx,tz,LH*BS),tz,0,'Idle',{s:.6});G.insts.push(I);G.npcs.push({id:c.npc,I,x:tx,z:tz,ry0:0});});
+   L.quests.forEach((q,i)=>{const r=F.quests[i];if(!r)return;if(q.state!=='claimed')q.state=r[0];q.have=r[1];
+    if(q.type==='hunt'&&q.state==='active'&&!q.have&&r[2]!=null){const [x,z]=LF.c2w(...q.at);const e=q.target=spawnEnemy(q.enemy,x,z);e.max=e.hp*4;e.hp=Math.min(r[2],e.max);e.I.s*=1.4;e.I.tint=[1,.85,.3,.25];e.elite=1;}});}
+  G.insts=G.insts.filter(I=>!gone.has(I));
+  if(pos){const p=G.p;[p.x,p.y,p.z,p.ry]=s.p;p.y+=.1;p.hp=Math.max(1,Math.min(s.p[4],HERO[G.hero].hp));p.inv=1.5;p.vx=p.vy=p.vz=0;
+   Object.assign(G.pI,{x:p.x,y:p.y,z:p.z,ry:p.ry});buildNear(p.x,p.z,240,99);G.insts=[...CHUNKS,...G.insts.filter(I=>I.m.kind!=='chunk')];cam.tgt=[p.x,p.y+8,p.z];}
+  insts=G.insts;hudGems();hudKeys();hudHearts();if(L)LF.trk(true);
+  if(pos)setTimeout(()=>{try{toast('Welcome back! Your progress in '+LVN[G.lvl]+' was restored.',2.6);}catch(e){}},50);}};
+window.RUN=RUN;addEventListener('pagehide',()=>RUN.save(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)RUN.save(true);});
 function startTravel(lvl){const p=G.p,obx=Math.floor(p.x/BS),obz=Math.floor(p.z/BS),RR=SOFT?8:16,old=[];
  for(let dz=-RR;dz<=RR;dz++)for(let dx=-RR;dx<=RR;dx++){if(dx*dx+dz*dz>RR*RR)continue;const [t,y]=topAt(obx+dx,obz+dz);old.push({dx,dz,t,y,m:t?tileModel(t):null});}
  const oldCh=CHUNKS.slice(),oldProps=G.insts.filter(I=>I.m.kind!=='chunk'&&!I.player);for(const I of oldProps)I.s0=I.s;
@@ -3475,7 +3554,7 @@ function stepTrans(dt){const T=G.trans,t=(T.t+=dt);
  if(T.fin){const k=clamp((t-T.pop)/.45,0,1);for(const I of T.newProps)I.s=I.s0*backOut(k);
   if(k>=1){for(const I of T.newProps){I.s=I.s0;delete I.s0;}G.trans=null;G.state='play';PREV={jump:true,atk:true,talk:true};toast('World '+T.to+' · '+LVN[T.to],2.4);sfx('fanfare');}}}
 $('resume').onclick=()=>{G.state='play';ov(null);};
-$('restart').onclick=()=>{newGame(G.hero);ov(null);};
+$('restart').onclick=()=>{RUN.clear(G.lvl);newGame(G.hero);ov(null);};
 $('again').onclick=()=>{newGame(G.hero,G.lvl);ov(null);G.state='play';G.gs=gearStats();PREV={jump:true,atk:true};};
 $('relics').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.r==='l'&&G.state==='play')toggleLoadout();};
 $('dlg').onclick=()=>{if(G.state==='talk')advDlg();};
@@ -3490,7 +3569,7 @@ LF.th=()=>['crystal','mine','thorn'].includes(THEME)?THEME:'dunes';
 LF.base=()=>({dunes:26,crystal:21,mine:14,thorn:3}[LF.th()]);LF.wall=()=>({dunes:27,crystal:21,mine:14,thorn:16}[LF.th()]);LF.floor=()=>({dunes:27,crystal:22,mine:13,thorn:19}[LF.th()]);
 LF.c2w=(cx,cz)=>[cx*BS+BS/2,cz*BS+BS/2];
 LF.top=(cx,cz)=>{for(let y=LH-1;y>=0;y--){const t=gget(cx,y,cz);if(t&&t!==30&&SH(t))return y+1;}return 0;};
-LF.stampDoor=(d,on)=>{for(const [cx,cz] of d.cells)for(let y=d.y0;y<d.y0+d.h;y++)if(on){if(!gget(cx,y,cz))gset(cx,y,cz,30);}else if(gget(cx,y,cz)===30)gset(cx,y,cz,0);};
+LF.stampDoor=(d,on)=>{LF.dirty=1;for(const [cx,cz] of d.cells)for(let y=d.y0;y<d.y0+d.h;y++)if(on){if(!gget(cx,y,cz))gset(cx,y,cz,30);}else if(gget(cx,y,cz)===30)gset(cx,y,cz,0);};
 LF.doorCells=d=>{const w=d.w,cells=[];for(let k=0;k<w;k++){const o=k-(w-1)/2;cells.push(d.ax==='x'?[Math.round(d.c[0]+o),d.c[1]]:[d.c[0],Math.round(d.c[1]+o)]);}return cells;};
 // --- terrain stamping (after buildLevel) ---
 LF.build=()=>{const S=LF.spec=LF.defs[LVL]?LF.defs[LVL]():null;if(!S)return;
@@ -3553,7 +3632,7 @@ LF.door=id=>G.lf.doors.find(d=>d.id===id);
 LF.openDoor=(d,quiet)=>{if(!d||d.state==='open'||d.state==='opening')return;d.state='opening';d.t=0;if(!quiet){shake(d.kind==='sun'||d.kind==='great'?1.2:.4);}
  if(d.kind==='key'){tone(880,0,.12,'square',.04);tone(1320,.15,.2,'square',.04);sfx('thud');}else if(d.kind==='gate'){tone(140,0,.9,'sawtooth',.03,.6);}else if(d.kind==='seal'){tone(1200,0,.3,'triangle',.05,2.5);}};
 LF.closeDoor=d=>{if(!d||d.state==='closed'||d.state==='closing')return;d.state='closing';d.t=0;tone(180,0,.35,'square',.04,.4);};
-LF.toggleMaze=(m)=>{m.s^=1;sfx('rumble');shake(.5);LF.say(m.s?'The maze walls shift!':'The walls shift back!',1.4);const th=LF.th();
+LF.toggleMaze=(m)=>{LF.dirty=1;m.s^=1;sfx('rumble');shake(.5);LF.say(m.s?'The maze walls shift!':'The walls shift back!',1.4);const th=LF.th();
  m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch!=='A'&&ch!=='B')continue;const up=(ch==='A')!==(m.s===1),cx=m.x0+i,cz=m.z0+j;
   const I=mkInst('mwall_'+th,cx*BS,m.y*BS,cz*BS,0,'Idle');G.insts.push(I);m.anim.push({I,cx,cz,up,t:0});if(!up)for(let y=m.y;y<m.y+3;y++)gset(cx,y,cz,0);}});
  rebuildAt(m.x0,m.z0,m.x0+m.rows[0].length,m.z0+m.rows.length);insts=G.insts;};
@@ -3634,7 +3713,7 @@ LF.post=d=>{const L=G.lf;if(!L||G.state!=='play')return;const p=G.p,th=LF.th();l
      burst(x,e.y+3,z,th==='dunes'?[.95,.8,.5]:[.7,.6,1],22,60,1.6,60);G.fxs.push({id:'ring',x,y:e.y+.5,z,ry:0,t:0,life:.4,s:.6,grow:2});return e;});tone(200,0,.3,'sawtooth',.04,.5);li.t=1.4;}}}}}
  for(const dr of L.drops||[]){if(dr.I.y>dr.y){dr.I.y=Math.max(dr.y,dr.I.y-d*90);if(dr.I.y===dr.y){shake(.6);burst(dr.I.x,dr.y+2,dr.I.z,[1,.85,.4],20,50,1.4,40);}}}
  // secret cracks
- for(const k of L.cracks){if(k.broken)continue;if(struck(k.x,k.z,k.y)){k.broken=true;for(const [cx,cz] of k.cells)for(let y=k.y;y<k.y+3;y++)gset(cx,y,cz,0);rebuildAt(Math.min(...k.cells.map(c=>c[0])),Math.min(...k.cells.map(c=>c[1])),Math.max(...k.cells.map(c=>c[0])),Math.max(...k.cells.map(c=>c[1])));
+ for(const k of L.cracks){if(k.broken)continue;if(struck(k.x,k.z,k.y)){k.broken=true;LF.dirty=1;for(const [cx,cz] of k.cells)for(let y=k.y;y<k.y+3;y++)gset(cx,y,cz,0);rebuildAt(Math.min(...k.cells.map(c=>c[0])),Math.min(...k.cells.map(c=>c[1])),Math.max(...k.cells.map(c=>c[0])),Math.max(...k.cells.map(c=>c[1])));
   for(let i=0;i<4;i++)burst(k.x,k.y+4+i*3,k.z,th==='dunes'?[.85,.65,.4]:[.5,.5,.7],16,60,1.8,90);shake(.8);sfx('thud');L.secrets++;LF.say('A secret passage! ('+L.secrets+'/'+L.secretN+' secrets)',2.4);tone(523,0,.15,'triangle',.05);tone(659,.12,.15,'triangle',.05);tone(784,.24,.3,'triangle',.05);LF.trk(true);}}
  // pickups
  for(const it of L.items){if(it.got)continue;if(Math.hypot(p.x-it.x,p.z-it.z)<8&&Math.abs(p.y-it.y)<14){it.got=true;G.insts=G.insts.filter(I=>I!==it.I);insts=G.insts;burst(it.x,it.y+8,it.z,it.kind==='seal'?[1,.85,.3]:it.kind==='gkey'?[.5,.9,1]:[1,.9,.6],24,50,1.5,20);tone(660,0,.12,'triangle',.05);tone(880,.1,.12,'triangle',.05);tone(1320,.2,.3,'triangle',.05);

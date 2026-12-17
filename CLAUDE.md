@@ -42,6 +42,19 @@ Open it in a browser to play. Everything — models, levels, renderer, audio, UI
   fireflies, single-colour water). Settings object `SET` (music, volumes, shake, panels) saved in localStorage
   (`momo3d-set`, `momo3d-gfx`). Esc opens the pause/settings box.
 
+### Run save (progress inside a world)
+- `RUN` (also `window.RUN`) keeps one snapshot per world in localStorage `momo3d-run`: position, hearts, gems, keys,
+  checkpoint, killed enemies and boss health, picked-up gems, opened chests, doors, levers, mazes, solved plate
+  sequences, cracks, items, thorn hearts, cages, quests, carts, loot on the ground, portal/vault.
+- Saved every 1.5 s while playing (only when standing on solid ground, not riding/flying/swimming/on a moving
+  platform), and on pagehide. Entities are matched by spawn order (`G.n0` = counts at the end of `newGame`), so keep
+  `newGame`/`LF.spawn` spawn order deterministic. Ambush enemies are tagged `e.wv` so they can be respawned.
+- `RUN.enter(lvl)` runs at the end of `newGame`. `RUN.wantPos` (set by Continue) also restores the position;
+  travelling by the orb restores the world but starts you at the village. Bosses keep their health but wait in
+  their arena. Restart and winning a world clear its save.
+- Doors, mazes and cracks set `LF.dirty`; `newGame` then reloads the level so replays start from clean terrain.
+- When adding new per-level state, add it to `RUN.snap` and `RUN.apply`, then run `tools/run_save.py` (`LVL=1..5`).
+
 ### Bosses (selection)
 - Mossjaw the Bog Wyrm (Thornwood): 60 HP, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
 
@@ -53,6 +66,7 @@ Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's b
 - `tools/regression.py` – loads every world with several weapons, reports page errors.
 - `tools/doors_open.py`, `tools/keydoors_walk.py` – every door opens and can be walked through.
 - `tools/door_bypass_check.py` – reachability with all doors closed (set `BASE=path/to/old.html` to compare).
+- `tools/run_save.py` – save mid-world, reload, Continue: position, boss health, doors, chests… come back.
 - `tools/mossjaw_fight.py`, `tools/settings_box.py`, `tools/loadout_stability.py`, `tools/water_load.py`,
   `tools/gates_shots.py`, `tools/door_models.py`, `tools/lineup_shot.py`, `tools/weapon_still.py`.
 
