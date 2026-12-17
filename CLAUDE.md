@@ -16,6 +16,10 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - `models.html` – the model viewer (`<html data-app="viewer">`): Diorama, Lineup, Models and the Sunny/Torchlight switch.
   **Never publish `models.html` to the public artifact** and never link to it from the game: players must not see the
   3D models. Publish only `index.html`, `css/` and `js/`.
+- Artifacts: the game is the public artifact "Momo and the Three Relics" (slug 2a20c2a9-8536-4fc7-aa41-8a3dca5af719).
+  The model viewer is a separate private artifact "Momo and the Three Relics: 3D models"
+  (slug 3dd25969-9603-4854-8cf9-fae8059498d1): publish `models.html` there as `index.html` (without the Play link),
+  plus `css/` and `js/`. Update both after model changes.
 - `css/momo.css` – all styles. `js/stage.js` – shared page markup (stage, HUD, menus), written in place by both pages.
 - `js/momo.js` – the whole game and viewer code (models, levels, renderer, audio, UI). `APP` is `'game'` or `'viewer'`;
   the viewer builds the floor and diorama, the game skips them. Header elements (`#views`, `#lights`, `#gfx`) exist on
