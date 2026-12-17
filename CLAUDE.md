@@ -105,6 +105,20 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 
 ### Bosses (selection)
 - Mossjaw the Bog Wyrm (Thornwood): 60 HP, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
+  Fangs are searched onto the jaw surface (never place teeth at fixed coordinates). Tail `wtail` = five segments + club (kind `wtail`, `inst.rx` curls it).
+- Hex Owl Matriarch (mine vault): model `matri`, kind `matri`; `stepMatriarch` sets `I.act` (volley/nova/feathers/summon/dive/trans) for the pose.
+- Sirocco: each phase has its own storm (dust devil / glass storm with shard tiers / firestorm with boulders), scaled per phase in the pose.
+- Prismarch: the heart gem sits in a geode carved into the chest; part `aC` is the geode's rim crystals (armour). Crystal size/count grow per phase (`G2`, `GR`).
+- The Grumble King was removed.
+
+### Models: shared helpers and animated props
+- `xtalV(v,…)` faceted crystal, `stoneC(x,y,z)` stone courses, `JETP(c1,c2,c3,steam)` water/steam jet parts for pads (`jet`, `dp0..5`).
+- Animated kinds: `flag` (checkpoint strips, `FLAGON` alt map), `cart` (`inst.ride`/`wspin`, set in `stepRide`), `cauldron`, `cage` (`inst.hits`/`hitT`),
+  `crumb` (four chunks; `inst.shk`, `inst.fallT`), pads spray on `inst.launch` and puff when idle, heart pod beats (lub-dub).
+- Doors: key-door lock plate/cylinder/bolt are children of leaf `L`; the monster seal is `sg` + panes `p0..p7` (rises, then shatters outward when
+  `inst.rise` falls); the vault door is steampunk (`kh` gear lock on `L`, `g1`/`g2` gears, `st0..3` steam).
+- Portals: `portalModel(lv)` builds lv 2 (mine entrance), 4 (natural crystal arch) and 5 (dune pylon gate) separately; lv 1 and 3 use the stone gate.
+- `V()` bounds must be integers (use Math.floor/ceil), or the voxel indexing breaks.
 
 ## Testing
 
@@ -120,6 +134,7 @@ Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's b
   checkpoint and the arena (`BASE=` to only fail on things that were reachable before).
 - `tools/fence_check.py` – Rook cannot get onto maze walls or fenced walls (and can without fences); no object inside a fence.
 - `tools/run_save.py` – save mid-world, reload, Continue: position, boss health, doors, chests… come back.
+- `tools/model_shots.py out.png "id:Anim:t1,t2:yaw:pitch:zoom" …` – grid of viewer renders at fixed animation times (`window.__TT`).
 - `tools/mossjaw_fight.py`, `tools/settings_box.py`, `tools/loadout_stability.py`, `tools/water_load.py`,
   `tools/gates_shots.py`, `tools/door_models.py`, `tools/lineup_shot.py`, `tools/weapon_still.py`.
 
