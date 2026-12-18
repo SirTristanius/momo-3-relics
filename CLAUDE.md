@@ -75,6 +75,19 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Boss Rimefang = `wyrm` with `e.frost` (models `fwyrm`, `fwseg`, `fwtail`): phases by health; frost breath, icicle rain, ice-spike tail whip (haz `ispk`),
   blizzard roar and (phase 3) a dive through the ice (`stepFWyrm`). Blueprint set: Rimeguard armour + Rimefang Blade (freezes foes).
 
+### Weapons (each one plays differently)
+- Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;
+  Sunscorch Scimitar = sand blinds (short stun), finisher is a double spin that pulls foes in and leaves a sand cyclone (`G.cyc`);
+  Rimefang = freeze on every hit, finisher raises a line of ice spikes (`G.later`).
+- Bows: Pebble = charged shot; Triple Thorn = volley of 3 in a row; Comet = burning piercing arrows; Bramble = fan of arrows that root foes (`a.root`).
+- Hammers: Clay = plain slam; Quake = second wider shockwave 0.28 s later; Starforge = stun; Glowroot Pick = lingering light pool that burns foes (`G.glow`).
+- Spears: Ash = plain; Tide = lunge wave; Mossjaw Fang = poison; Prism Lance = lunge fires a fan of five shard bolts.
+- `stepWeaponFx` runs `G.later` (delayed hits), cyclones and glow pools; `arcFoes(range,ang)` lists the foes a swing reaches.
+
+### Thornwood water and lily pads
+- Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush
+  with the water) are drawn per cluster by `lilyBlock` from `LILY` (centres recorded in `buildLevel`): one round leaf with notch, veins, rim and sometimes a flower.
+
 ### Difficulty and drops
 - `SET.diff` = easy/normal/hard/heroic (`DIFS`): enemy health (`spawnEnemy`), damage per hit (`hurt`) and hearts
   (`maxHP()`, use it instead of `HERO[..].hp`). Chosen on the start card (`#sdiff`) or in the Esc settings; `setDiff`
