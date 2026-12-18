@@ -72,8 +72,11 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   pushed downhill along the route (`s.tx/s.tz/s.th` per sample). Full Rimeguard set (`rime`) = no cold.
 - Frost Gate (door kind `frost`, model `frostgate`) melts when all three `beacons` (LF `S.beacons`, strike or E) are lit; saved in `RUN`.
 - Enemies: `yeti` (`stepYeti`: snowball orbs `m:'snowball'`, ground slam), ice bat = `spawnEnemy('ibat')` → bat with `e.ice` (drops icicle haz `ice`).
-- Boss Rimefang = `wyrm` with `e.frost` (models `fwyrm`, `fwseg`, `fwtail`): phases by health; frost breath, icicle rain, ice-spike tail whip (haz `ispk`),
-  blizzard roar and (phase 3) a dive through the ice (`stepFWyrm`). Blueprint set: Rimeguard armour + Rimefang Blade (freezes foes).
+- Boss Rimefang (own design, not a wyrm): enemy `rime`, model `rimefang` (kind `rime`: winged ice dragon fused with a glacier titan,
+  glacier plates `pl0..5` break off with health, `inst.plates`). AI `stepRime`: ground (stalk, charge → smashes pillars → dazed, breath sweep
+  that freezes the floor via `rimeFreeze`/`G.rimeDirty`, stomp spike lines, tail spin, wing gust + blizzard `G.rimeBliz` + icicle rain) and air
+  (takeoff, fly, strafe, swoop, land; 12 hits in the air `airHits` = crash). Phases at 66%/33%. Arena r22 at [36,327] (LL 354) with interior
+  ice pillars `A.ip` (cover from breath, `rimeBlocked`; destroyed by `rimeSmash`). Blueprint set: Rimeguard armour + Rimefang Blade (freezes foes).
 
 ### Weapons (each one plays differently)
 - Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;
