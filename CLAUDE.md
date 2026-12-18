@@ -61,6 +61,20 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   ground outside (`m.hb`). Every maze wall (A, B and #) is fenced from its top, so none can be walked on. Dunes feature walls/floors are sand.
 - Nothing should look built unless it is a building: keep new walls, mazes and pits natural.
 
+### Frostbite Peaks (world 6, THEME `frost`)
+- `ROUTE6`/`BRANCHES[6]`: village Snowhollow → pines → switchbacks → frozen lake (`icelake`) → gorge → ranger camp hub → key door `camp`
+  → rope bridges → ice chute (`chute`) → glacier → switchbacks → Frost Gate → summit arena. Terrain is `frostCell` (called from `buildLevel`).
+- Blocks: 33 snow over rock, 34 frost rock, 35 glacier ice (slippery), 36 packed-snow trail, 37 thin lake ice (cracks), 38 snow step (`frostBlock`).
+  Trees -40 snowy pine, -41 frost boulder, -42 ice spire, -43 frozen dead tree, -44 snowdrift (`frostTree`).
+- Mechanics (`frostStep`, `G.frost`): frost meter (`coldAdd`, warmth from `G.warm` braziers, lit beacons and the village; at full cold you lose
+  a heart every ~3 s), blizzards (calm → warn → bliz; wind pushes you unless a block is upwind = shelter), thin ice 37 cracks after ~1.25 s
+  standing still and refreezes after 10 s, icy water chills fast. Ice (35/37) makes `p.ice` → low acceleration; on `chute`/`slide` cells you are
+  pushed downhill along the route (`s.tx/s.tz/s.th` per sample). Full Rimeguard set (`rime`) = no cold.
+- Frost Gate (door kind `frost`, model `frostgate`) melts when all three `beacons` (LF `S.beacons`, strike or E) are lit; saved in `RUN`.
+- Enemies: `yeti` (`stepYeti`: snowball orbs `m:'snowball'`, ground slam), ice bat = `spawnEnemy('ibat')` → bat with `e.ice` (drops icicle haz `ice`).
+- Boss Rimefang = `wyrm` with `e.frost` (models `fwyrm`, `fwseg`, `fwtail`): phases by health; frost breath, icicle rain, ice-spike tail whip (haz `ispk`),
+  blizzard roar and (phase 3) a dive through the ice (`stepFWyrm`). Blueprint set: Rimeguard armour + Rimefang Blade (freezes foes).
+
 ### Difficulty and drops
 - `SET.diff` = easy/normal/hard/heroic (`DIFS`): enemy health (`spawnEnemy`), damage per hit (`hurt`) and hearts
   (`maxHP()`, use it instead of `HERO[..].hp`). Chosen on the start card (`#sdiff`) or in the Esc settings; `setDiff`

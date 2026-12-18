@@ -5,7 +5,7 @@ so we know the spot really is climbable by Rook."""
 import os, asyncio, sys
 from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-LVS = [int(x) for x in sys.argv[1:]] or [2, 3, 4, 5]
+LVS = [int(x) for x in sys.argv[1:]] or [2, 3, 4, 5, 6]
 
 CLIMB = """((lv,off)=>{newGame('rook',lv);ov(null);const G=__vox.G,p=G.p,[W,L,LH]=__vox.dims(),g=__vox.gget,BS=6;G.state='play';G.gs=gearStats();
  const saved=[FLO,FHI];if(off){FLO=new Uint16Array(W*L);FHI=new Uint16Array(W*L);}

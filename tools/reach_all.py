@@ -5,13 +5,13 @@ With BASE=old/index.html it compares and only fails on objects that were reachab
 import os, sys, asyncio
 from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-LVS = [int(x) for x in sys.argv[1:]] or [2, 3, 4, 5]
+LVS = [int(x) for x in sys.argv[1:]] or [2, 3, 4, 5, 6]
 
 JS = """(()=>{const G=__vox.G,L2=G.lf,[W,L,LH]=__vox.dims(),gg=__vox.gget,SHf=__vox.SH,N=W*L,inb=(x,z)=>x>=0&&z>=0&&x<W&&z<L,idx=(x,z)=>z*W+x;
  const open=new Set(),ok=(x,y,z)=>x+','+y+','+z;
  for(const d of L2.doors)for(const [x,z] of d.cells)for(let y=0;y<LH;y++)if(gg(x,y,z)===30)open.add(ok(x,y,z));
  for(const m of L2.mazes)m.rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='A'||r[i]==='B')for(let y=m.y;y<m.y+6;y++)open.add(ok(m.x0+i,y,m.z0+j));});
- for(const k of L2.cracks)for(const [x,z] of k.cells)for(let y=k.y;y<k.y+3;y++)open.add(ok(x,y,z));
+ for(const k of L2.cracks){const ky=Math.round(k.y/6);for(const [x,z] of k.cells)for(let y=ky;y<ky+3;y++)open.add(ok(x,y,z));}
  const T=(x,y,z)=>{if(y<0)return 3;if(y>=LH)return 0;const t=gg(x,y,z);return open.has(ok(x,y,z))?0:t;};
  const solid=(x,y,z)=>{const t=T(x,y,z);return t===30||(t&&t!==9&&SHf(t)>0);},air=(x,y,z)=>!solid(x,y,z)&&T(x,y,z)!==9,wet=(x,y,z)=>T(x,y-1,z)===9;
  const mazeCell=(x,z)=>L2.mazes.some(m=>x>=m.x0&&z>=m.z0&&x<m.x0+m.rows[0].length&&z<m.z0+m.rows.length&&'AB'.includes(m.rows[z-m.z0][x-m.x0]));
@@ -32,7 +32,7 @@ JS = """(()=>{const G=__vox.G,L2=G.lf,[W,L,LH]=__vox.dims(),gg=__vox.gget,SHf=__
  const near=(wx,wz)=>{const cx=Math.floor(wx/6),cz=Math.floor(wz/6);for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,z=cz+dz;if(!inb(x,z))continue;for(let y=0;y<LH;y++)if(seen[idx(x,z)*LH+y])return true;}return false;};
  const miss=[],chk=(n,o)=>{if(!near(o.x,o.z))miss.push(n+'@'+Math.floor(o.x/6)+','+Math.floor(o.z/6));};
  G.chests.forEach((c,i)=>chk('chest'+i,c));L2.items.forEach((c,i)=>chk(c.kind+i,c));L2.levers.forEach((c,i)=>chk('lever'+i,c));L2.plates.forEach((c,i)=>chk('plate'+i,c));
- L2.cages.forEach((c,i)=>chk('cage'+i,c));L2.hearts.forEach((c,i)=>chk('heart'+i,c));G.cps.forEach((c,i)=>chk('cp'+i,c));L2.pads.forEach((c,i)=>chk('pad'+i,c));
+ L2.cages.forEach((c,i)=>chk('cage'+i,c));L2.hearts.forEach((c,i)=>chk('heart'+i,c));G.cps.forEach((c,i)=>chk('cp'+i,c));L2.pads.forEach((c,i)=>chk('pad'+i,c));(L2.beacons||[]).forEach((c,i)=>chk('beacon'+i,c));
  const A=__vox.AR();chk('arena',{x:A.x*6+3,z:A.z*6+3});return miss;})()"""
 
 async def run(pg, f):

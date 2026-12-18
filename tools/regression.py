@@ -10,7 +10,7 @@ async def main():
     await pg.goto('file://'+ROOT+'/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     await pg.wait_for_timeout(300)
     for w in ['quake','clay','star']:
-      for lv in [1,2,3,4,5]:
+      for lv in [1,2,3,4,5,6]:
         await pg.evaluate(f"const S=__vox.SAVE();if(!S.wep.includes('{w}'))S.wep.push('{w}');S.eq.weapon='{w}';newGame('rook',{lv});ov(null);__vox.G.state='play';for(let i=0;i<60;i++)gameStep(1/60);0")
         await pg.wait_for_timeout(300)
     # the model viewer is its own page

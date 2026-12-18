@@ -2,7 +2,7 @@ import os
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
 OUT=os.path.join(ROOT,'shots');os.makedirs(OUT,exist_ok=True)
 import asyncio,sys,json
-LVS=[int(x) for x in sys.argv[1:]] or [2,3,4,5]
+LVS=[int(x) for x in sys.argv[1:]] or [2,3,4,5,6]
 from playwright.async_api import async_playwright
 JS="""(()=>{const G=__vox.G,gg=__vox.gget;const [W,L,LH]=__vox.dims(),SH=t=>!(!t||t===6||t===9||t===15||t===30),BS=6;const hh=(x,z)=>{for(let y=LH-1;y>=0;y--){const t=gg(x,y,z);if(t===30||(t&&SH(t)))return y+1;}return 0;};
 const H=new Int16Array(W*L);for(let z=0;z<L;z++)for(let x=0;x<W;x++)H[z*W+x]=hh(x,z);

@@ -10,7 +10,7 @@ async def main():
     await pg.goto('file://'+ROOT+'/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     ev=lambda js:pg.evaluate(js)
     await pg.wait_for_timeout(300)
-    for lv,did in [(2,'m_key'),(3,'t_key'),(4,'c_key'),(5,'w_key')]:
+    for lv,did in [(2,'m_key'),(3,'t_key'),(4,'c_key'),(5,'w_key'),(6,'camp')]:
       await ev(f"newGame('rook',{lv});ov(null);__vox.G.state='play';0");await pg.wait_for_timeout(300)
       await ev(f"""const G=__vox.G,d=LF.door('{did}'),f=[Math.sin(d.I.ry),Math.cos(d.I.ry)];G.en.length=0;G.lf.inv.dkey=1;G.p.x=d.x+f[0]*9;G.p.z=d.z+f[1]*9;G.p.y=groundAt(G.p.x,G.p.z,99);G.p.vx=G.p.vz=0;0""")
       await pg.keyboard.down('e');await ev("for(let i=0;i<2;i++)gameStep(1/60);0");await pg.keyboard.up('e')

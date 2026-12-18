@@ -4,7 +4,7 @@ Compare against an older build with BASE=path/to/old/index.html: a door whose fa
 import os, sys, asyncio
 from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-LVS = [int(x) for x in sys.argv[1:]] or [2, 3, 4, 5]
+LVS = [int(x) for x in sys.argv[1:]] or [2, 3, 4, 5, 6]
 
 JS = """(climb=>{const G=__vox.G,[W,L,LH]=__vox.dims(),gg=__vox.gget,SHf=__vox.SH,N=W*L,inb=(x,z)=>x>=0&&z>=0&&x<W&&z<L,idx=(x,z)=>z*W+x;
  const T=(x,y,z)=>y<0?3:y>=LH?0:gg(x,y,z),solid=(x,y,z)=>{const t=T(x,y,z);return t===30||(t&&t!==9&&SHf(t)>0);},air=(x,y,z)=>!solid(x,y,z)&&T(x,y,z)!==9;
