@@ -108,7 +108,9 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   Fangs are searched onto the jaw surface (never place teeth at fixed coordinates). Tail `wtail` = five segments + club (kind `wtail`, `inst.rx` curls it).
 - Gloomwing: hangs upside down from a stalactite perch (`perch` part, shown only while `hang` is 1) with the wings wrapped round the
   front; it peeks one wing open now and then.
-- Hex Owl Matriarch (mine vault): model `matri`, kind `matri`; `stepMatriarch` sets `I.act` (volley/nova/feathers/summon/dive/trans) for the pose.
+- Hex Owl Matriarch (mine vault): model `matri`, kind `matri`. Layered owl wings (`FE` feathers; rest pose folds them along the flanks).
+  `stepMatriarch` sets `I.act` (volley/nova/feathers/summon/dive/beam/trans), `I.actT` (= state time) and `I.dphase` (dive) so the pose is
+  choreographed to the attack timing. Hex-eye beam (phases 2–3) sweeps a damaging line; every attack has its own particles/fx.
 - Sirocco: each phase has its own storm (dust devil / glass storm with shard tiers / firestorm with boulders), scaled per phase in the pose.
 - Prismarch: the heart gem sits in a geode carved into the chest; part `aC` is the geode's rim crystals (armour). Crystal size/count grow per phase (`G2`, `GR`).
 - The Grumble King was removed.
