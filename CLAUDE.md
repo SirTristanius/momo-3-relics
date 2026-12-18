@@ -77,7 +77,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 
 ### Weapons (each one plays differently)
 - Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;
-  Sunscorch Scimitar = sand blinds (short stun), finisher is a double spin that pulls foes in and leaves a sand cyclone (`G.cyc`);
+  Sunscorch Scimitar (`scimStep`) = 1 Sun Cut (wide golden `sunarc`, blinds), 2 Dune Dash (dash-slash through a line of foes, invulnerable),
+  3 Solar Whirl (double spin pulling foes in, then a `sandtwister` cyclone in `G.cyc` that ends in a solar flare); hitstop on every hit;
   Rimefang = freeze on every hit, finisher raises a line of ice spikes (`G.later`).
 - Bows: Pebble = charged shot; Triple Thorn = volley of 3 in a row; Comet = burning piercing arrows; Bramble = fan of arrows that root foes (`a.root`).
 - Hammers: Clay = plain slam; Quake = second wider shockwave 0.28 s later; Starforge = stun; Glowroot Pick = lingering light pool that burns foes (`G.glow`).
