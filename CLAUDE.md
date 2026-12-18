@@ -139,6 +139,16 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Under Playwright (`navigator.webdriver`) the screen, world loader and flyover are skipped so tests stay synchronous; set `window.__bootTest=1`
   in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
 
+### World tour (start card background)
+- `js/tour.js` (loaded before momo.js on both pages): a long voxel strip of ten biomes — the six worlds plus the future Volcano Forge,
+  Sky Islands, Sunken Reef and Haunted Grove (`BIO`), 72 voxels per biome, 4 world units per voxel, 32×32 tiles. `buildTourG(api,{terrain})`
+  runs as a boot step (terrain only in the game page, and not under Playwright unless `__bootTest`); it also registers the future-world models
+  (`tr_forge`, `tr_airship`, `tr_coral`, `tr_ruin`, `tr_grave`, creatures `tr_imp`, `tr_ray`, `tr_jelly`, `tr_ghost`, `tr_wisp`; kind `tour`,
+  animated by `TOUR_POSE`; Lineup row "Future worlds").
+- While `G.state==='start'`, gameStep calls `TOUR.step` (camera path, creatures, biome light `LIGHT.tour`, sky gradient on the stage, particles,
+  `#tourfade` at the loop seam, `#tourname` caption) and frame() draws `TOUR.list` instead of `insts`; the stage gets class `tour`
+  (HUD hidden, start card lighter). Leaving the start state restores light and background.
+
 ### Rendering & settings
 - WebGL renderer with a software fallback (`SOFT`). Particles are drawn in one batch (`ptBatch`).
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,

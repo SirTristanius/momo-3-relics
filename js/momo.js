@@ -648,6 +648,7 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
   S('wl',[0,.55*fold,(b*.8+.1)*am+.9*fold]);S('wr',[0,-.55*fold,-((b*.8+.1)*am+.9*fold)]);
   S('wl2',[0,-.55*upk*am+.6*fold,(b2*.45+.5*upk)*am+1.2*fold]);S('wr2',[0,.55*upk*am-.6*fold,-((b2*.45+.5*upk)*am+1.2*fold)]);
   S('ft',[.35*Math.sin(ph-1.4)*.5+.3+.6*fold,0,0]);}
+ else if(m.kind==='tour'){if(window.TOUR_POSE)TOUR_POSE(inst,S,t,a,m);}
  else if(m.kind==='brazier'){const tt=performance.now()/1000+(inst.x||0)*.1;S('f',[Math.sin(tt*7)*.05,tt*2,Math.cos(tt*6)*.05],[0,0,0],[1+Math.sin(tt*11)*.08,1+Math.sin(tt*9)*.15,1+Math.cos(tt*10)*.08]);}
  else if(m.kind==='beacon'){const tt=performance.now()/1000+(inst.x||0)*.1,lit=inst.lit??(a==='Lit'?1:0),k=lit*(1+Math.sin(tt*9)*.07);S('f',[Math.sin(tt*5)*.04,tt*1.6,Math.cos(tt*4)*.04],[0,0,0],[k*(1+Math.sin(tt*12)*.06),k*(1+Math.sin(tt*8)*.14),k*(1+Math.cos(tt*11)*.06)]);inst.lk=.12+.88*lit;}
  else if(m.kind==='bat'){const fl=a==='Attack'?20:a==='Move'?16:13,w=sn(t*fl);let tr=[0,10+sn(t*3)*1.5,0],r=[0,0,0];
@@ -944,7 +945,8 @@ function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:42,ry:0
   ['Theme doors',200,['door_key_dunes','door_gate_dunes','door_key_crystal','door_gate_crystal','door_key_mine','door_gate_mine','door_key_thorn','door_gate_thorn','mwall_dunes','mwall_crystal','mwall_mine','mwall_thorn'],[36,36,36,36,36,36,36,36,11,11,11,11]],
   ['Platforms',236,['mplat_dunes','mplat_crystal','mplat_mine','mplat_thorn','crumb_dunes','crumb_crystal','crumb_mine','crumb_thorn','pad_dunes','pad_crystal','pad_mine','pad_thorn'],[28,26,26,28,11,11,11,11,16,16,16,18]],
   ['Items',266,['seal','dkey','gkey','bp','charm','parcel','idol','oilcrate','mitten'],16],
-  ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[96,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
+  ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[96,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]],
+  ['Future worlds',390,['tr_forge','tr_imp','tr_airship','tr_ray','tr_coral','tr_ruin','tr_jelly','tr_grave','tr_ghost','tr_wisp'],[44,22,50,40,24,40,22,18,22,16]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
  for(const [name,z,ids,sp] of rows){const sps=Array.isArray(sp)?sp:ids.map(()=>sp),tot=sps.reduce((a,b)=>a+b,0);let x=-tot/2;
   ids.forEach((id,i)=>{x+=sps[i]/2;const m=MODELS[id];const an=m.kind==='hero'?'Idle':m.kind==='weapon'?'Spin':m.kind==='block'?'Still':m.kind==='bat'?'Idle':m.kind==='chest'?'Open':(m.anims||['Idle'])[0];
    const I=inst(id,x,m.kind==='weapon'?3:0,z,0,an);if(m.kind==='hero'){I.wtype='blade';I.cycle=1;}if(id==='p_gem'||id==='p_heart')I.anim='Spin';labels.push({I,txt:m.name,id});x+=sps[i]/2;});
@@ -1046,7 +1048,7 @@ function softFrame(draws,all,VPm,Lc,sdn,L8){if(!SC)softInit();softSize();const {
 let last=performance.now(),cycleT=0,FOG=[1e5,2e5],FEYE=[0,0,0];const drawPrevSafe=()=>{try{drawPrev();}catch(e){console.error(e);}};
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window.__vox)__vox.fps=(__vox.fps||30)*.95+.05/Math.max(.001,(now-(__vox.lt||now-33))/1000);if(window.__vox)__vox.lt=now;if(!built){requestAnimationFrame(frame);return;}
  if(cam.auto)cam.yaw+=dt*(mode==='model'?.35:.08);
- if(mode==='play'&&built)gameStep(dt);const tdt=mode==='play'?G.gdt:dt;for(const I of insts){I.t+=tdt;events(I,tdt);}if(window.__TT!=null&&mode!=='play')for(const I of insts)if(I.m&&I.m.kind!=='chunk')I.t=window.__TT;stepMomo(dt);
+ if(mode==='play'&&built)gameStep(dt);const tdt=mode==='play'?G.gdt:dt;const TL=mode==='play'&&G.state==='start'&&window.TOUR&&TOUR.on?TOUR.list:insts;for(const I of TL){I.t+=tdt;if(!I.tour)events(I,tdt);}if(window.__TT!=null&&mode!=='play')for(const I of insts)if(I.m&&I.m.kind!=='chunk')I.t=window.__TT;stepMomo(dt);
  cycleT+=dt;if(mode==='lineup'&&cycleT>3.2){cycleT=0;const an=['Idle','Run','Jump','Attack','Victory'];for(const I of insts)if(I.cycle){I.anim=an[(an.indexOf(I.anim)+1)%an.length];I.t=0;}}
  for(const f of fx){f.t+=dt;f.x+=f.vel[0]*dt;f.y+=f.vel[1]*dt;f.z+=f.vel[2]*dt;}fx=fx.filter(f=>f.t<f.life);
  const sh=mode==='play'&&cam.sh?cam.sh:[0,0,0],ct=[cam.tgt[0]+sh[0],cam.tgt[1]+sh[1],cam.tgt[2]+sh[2]],asp=W/H,eye=[ct[0]+Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist,ct[1]+Math.sin(cam.pitch)*cam.dist,ct[2]+Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist];
@@ -1054,9 +1056,9 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window.__
  const Lc=LIGHT[light],sdn=Lc.sd.map(x=>x/Math.hypot(...Lc.sd)),SZ=Math.max(60,cam.dist*.75),lc=cam.tgt,LV=M.mul(M.ortho(-SZ,SZ,-SZ,SZ,1,900),M.look([lc[0]+sdn[0]*400,lc[1]+sdn[1]*400,lc[2]+sdn[2]*400],lc,[0,1,0]));
  // collect draw list
  const draws=[],lights=[];
- const all=[...insts,...fx.map(f=>({m:f.m,x:f.x,y:f.y,z:f.z,ry:f.ry,s:(f.sc||1)*(f.m.id==='ring'?1+f.t/f.life*2.2:1),anim:'',t:f.t,fxc:1})),...(mode==='play'?playExtras():[])];
+ const all=[...TL,...fx.map(f=>({m:f.m,x:f.x,y:f.y,z:f.z,ry:f.ry,s:(f.sc||1)*(f.m.id==='ring'?1+f.t/f.life*2.2:1),anim:'',t:f.t,fxc:1})),...(mode==='play'?playExtras():[])];
  const fdx=cam.tgt[0]-eye[0],fdz=cam.tgt[2]-eye[2],fl=Math.hypot(fdx,fdz)||1;
- for(const I of all){if(mode==='play'&&!I.player){const cx=I.cx??I.x,cz=I.cz??I.z,ddx=cx-cam.tgt[0],ddz=cz-cam.tgt[2];if(Math.hypot(ddx,ddz)>(SOFT?105:GQS[GQ].cull)+(I.cx!=null?30:0))continue;}if(I.wf)I.m.parts[0].mesh=I.wf[GQ==='low'?0:Math.floor(performance.now()/220)%3];I.tint=I.ptint||null;I.alt=I.altP||null;const P=I.stat||I.fxc?{}:pose(I);const mats=partMats(I,P);
+ for(const I of all){if(mode==='play'&&!I.player&&!I.tour){const cx=I.cx??I.x,cz=I.cz??I.z,ddx=cx-cam.tgt[0],ddz=cz-cam.tgt[2];if(Math.hypot(ddx,ddz)>(SOFT?105:GQS[GQ].cull)+(I.cx!=null?30:0))continue;}if(I.wf)I.m.parts[0].mesh=I.wf[GQ==='low'?0:Math.floor(performance.now()/220)%3];I.tint=I.ptint||null;I.alt=I.altP||null;const P=I.stat||I.fxc?{}:pose(I);const mats=partMats(I,P);
   if(I.player){const wi=I.m.parts.findIndex(p=>p.n==='wep');G._wm=wi>=0?mats[wi]:null;if(G._wm&&mode==='play'&&(SAVE.eq.weapon==='scim'||SAVE.eq.weapon==='prismlance'||SAVE.eq.weapon==='glowpick')){const w=M.xf(G._wm,[4,SAVE.eq.weapon==='glowpick'?4:6,SAVE.eq.weapon==='scim'?9:SAVE.eq.weapon==='glowpick'?9:11]);lights.push([w[0],w[1],w[2],SAVE.eq.weapon==='scim'?'#ffd34e':SAVE.eq.weapon==='glowpick'?'#c46bff':'#7ae8ff',30*(1+sn(performance.now()/300)*.08)]);}
   if(G._bladeW&&SAVE.eq.weapon==='ember'&&mode==='play')lights.push([G._bladeW[0],G._bladeW[1],G._bladeW[2],'#ff7a2e',46*(1+sn(performance.now()/1000*23)*.12+sn(performance.now()/1000*9.7)*.08)]);}
   I.m.parts.forEach((p,i)=>{const q=P[p.n];if(q&&q.s[0]===0)return;draws.push([p.alt&&I.alt&&I.alt[p.n]?p.alt:p.mesh,mats[i],I.tint,I.fxc,!!(I.stat||I.anim==='Still'||(SOFT&&mode==='lineup'&&I.m.kind!=='hero')),I]);});
@@ -3949,6 +3951,7 @@ function stepCine(dt){const c=G.cine,e=c.e,I=e.I,t=(c.t+=dt),C=c.C,p=G.p;const k
 
 /* ---- per frame ---- */
 function gameStep(dt){readInput(dt);RUN.tick(dt);
+ if(window.TOUR&&TOUR.on&&G.state!=='start'){TOUR.on=0;stage.classList.remove('tour');stage.style.background='';TOUR.bg=null;TOUR.nm=null;if(light==='tour')light=TOUR.prevLight||'sun';const tf=$('tourfade');if(tf)tf.style.opacity=0;const tn=$('tourname');if(tn)tn.classList.remove('in');G.pt=[];}
  if(IN.pauseP){if(G.state==='play'){G.state='paused';ov('pause');}else if(G.state==='paused'){G.state='play';ov(null);}}
  if(G.state==='choose'){G.gdt=dt;G.time+=dt;stepChoose(dt);stepFx(dt);IN.atkTap=false;return;}
  if(G.state==='fly'&&G.fly){G.gdt=dt;G.time+=dt;stepFly(dt);stepFx(dt);for(const e of G.en)if(!e.dead)Object.assign(e.I,{x:e.x,y:e.y,z:e.z});IN.atkTap=false;return;}
@@ -3958,6 +3961,7 @@ function gameStep(dt){readInput(dt);RUN.tick(dt);
  MUS.want=G.state==='start'?null:G.mini&&!G.mini.dead?'mini':(G.lockC||G.state==='cine')&&(G.lvl===4||G.lvl===2||G.lvl===5||G.lvl===6)?'boss':THEME==='crystal'?'crystal':THEME==='mine'?'mine':THEME==='dunes'?'dunes':THEME==='frost'?'frost':null;try{musTick();}catch(e){}
  if(G.state==='trans'&&G.trans){G.gdt=dt;G.time+=dt;stepTrans(dt);stepFx(dt);camFollow(dt);IN.atkTap=false;return;}
  if(G.state==='map'){G.gdt=dt;IN.atkTap=false;if(IN.pauseP||IN.relP)closeMap();return;}
+ if(G.state==='start'&&APP==='game'&&window.TOUR&&TOUR.ready){if(!TOUR.on){TOUR.on=1;TOUR.prevLight=light;stage.classList.add('tour');}G.gdt=dt;G.time+=dt;const R=TOUR.step(dt,cam,G);if(R){LIGHT.tour=R.light;light='tour';if(TOUR.bg!==R.bg){TOUR.bg=R.bg;stage.style.background=R.bg;}const tf=$('tourfade');if(tf)tf.style.opacity=R.fade.toFixed(2);const tn=$('tourname');if(tn&&TOUR.nm!==R.name){TOUR.nm=R.name;tn.innerHTML=(R.future?'<i>Coming soon</i>':'<i>World tour</i>')+R.name;tn.classList.remove('in');void tn.offsetWidth;tn.classList.add('in');}}stepFx(dt);IN.atkTap=false;return;}
  if(G.state!=='play'){G.gdt=G.state==='start'||G.state==='won'?dt:0;if(G.state!=='paused')camFollow(dt,true);IN.atkTap=false;return;}
  aimUpdate(dt);if(IN.atkTap){IN.atkP=true;if(wepNow().type==='bow'&&!G.p.atk){fireArrow(false);G.p.atk={type:'bow',t:0,d:.22,rec:true};IN.atkP=false;}}
  if(G.hitstop>0){G.hitstop-=dt;G.gdt=0;IN.atkTap=false;camFollow(dt);return;}
@@ -5024,6 +5028,6 @@ addEventListener('keydown',e=>{if(G.state==='fly'&&G.fly&&e.key!=='Escape'){G.fl
 addEventListener('pointerdown',e=>{if(G.state==='fly'&&G.fly)G.fly.skip=1;},true);
 requestAnimationFrame(frame);
 BOOT.show('boot');BOOT.setProg(0,'Stacking blocks…');
-runSteps([{f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},{f:()=>setMode(APP==='viewer'?'diorama':'play'),w:.4,msg:'Planting the meadow…'}],
+runSteps([{f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},{f:()=>window.buildTourG?buildTourG({V,put,get,box,part,model,reg,MODELS,ball,xtalV},{terrain:APP==='game'&&!(navigator.webdriver&&!window.__bootTest)}):[][Symbol.iterator](),gen:1,n:120,w:1.6,msg:'Mapping the realm…'},{f:()=>setMode(APP==='viewer'?'diorama':'play'),w:.4,msg:'Planting the meadow…'}],
  (p,msg)=>BOOT.setProg(p,msg),()=>{window.__vox.ready=1;BOOT.setProg(1,APP==='viewer'?'Ready':'Ready!');BOOT.done(()=>{});});
 }
