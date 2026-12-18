@@ -84,6 +84,12 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Cells holding an object are never fenced. After changing terrain, doors or features run `tools/fence_check.py`,
   `tools/door_bypass3d.py` and `tools/reach_all.py` (both with `BASE=` an older build's index.html to compare).
 
+### Advanced aiming (`SET.aim`, Esc settings)
+- `AIM` holds the mouse position (`pointermove`, mouse only), the last tap (`AIM.tap`, valid 0.45 s), the held left mouse button (`AIM.mb`, counts as attack) and the gamepad right stick (`AIM.stick`).
+- `aimUpdate(dt)` (start of each play step) casts a ray from the camera (`CAMR`, saved in the renderer) through the pointer: an enemy under the pointer is locked
+  (`AIM.tgt`, flyers too), otherwise the point at Momo's chest height. It sets `AIM.ry`/`AIM.pt` and drops an `aimmark` reticle fx.
+- Every attack starts with `faceAim(range,ang)`: aim direction when `AIM.ry` is set, else the old snap to the nearest foe. Arrows get `vy` toward the aimed height; a held bow turns to the aim.
+
 ### Rendering & settings
 - WebGL renderer with a software fallback (`SOFT`). Particles are drawn in one batch (`ptBatch`).
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,
