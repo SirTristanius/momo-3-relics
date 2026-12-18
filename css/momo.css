@@ -326,3 +326,30 @@ a.lnk:hover,a.lnk:focus-visible{background:#2a2634;color:#fff3a0}
 @keyframes coldp{50%{opacity:.55}}
 .frostfx{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at 50% 50%,rgba(200,235,255,0) 45%,rgba(200,235,255,.55) 78%,rgba(240,250,255,.95) 100%)}
 .blizfx{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(235,245,255,.15) 0,rgba(225,238,252,.7) 260px,rgba(240,248,255,.92) 420px)}
+
+/* ===== loading screen: scrolling pixel panorama of the worlds, progress bar, press any key ===== */
+#boot{position:absolute;inset:0;z-index:40;display:none;overflow:hidden;background:#0d0b14}#boot.on{display:block}
+#boot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#boot .bvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(10,6,20,.55))}
+#boot .blogo{position:absolute;left:0;right:0;top:11%;text-align:center;pointer-events:none}
+#boot .blogo b{display:block;font:700 clamp(30px,6.4vw,78px)/1 'Pixelify Sans',sans-serif;color:#fff;letter-spacing:2px;text-shadow:0 6px 0 #050407,4px 0 0 #050407,-4px 0 0 #050407,0 -4px 0 #050407,0 10px 18px rgba(0,0,0,.35);animation:bdrop .9s cubic-bezier(.2,1.5,.4,1) both}
+#boot .blogo b span{display:inline-block;animation:bbob 2.6s ease-in-out infinite}#boot .blogo b span+i+span{animation-delay:.3s}
+#boot .blogo i{font-style:normal;color:#ff6fa8;display:inline-block;animation:bspin 3.2s ease-in-out infinite}
+#boot .blogo em{display:block;margin-top:12px;font:700 clamp(14px,2.2vw,24px) 'Pixelify Sans',sans-serif;font-style:normal;color:#ffe9a8;text-shadow:0 3px 0 #050407,2px 0 0 #050407,-2px 0 0 #050407;animation:bdrop .9s .15s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes bdrop{from{transform:translateY(-60px) scale(1.25);opacity:0}to{transform:none;opacity:1}}
+@keyframes bbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes bspin{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(-14deg) scale(1.15)}}
+#boot .bworld{position:absolute;left:4%;bottom:31%;font:700 clamp(16px,2.6vw,28px) 'Pixelify Sans',sans-serif;color:#fff;text-shadow:0 3px 0 #050407,2px 0 0 #050407,-2px 0 0 #050407;opacity:0;transform:translateX(-30px)}
+#boot .bworld i{display:block;font-style:normal;font-size:.55em;color:#ffd34e;letter-spacing:2px}
+#boot .bworld.in{animation:bwin 3.2s ease forwards}@keyframes bwin{0%{opacity:0;transform:translateX(-30px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(20px)}}
+#boot.world .bworld{display:none}
+#boot .bbox{position:absolute;left:50%;bottom:7%;width:min(460px,76%);transform:translateX(-50%);text-align:center}
+#boot .bmsg{font:700 clamp(13px,1.8vw,17px) 'Pixelify Sans',sans-serif;color:#fff;text-shadow:0 2px 0 #050407,2px 0 0 #050407,-2px 0 0 #050407;margin-bottom:8px;transition:opacity .3s}
+#boot .bbar{height:20px;background:#1c1828;border:3px solid #050407;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 6px 0 3px rgba(0,0,0,.3);overflow:hidden;transition:opacity .3s}
+#boot .bfill{height:100%;width:0;background:repeating-linear-gradient(90deg,#ffd34e 0 8px,#ffb030 8px 16px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.45);animation:bslide .6s linear infinite}
+@keyframes bslide{to{background-position:16px 0}}
+#boot .btip{margin-top:9px;font:700 clamp(11px,1.5vw,14px) Nunito,sans-serif;color:#fff;opacity:.85;text-shadow:0 2px 0 #050407;min-height:1.2em}
+#boot .bkey{display:none;font:700 clamp(18px,2.8vw,30px) 'Pixelify Sans',sans-serif;color:#fff;text-shadow:0 4px 0 #050407,3px 0 0 #050407,-3px 0 0 #050407,0 -3px 0 #050407;padding:6px 0}
+#boot.ready .bmsg,#boot.ready .bbar{display:none}#boot.ready .bkey{display:block;animation:bkey 1.1s ease-in-out infinite}
+@keyframes bkey{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.75}}
+#boot.out{animation:bout .65s cubic-bezier(.6,0,.8,.4) forwards}@keyframes bout{0%{clip-path:circle(150% at 50% 50%)}100%{clip-path:circle(0% at 50% 50%)}}
+#boot.world .blogo b{font-size:clamp(22px,4.4vw,52px)}

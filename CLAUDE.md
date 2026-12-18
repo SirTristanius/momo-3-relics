@@ -129,6 +129,16 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   (`AIM.tgt`, flyers too), otherwise the point at Momo's chest height. It sets `AIM.ry`/`AIM.pt` and drops an `aimmark` reticle fx.
 - Every attack starts with `faceAim(range,ang)`: aim direction when `AIM.ry` is set, else the old snap to the nearest foe. Arrows get `vy` toward the aimed height; a held bow turns to the aim.
 
+### Loading screen and world flyover
+- `#boot` (stage.js) + `BOOT` (momo.js): a 2D pixel panorama of the six worlds drawn into a 288×162 canvas (`BOOT.WD` palettes, parallax layers,
+  per-world sprites and particles), a real progress bar and tips. Startup runs `runSteps` over the model builders, which are generators
+  (`buildAllG`, `extraModelsG`, `frostModelsG`; `buildAll()` etc. still exist as plain wrappers) so the screen keeps animating; then "Press any key".
+- `loadWorld(lvl,then)`: the world-locked panorama while `levelSteps(lvl)` (what `loadLevel` runs) build the level in slices, then `then()`.
+  Used by `playFrom` and `startTravel` (which snapshots the old world first). Afterwards `startFly()`: state `fly`, the camera sweeps along `SAMP`
+  from the village to the arena with the world's title card (`#cine`); any key or tap skips (`stepFly`/`endFly`).
+- Under Playwright (`navigator.webdriver`) the screen, world loader and flyover are skipped so tests stay synchronous; set `window.__bootTest=1`
+  in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
+
 ### Rendering & settings
 - WebGL renderer with a software fallback (`SOFT`). Particles are drawn in one batch (`ptBatch`).
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,
