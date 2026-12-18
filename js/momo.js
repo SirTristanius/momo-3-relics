@@ -579,20 +579,46 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
  else if(m.kind==='slime'){if(a==='Idle'){const q=sn(t*4)*.07;S('root',[0,0,sn(t*2.3)*.04],[0,0,0],[1-q,1+q+sn(t*9)*.015,1-q]);}
   else if(a==='Move'||a==='Attack'){const D=a==='Move'?1:1.4,p=(t%D)/D,H=a==='Move'?10:18;let y=0,sq=1,rx=0;if(p<.25)sq=1-ease(p/.25)*.3;else if(p<.75){const q=(p-.25)/.5;y=sn(q*PI)*H;sq=1.18-q*.2;if(a==='Attack')rx=q*PI*2;}else sq=1-sn((p-.75)/.25*PI)*.25;S('root',[rx,0,0],[0,y,a==='Attack'?sn(p*PI)*6:0],[1/Math.sqrt(sq),sq,1/Math.sqrt(sq)]);}
   else if(a==='Hurt'){const k=sn((t%1)*PI);S('root',[0,0,0],[0,k*2,-k*2],[1+k*.3,1-k*.3,1+k*.3]);inst.tint=[1,1,1,k*.7];}}
- else if(m.kind==='rime'){// Rimefang: driven by inst fields set in stepRime (walk, spd, fly, flap, wingOpen, rear, breath, jaw, look, tailYaw, dazed, plates); the viewer animates by name
-  const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),V2=inst.st!=null;let w=inst.walk??0,spd=inst.spd??0,fly=inst.fly??0,flap=inst.flap??0,wo=inst.wingOpen??0,rear=inst.rear??0,br=inst.breath??0,jaw=inst.jaw??0,look=inst.look??0,ty=inst.tailYaw??0,dz=inst.dazed??0;
-  if(!V2){w=t*7;spd=a==='Walk'?1:a==='Charge'?1.6:0;fly=a==='Fly'?1:0;flap=t*7;wo=a==='Fly'||a==='Gust'?1:0;rear=a==='Stomp'?Math.max(0,Math.sin(Math.min(1,t%1.6/1.2)*PI)):0;br=a==='Breath'?1:0;jaw=a==='Breath'?.8:a==='Stomp'?.5*rear:Math.max(0,Math.sin(t*.7))*.15;look=a==='Breath'?Math.sin(t*1.4)*.7:Math.sin(t*.5)*.3;dz=a==='Dazed'?1:0;if(a==='Gust')flap=t*9;}
-  const g=Math.sin(w)*spd,bob=Math.abs(Math.sin(w))*spd,leg=(nm,ph,front)=>{const s1=Math.sin(w+ph)*spd*.55*(1-fly);S(nm,[s1+(front?-.9*rear-1.1*fly:1.1*fly)-(front?0:.25*rear),0,0],[0,Math.max(0,-Math.sin(w+ph))*spd*1.4*(1-fly),0]);};
-  S('body',[-.5*rear+fly*.08-dz*.12,Math.sin(w*.5)*.05*spd,dz*.35+Math.sin(flap)*.04*fly],[0,bob*.8+rear*3-dz*5,0]);
-  leg('legFL',0,1);leg('legBR',0,0);leg('legFR',PI,1);leg('legBL',PI,0);
-  // wings: folded along the flanks on the ground, spread and beating in the air or for a gust
-  const ws=E(Math.max(wo,fly)),fu=Math.sin(flap)*(.75*ws),fold=1-ws;
-  const FA=[.35,-1.25,.95],FH=[0,2.45,-.5];
-  S('wingL',[FA[0]*fold,FA[1]*fold-.15*ws,FA[2]*fold-fu-.1*ws]);S('wingL2',[FH[0]*fold,FH[1]*fold+.2*ws*Math.sin(flap-.6),FH[2]*fold-fu*.4]);
-  S('wingR',[FA[0]*fold,-(FA[1]*fold-.15*ws),-(FA[2]*fold-fu-.1*ws)]);S('wingR2',[FH[0]*fold,-(FH[1]*fold+.2*ws*Math.sin(flap-.6)),-(FH[2]*fold-fu*.4)]);
-  S('neck',[-.15*rear+.25*br-.2*fly+dz*.5,look*.55,0]);S('head',[.3*br-.2*rear+dz*.3,look*.45,dz*.3]);S('jaw',[Math.max(jaw,br*.75)*.6,0,0]);
-  S('tail1',[.12*fly-.1*rear,Math.sin(t*1.6)*.14+ty*.45,0]);S('tail2',[.1*fly,Math.sin(t*1.6-.8)*.2+ty*.4,0]);S('tail3',[.08*fly,Math.sin(t*1.6-1.6)*.26+ty*.35,0]);
-  const n=inst.plates??6;for(let i=0;i<6;i++)S('pl'+i,[0,0,0],[0,0,0],i<n?[1,1,1]:[0,0,0]);}
+ else if(m.kind==='rime'){// Rimefang: driven by inst fields set in stepRime (walk, spd, fly, flap, wingOpen, rear, breath, jaw, look, tailYaw, dazed, plates); the viewer animates by name.
+  // Loose, overlapping motion: every chain (neck→head→jaw, wing→hand, tail1→3) lags the part before it; wingbeats are asymmetric; the gait is a four-beat walk.
+  const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),C=x=>x<0?0:x>1?1:x,V2=inst.st!=null,TP=2*PI;
+  let w=inst.walk??0,spd=inst.spd??0,fly=inst.fly??0,flap=inst.flap??0,wo=inst.wingOpen??0,rear=inst.rear??0,br=inst.breath??0,jaw=inst.jaw??0,look=inst.look??0,ty=inst.tailYaw??0,dz=inst.dazed??0;
+  let inh=0,imp=0,chg=0,gust=0,lookP=0;// inhale (breath wind-up), impact (stomp landing), charge lean, gust brace, head-leads-neck offset
+  if(!V2){w=t*(a==='Charge'?9:5.2);spd=a==='Walk'?1:a==='Charge'?1.6:0;chg=a==='Charge'?1:0;fly=a==='Fly'?1:0;flap=t*(a==='Gust'?6.5:5.5);wo=a==='Fly'||a==='Gust'?1:0;gust=a==='Gust'?1:0;dz=a==='Dazed'?1:0;
+   // idle look: holds, then the head snaps to a new target and the neck follows more slowly
+   const R=k=>(Math.sin(k*78.233)*43758.5453%1+1)%1*1.2-.6,k=Math.floor(t/3.2),u=t%3.2,L0=R(k-1),L1=R(k);
+   look=L0+(L1-L0)*E(u/1.3);lookP=(L0+(L1-L0)*E(u/.45))-look;jaw=Math.max(0,Math.sin(t*.7))*.12;
+   if(a==='Breath'){const q=t%3.4;inh=E(q/.8)*(1-E((q-.8)/.12));const on=E((q-.85)/.1)*(1-E((q-2.7)/.5));br=on;look=on*Math.sin((q-.9)*1.5)*.75;lookP=-Math.cos((q-.9)*1.5)*.12*on;jaw=Math.max(.1*inh,.85*on+Math.sin(t*28)*.05*on);}
+   if(a==='Stomp'){const q=t%2;const up=E(q/.6),dn=E((q-.75)/.12),st=C((q-.87)/.9);rear=up*(1-dn)*.92-dn*(1-E(st))*.14;imp=dn*Math.exp(-st*5)*Math.cos(st*22);inh=E(q/.25)*(1-up)*.6;jaw=.55*up*(1-dn)+.3*imp;}
+  }else{chg=inst.st==='charge'?1:0;gust=inst.st==='gust'?1:0;
+   // follow-through on turns: the tail swings out, the neck leads
+   const tn=performance.now()/1000,dt=C(tn-(inst._tn??tn));inst._tn=tn;const ry=inst.ry||0,rate=dt>0?wrapA(ry-(inst._ry??ry))/Math.max(dt,1e-3):0;inst._ry=ry;inst._tr=(inst._tr||0)+(clamp(rate,-4,4)-(inst._tr||0))*Math.min(1,dt*4);}
+  const tr=V2?inst._tr||0:0,bre=Math.sin(t*1.25),sp=spd*(1-fly);
+  // four-beat walk (BL, FL, BR, FR a quarter apart); a bounding gallop when charging. Stance pushes the foot back slowly, the swing lifts it forward fast.
+  const LEG={legBL:0,legFL:chg?.35*TP:.25*TP,legBR:chg?.12*TP:.5*TP,legFR:chg?.47*TP:.75*TP};
+  const step=ph=>{const u=((w+ph)/TP%1+1)%1;return u<.62?{x:-1+2*E(u/.62),y:0}:{x:1-2*E((u-.62)/.38),y:Math.sin((u-.62)/.38*PI)};};
+  const roll=Math.sin(w-.4)*.045*sp,sway=Math.sin(w-.8)*.06*sp,bob=Math.cos(2*w-.5)*.7*sp;
+  // wings: asymmetric beat (b = +1 wings down): a fast downstroke, a slow upstroke; the hand trails the arm and folds in on the way up
+  const ws=E(Math.max(wo,fly)),fold=1-ws,beat=ph=>{const u=((ph/TP)%1+1)%1;return u<.38?-1+2*E(u/.38):1-2*E((u-.38)/.62);},uf=((flap/TP)%1+1)%1;
+  const b=beat(flap)*ws,b2=beat(flap-.9)*ws,upk=(uf>.38?Math.sin((uf-.38)/.62*PI):0)*ws,heave=beat(flap-1.5)*ws;
+  const amp=gust?1:.8,rustle=fold*Math.max(0,Math.sin(t*.9))**12*.12;
+  const body=[-.5*rear+.12*chg+fly*.06-dz*.1+bre*.012*(1-fly)-inh*.08+imp*.05-gust*.25+heave*.03*fly,sway+Math.sin(t*.45)*.04*(1-sp)*(1-fly)-tr*.05,roll+dz*(.3+Math.sin(t*1.1)*.08)+Math.sin(flap*.5)*.05*fly-tr*.06*fly];
+  S('body',body,[0,bob+rear*3.2-dz*5+bre*.35+inh*1.2-imp*2.2+heave*1.4*fly-chg*1.5,0]);
+  for(const nm in LEG){const front=nm[3]==='F',s=step(LEG[nm]),A=(chg?.62:.5)*sp;
+   const brace=front?-.9*rear-.35*gust+.25*imp:.5*rear+.2*gust,tuck=front?-1.1-.12*Math.sin(flap-2)*fly:1.05+.15*Math.sin(flap-2.6),dzk=dz*(front?.2:-.1)*Math.sin(t*1.1+(nm[4]==='L'?0:PI));
+   S(nm,[(s.x*A+brace)*(1-fly)+tuck*fly+dzk,0,(nm[4]==='L'?-1:1)*(roll*.6)],[0,s.y*spd*(chg?2.2:1.5)*(1-fly),s.y*A*1.2*(1-fly)]);}
+  const FA=[.35,-1.25,.95],FH=[0,2.45,-.5],zL=FA[2]*fold+((b>0?b*.5:b*.9)*amp-.12*ws)+rustle+Math.sin(2*w-1.2)*.03*sp*fold+.15*dz,yL=FA[1]*fold-.15*ws+(fly?Math.sin(flap*.5)*.05:0);
+  const hz=FH[2]*fold+(b2>0?b2*.3:b2*.5)*ws-.05*ws+rustle*.6,hy=FH[1]*fold+.55*upk+.1*Math.sin(flap-.6)*ws;
+  S('wingL',[FA[0]*fold+.08*b*ws,yL,zL]);S('wingL2',[FH[0]*fold,hy,hz]);
+  S('wingR',[FA[0]*fold+.08*b*ws,-yL,-zL]);S('wingR2',[FH[0]*fold,-hy,-hz]);
+  // neck and head: the neck carries the body's counter-motion so the head stays steady while walking; the head leads looks and lags bobs
+  const nk=[-.15*rear+.25*br+.3*chg-.18*fly+dz*.45+Math.sin(2*w-1.1)*.05*sp-.3*inh+.15*imp+Math.sin(flap-1.2)*.07*fly+gust*.1+bre*.015+Math.sin(t*2.2)*.06*dz,look*.55-sway*.7+tr*.18+Math.sin(t*2.2)*.25*dz,-roll*.6];
+  const hd=[.3*br-.2*rear-.25*chg+dz*.25+Math.sin(2*w-1.7)*.05*sp-.2*inh+.2*imp+Math.sin(flap-1.9)*.06*fly-gust*.15,look*.45+lookP*.9+Math.sin(t*2.2-.9)*.15*dz,dz*(.25+Math.sin(t*2.2-.8)*.3)-roll*.3];
+  S('neck',nk);S('head',hd);S('jaw',[Math.max(jaw,br*.75,chg*.3,gust*.45)*.6+(br?Math.sin(t*31)*.03:0)+dz*(.2+Math.abs(Math.sin(t*2.2))*.1),0,0]);
+  // tail: a travelling wave that grows toward the mace, swings against the gait and flies out on turns
+  for(let i=0;i<3;i++){const k=i+1,f=1.6+.8*fly+1.2*chg;
+   S('tail'+k,[(.12*fly-.1*rear)*(i?.8:1)+Math.sin(t*f*.7-i*.9)*.04*k+(i?.07*dz:.1*dz)-.06*chg+Math.sin(flap-2.2-i*.6)*.06*fly,Math.sin(t*f-i*.95)*(.1+.06*k)*(1-.5*dz)+Math.sin(w-1.1-i*.7)*.09*k*sp+ty*(.45-.05*i)-tr*(.12+.08*i),0]);}
+  const n=inst.plates??6;for(let i=0;i<6;i++)S('pl'+i,[0,0,0],[0,Math.sin(t*1.25-i*.4)*.15+imp*(.4+i*.1),0],i<n?[1,1,1]:[0,0,0]);}
  else if(m.kind==='yeti'){const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),br=Math.sin(t*2.2);S('ball',[0,0,0],[0,0,0],[0,0,0]);
   if(a==='Move'){const w=Math.sin(t*6.5);S('legL',[w*.65,0,0],[0,Math.max(0,w)*1.2,0]);S('legR',[-w*.65,0,0],[0,Math.max(0,-w)*1.2,0]);S('armL',[-w*.8,0,-.12]);S('armR',[w*.8,0,.12]);S('body',[.14,0,w*.06],[0,Math.abs(w)*1.3,0]);S('head',[-.12,w*.12,0]);}
   else if(a==='Throw'){const q=Math.min(1,t/1.05),up=E(q/.6),hu=E((q-.6)/.14),bk=E((q-.8)/.2);
