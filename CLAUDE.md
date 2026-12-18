@@ -75,7 +75,11 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Boss Rimefang (own design, not a wyrm): enemy `rime`, model `rimefang` (kind `rime`: winged ice dragon fused with a glacier titan,
   glacier plates `pl0..5` break off with health, `inst.plates`). AI `stepRime`: ground (stalk, charge → smashes pillars → dazed, breath sweep
   that freezes the floor via `rimeFreeze`/`G.rimeDirty`, stomp spike lines, tail spin, wing gust + blizzard `G.rimeBliz` + icicle rain) and air
-  (takeoff, fly, strafe, swoop, land; 12 hits in the air `airHits` = crash). Phases at 66%/33%. Arena r22 at [36,327] (LL 354) with interior
+  (takeoff, fly, strafe, swoop, land; 12 hits in the air `airHits` = crash).
+  Attacks: Glacier Rush (marked line, spike trail `rimeSpike`, chains 1/2/3 charges per phase `e.ck`), Frost Breath (inhale `I.inh`, cone fx `fbreath`,
+  phase 2+ the swept line `e.bl` erupts), Glacier Quake (jumpable frost waves `rimeWave` → `G.rings` model `fwave`, one per phase, + spike lines),
+  Tail Mace (reach ring, `farc` sweep, mace slam), Blizzard Wings (pulsed push + `snowball` shard fans), Avalanche Roar (phases 2–3: icicle spiral arms + wave),
+  air: frost bombs (haz `fbomb`, arcs from the mouth), strafe with marked line + spike line, swoop dive with impact spikes; landing impact `I.impT`. Ice cracks use `fcrack`. Phases at 66%/33%. Arena r22 at [36,327] (LL 354) with interior
   ice pillars `A.ip` (cover from breath, `rimeBlocked`; destroyed by `rimeSmash`). Blueprint set: Rimeguard armour + Rimefang Blade (freezes foes).
 
 ### Weapons (each one plays differently)
