@@ -72,6 +72,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   pushed downhill along the route (`s.tx/s.tz/s.th` per sample). Full Rimeguard set (`rime`) = no cold.
 - Frost Gate (door kind `frost`, model `frostgate`) melts when all three `beacons` (LF `S.beacons`, strike or E) are lit; saved in `RUN`.
 - Enemies: `yeti` (`stepYeti`: snowball orbs `m:'snowball'`, ground slam), ice bat = `spawnEnemy('ibat')` → bat with `e.ice` (drops icicle haz `ice`).
+  Yeti model: hunched ape (hump with ice crystals, knuckled fists, tusked `jaw` part child of head); pose kind `yeti` knuckle-walks, chest-beats in Idle.
+  Ice bat model `icebat` has its own kind `ibat` (not the shared `bat` pose): jointed wings `wl`/`wl2`, `wr`/`wr2` (outer folds on the upstroke), feet `ft`.
 - Boss Rimefang (own design, not a wyrm): enemy `rime`, model `rimefang` (kind `rime`: winged ice dragon fused with a glacier titan,
   glacier plates `pl0..5` break off with health, `inst.plates`). AI `stepRime`: ground (stalk, charge → smashes pillars → dazed, breath sweep
   that freezes the floor via `rimeFreeze`/`G.rimeDirty`, stomp spike lines, tail spin, wing gust + blizzard `G.rimeBliz` + icicle rain) and air

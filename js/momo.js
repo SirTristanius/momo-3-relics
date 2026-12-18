@@ -619,15 +619,34 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
   for(let i=0;i<3;i++){const k=i+1,f=1.6+.8*fly+1.2*chg;
    S('tail'+k,[(.12*fly-.1*rear)*(i?.8:1)+Math.sin(t*f*.7-i*.9)*.04*k+(i?.07*dz:.1*dz)-.06*chg+Math.sin(flap-2.2-i*.6)*.06*fly,Math.sin(t*f-i*.95)*(.1+.06*k)*(1-.5*dz)+Math.sin(w-1.1-i*.7)*.09*k*sp+ty*(.45-.05*i)-tr*(.12+.08*i),0]);}
   const n=inst.plates??6;for(let i=0;i<6;i++)S('pl'+i,[0,0,0],[0,Math.sin(t*1.25-i*.4)*.15+imp*(.4+i*.1),0],i<n?[1,1,1]:[0,0,0]);}
- else if(m.kind==='yeti'){const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),br=Math.sin(t*2.2);S('ball',[0,0,0],[0,0,0],[0,0,0]);
-  if(a==='Move'){const w=Math.sin(t*6.5);S('legL',[w*.65,0,0],[0,Math.max(0,w)*1.2,0]);S('legR',[-w*.65,0,0],[0,Math.max(0,-w)*1.2,0]);S('armL',[-w*.8,0,-.12]);S('armR',[w*.8,0,.12]);S('body',[.14,0,w*.06],[0,Math.abs(w)*1.3,0]);S('head',[-.12,w*.12,0]);}
-  else if(a==='Throw'){const q=Math.min(1,t/1.05),up=E(q/.6),hu=E((q-.6)/.14),bk=E((q-.8)/.2);
-   S('armL',[-2.7*up+2.6*hu-.2*bk,0,-.25*up]);S('armR',[-2.7*up+2.6*hu-.2*bk,0,.25*up]);S('body',[-.3*up+.6*hu-.3*bk,0,0],[0,up*1.5-hu*2,0]);S('head',[-.35*up+.4*hu,0,0]);S('legL',[.2*hu,0,0]);S('legR',[-.3*hu,0,0]);
-   const k=q<.66?Math.min(1,q*4):0;S('ball',[0,0,0],[0,-22*(1-up),10*(1-up)],[k,k,k]);}
-  else if(a==='Slam'){const q=Math.min(1,t/1.1),up=E(q/.55),sl=E((q-.55)/.12),rec=E((q-.8)/.2);
-   S('armL',[-2.9*up+3.6*sl-.7*rec,0,-.2+.3*sl]);S('armR',[-2.9*up+3.6*sl-.7*rec,0,.2-.3*sl]);S('body',[-.35*up+.9*sl-.55*rec,0,0],[0,up*2-sl*4+rec*2,sl*3-rec*3]);S('head',[-.4*up+.5*sl-.1*rec,0,0]);S('legL',[-.35*sl+.35*rec,0,0]);S('legR',[.35*sl-.35*rec,0,0]);}
-  else if(a==='Hurt'){const k=Math.sin(Math.min(1,t/.5)*PI);S('body',[-.4*k,0,.15*k]);S('head',[-.4*k,0,0]);S('armL',[-.6*k,0,-.5*k]);S('armR',[-.6*k,0,.5*k]);}
-  else{S('body',[br*.03,0,0],[0,br*.4,0]);S('head',[0,Math.sin(t*.7)*.35,Math.sin(t*1.1)*.05]);S('armL',[Math.sin(t*1.6)*.12,0,-.08]);S('armR',[-Math.sin(t*1.6)*.12,0,.08]);}}
+ else if(m.kind==='yeti'){// hunched ape: knuckle-walk gallop, heavy breathing, a chest beat now and then; the jaw roars on throws and slams
+  const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),C=x=>x<0?0:x>1?1:x,br=Math.sin(t*2.1),HU=.16;S('ball',[0,0,0],[0,0,0],[0,0,0]);
+  let body=[HU+br*.025,0,0],bt=[0,br*.45,0],head=[-HU-.05,0,0],jaw=.08+Math.max(0,br)*.06,aL=[-HU,0,-.06],aR=[-HU,0,.06],tL=[0,0,0],tR=[0,0,0],lL=[0,0,0],lR=[0,0,0],tlL=[0,0,0],tlR=[0,0,0];
+  if(a==='Move'){const w=t*7,s1=Math.sin(w),s2=Math.sin(w+PI),lift=k=>Math.max(0,-Math.sin(w+k));
+   body=[HU+.14+Math.sin(2*w-.6)*.04,Math.sin(w-.5)*.06,Math.sin(w)*.05];bt=[0,Math.abs(Math.sin(w))*1.6,Math.sin(2*w)*.4];head=[-HU-.2-Math.sin(2*w-1.2)*.05,-Math.sin(w-.5)*.08,0];jaw=.15+Math.abs(Math.sin(w))*.1;
+   aL=[-HU-.14+s2*.85,0,-.1];aR=[-HU-.14+s1*.85,0,.1];tL=[0,lift(PI+.4)*1.6,0];tR=[0,lift(.4)*1.6,0];
+   lL=[s1*.75,0,0];lR=[s2*.75,0,0];tlL=[0,lift(0)*1.6,0];tlR=[0,lift(PI)*1.6,0];}
+  else if(a==='Throw'){const q=Math.min(1,t/1.05),up=E(q/.55),hu=E((q-.6)/.14),bk=E((q-.8)/.2);
+   body=[HU-.35*up+.75*hu-.4*bk,0,0];bt=[0,up*1.8-hu*2.2,0];aL=[-2.8*up+2.7*hu-.15*bk,0,-.3*up];aR=[-2.8*up+2.7*hu-.15*bk,0,.3*up];head=[-.45*up+.5*hu-HU,0,0];jaw=.15+.75*hu*(1-bk)+.2*up;lL=[.25*hu,0,0];lR=[-.35*hu,0,0];
+   const k=q<.66?Math.min(1,q*4):0;S('ball',[0,0,0],[0,-26*(1-up),12*(1-up)],[k,k,k]);}
+  else if(a==='Slam'){const q=Math.min(1,t/1.1),up=E(q/.55),sl=E((q-.55)/.12),rec=E((q-.8)/.2),sh=sl*(1-rec);
+   body=[HU-.4*up+1*sl-.6*rec,0,0];bt=[0,up*2.4-sl*4.5+rec*2,sl*3-rec*3];aL=[-3*up+3.7*sl-.7*rec,0,-.25+.35*sl];aR=[-3*up+3.7*sl-.7*rec,0,.25-.35*sl];head=[-.55*up+.6*sl-.1*rec-HU+Math.sin(t*40)*.04*sh,0,0];jaw=.2+.8*up*(1-sl)+.5*sh;lL=[-.35*sl+.35*rec,0,0];lR=[.35*sl-.35*rec,0,0];}
+  else if(a==='Hurt'){const k=Math.sin(Math.min(1,t/.5)*PI);body=[HU-.45*k,0,.18*k];head=[-HU-.45*k,0,-.2*k];aL=[-HU-.7*k,0,-.6*k];aR=[-HU-.7*k,0,.6*k];jaw=.2+.6*k;bt=[0,0,-2*k];}
+  else{// idle: breathing, looking around, and every ~7 s a chest beat with a roar
+   const lp=(t%4.5)/4.5,side=Math.floor(t/4.5)%2?1:-1,lk=(lp<.12?E(lp/.12):lp<.55?1:lp<.67?1-E((lp-.55)/.12):0)*.6*side;head[1]=lk;head[2]=-lk*.15;
+   aL[0]+=Math.sin(t*1.05)*.06;aR[0]+=Math.sin(t*1.05+1)*.06;aL[2]-=br*.03;aR[2]+=br*.03;
+   const cb=t%7,on=cb>5?E((cb-5)/.25)*(1-E((cb-6.6)/.4)):0;if(on>0){const hit=Math.sin((cb-5)*16);aL=[-1.45*on+Math.max(0,hit)*.3*on,.5*on,-.1-.35*on];aR=[-1.45*on+Math.max(0,-hit)*.3*on,-.5*on,.1+.35*on];body[0]=HU-.25*on;bt[1]+=on*.8;head[0]=-HU-.45*on;jaw=.1+.85*on;}}
+  S('body',body,bt);S('head',head);S('jaw',[jaw*.55,0,0]);S('armL',aL,tL);S('armR',aR,tR);S('legL',lL,tlL);S('legR',lR,tlR);}
+ else if(m.kind==='ibat'){// ice bat: fast downstroke, the outer wing folds on the way up; ears and feet trail the motion
+  const E=x=>x<=0?0:x>=1?1:x*x*(3-2*x),TP=2*PI,fl=a==='Attack'?15:a==='Move'?12:9.5,ph=t*fl,beat=q=>{const u=((q/TP)%1+1)%1;return u<.38?-1+2*E(u/.38):1-2*E((u-.38)/.62);},u0=((ph/TP)%1+1)%1;
+  const b=beat(ph),b2=beat(ph-.8),upk=u0>.38?Math.sin((u0-.38)/.62*PI):0;let tr=[0,10+sn(t*2.6)*1.4+beat(ph-1.6)*.9,0],r=[.1,0,0],fold=0;
+  if(a==='Move'){tr=[sn(t*1.2)*8,10+sn(t*2.4)*2+beat(ph-1.6),cs(t*1.2)*4];r=[.25,cs(t*1.2)*.6,-cs(t*1.2)*.35];}
+  if(a==='Attack'){const p=(t%1.6)/1.6;if(p<.4){const k=E(p/.4);tr=[0,10+k*6,-k*4];r=[-.45*k,0,0];}else if(p<.6){const q=E((p-.4)/.2);tr=[0,16-q*14,-4+q*14];r=[.9*q,0,0];fold=q;}else{const q=E((p-.6)/.4);tr=[0,2+q*8,10-q*10];r=[.9*(1-q),0,0];fold=1-q;}inst.alt={eyes:1};}
+  if(a==='Hurt'){const k=sn((t%1)*PI);tr=[0,10-k*3,-k*3];r=[-k,0,k*.5];inst.tint=[1,1,1,k*.7];}
+  S('root',r,tr);const am=1-fold*.75;
+  S('wl',[0,.55*fold,(b*.8+.1)*am+.9*fold]);S('wr',[0,-.55*fold,-((b*.8+.1)*am+.9*fold)]);
+  S('wl2',[0,-.55*upk*am+.6*fold,(b2*.45+.5*upk)*am+1.2*fold]);S('wr2',[0,.55*upk*am-.6*fold,-((b2*.45+.5*upk)*am+1.2*fold)]);
+  S('ft',[.35*Math.sin(ph-1.4)*.5+.3+.6*fold,0,0]);}
  else if(m.kind==='brazier'){const tt=performance.now()/1000+(inst.x||0)*.1;S('f',[Math.sin(tt*7)*.05,tt*2,Math.cos(tt*6)*.05],[0,0,0],[1+Math.sin(tt*11)*.08,1+Math.sin(tt*9)*.15,1+Math.cos(tt*10)*.08]);}
  else if(m.kind==='beacon'){const tt=performance.now()/1000+(inst.x||0)*.1,lit=inst.lit??(a==='Lit'?1:0),k=lit*(1+Math.sin(tt*9)*.07);S('f',[Math.sin(tt*5)*.04,tt*1.6,Math.cos(tt*4)*.04],[0,0,0],[k*(1+Math.sin(tt*12)*.06),k*(1+Math.sin(tt*8)*.14),k*(1+Math.cos(tt*11)*.06)]);inst.lk=.12+.88*lit;}
  else if(m.kind==='bat'){const fl=a==='Attack'?20:a==='Move'?16:13,w=sn(t*fl);let tr=[0,10+sn(t*3)*1.5,0],r=[0,0,0];
@@ -924,7 +943,7 @@ function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:42,ry:0
   ['Theme doors',200,['door_key_dunes','door_gate_dunes','door_key_crystal','door_gate_crystal','door_key_mine','door_gate_mine','door_key_thorn','door_gate_thorn','mwall_dunes','mwall_crystal','mwall_mine','mwall_thorn'],[36,36,36,36,36,36,36,36,11,11,11,11]],
   ['Platforms',236,['mplat_dunes','mplat_crystal','mplat_mine','mplat_thorn','crumb_dunes','crumb_crystal','crumb_mine','crumb_thorn','pad_dunes','pad_crystal','pad_mine','pad_thorn'],[28,26,26,28,11,11,11,11,16,16,16,18]],
   ['Items',266,['seal','dkey','gkey','bp','charm','parcel','idol','oilcrate','mitten'],16],
-  ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[96,26,24,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
+  ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[96,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
  for(const [name,z,ids,sp] of rows){const sps=Array.isArray(sp)?sp:ids.map(()=>sp),tot=sps.reduce((a,b)=>a+b,0);let x=-tot/2;
   ids.forEach((id,i)=>{x+=sps[i]/2;const m=MODELS[id];const an=m.kind==='hero'?'Idle':m.kind==='weapon'?'Spin':m.kind==='block'?'Still':m.kind==='bat'?'Idle':m.kind==='chest'?'Open':(m.anims||['Idle'])[0];
    const I=inst(id,x,m.kind==='weapon'?3:0,z,0,an);if(m.kind==='hero'){I.wtype='blade';I.cycle=1;}if(id==='p_gem'||id==='p_heart')I.anim='Spin';labels.push({I,txt:m.name,id});x+=sps[i]/2;});
@@ -1700,29 +1719,77 @@ function frostModels(){const el=(v,cx,cy,cz,rx,ry,rz,f)=>{for(let z=Math.floor(c
   const b=V(-9,0,-9,9,6,9),t=V(-4,0,-4,4,3,4);for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){const r=Math.hypot(x,z)+(hx(x+20,0,z+20)%3)*.3;if(r>8)continue;const hh=r<4?1:Math.round(4-(r-4)*.6);for(let y=0;y<=hh;y++)put(b,x,y,z,y===hh&&r>5.6?SNOW(x,y,z):hx(x,y,z)%3?'#6a7890':'#58647c');}
   for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const r=Math.hypot(x,z);if(r>3.5)continue;put(t,x,2,z,r<1.2?'#ffffff':(Math.round(r*2)%2)?'#5ad8e8':'#9af0ff',1);}
   reg('pad_frost',model('Hot spring','pad',6,[part('b',b,[0,0,0],-1,{noise:.04}),part('t',t,[0,1,0],-1,{noise:0}),...JETP('#9af0ff','#e8f8ff','#ffffff',true)],{cat:'Platforms',info:'A steaming hot spring that blasts you up to high ledges',anims:['Idle','Launch'],lights:[[0,3,0,'#9af0ff',16,1]]}));}
- // ----- Yeti: shaggy white fur, a blue face, curled horns; throws snowballs and pounds the ground -----
- {const FUR=(x,y,z,q)=>{const h=hx(x+90,y,z+90)%100;return q>.82?(h<35?'#ffffff':'#e8eef8'):h<20?'#c4d0e4':h<55?'#dce4f0':'#eef2fa';},SK='#5a6a8a',SK2='#46546e';
-  const b=V(-10,4,-8,10,24,8),hd=V(-7,20,-5,7,34,8),aL=V(-15,1,-5,-6,22,5),aR=V(6,1,-5,15,22,5),lL=V(-8,0,-5,-1,9,6),lR=V(1,0,-5,8,9,6),bl=V(-4,30,-6,4,38,2);
-  el(b,0,14,0,8.2,9.4,6.6,(x,y,z,q)=>{if(z>4&&Math.abs(x)<4.5&&y>9&&y<20){put(b,x,y,z,(y+x)%3?SK:SK2);return;}put(b,x,y,z,FUR(x,y,z,q));});
-  for(let i=0;i<40;i++){const x=hx(i,1)%17-8,z=hx(i,2)%13-6,y=6+hx(i,3)%5;if(((x/8.2)**2+((y-14)/9.4)**2+(z/6.6)**2)>1.1)continue;for(let k=0;k<3;k++)put(b,x,y-k,z,k===2?'#c4d0e4':'#e8eef8');}
-  el(hd,0,27,1.5,5,5,5,(x,y,z,q)=>put(hd,x,y,z,FUR(x,y,z,q)));
-  for(let x=-3;x<=3;x++)for(let y=23;y<=28;y++){const zz=Math.round(1.5+Math.sqrt(Math.max(0,25-x*x-(y-27)**2)));put(hd,x,y,zz,(x+y)%4?SK:SK2);put(hd,x,y,zz+1,null);}
-  for(const sx of [-1,1]){put(hd,sx*2,27,6,'#9af0ff',1);put(hd,sx*2,26,6,'#5ad8f0',1);put(hd,sx*1,28,6,'#2a3448');put(hd,sx*2,28,6,'#2a3448');put(hd,sx*3,28,5,'#2a3448');
-   for(let k=0;k<10;k++){const a=k*.4,x=sx*(4+Math.round(Math.cos(a)*2.4+k*.25)),y=30+Math.round(Math.sin(a)*2.4),z=Math.round(-k*.45);put(hd,x,y,z,k>7?'#ffffff':k%2?'#c8c0b0':'#b0a898');put(hd,x,y-1,z,k>7?'#e8e0d0':'#a89e8e');}}
-  for(let x=-2;x<=2;x++){put(hd,x,24,6,'#2a1a2a');put(hd,x,23,6,'#3a2438');}for(const x of [-2,2])put(hd,x,23,7,'#ffffff');for(const x of [-1,1])put(hd,x,25,7,'#ffffff');put(hd,0,26,7,SK2);
-  for(const [v,sx] of [[aL,-1],[aR,1]]){for(let y=6;y<=21;y++){const t2=(21-y)/15,cx=sx*(9+t2*1.4),r=2.6+Math.sin(t2*PI)*.6;el(v,cx,y,0,r,.6,r,(x,yy,z,q)=>put(v,x,yy,z,FUR(x,yy,z,q)));}
-   el(v,sx*10.5,4,1,3.4,3,3.4,(x,y,z,q)=>put(v,x,y,z,y>5&&q>.5?FUR(x,y,z,q):(x+y+z)%3?SK:SK2));for(const dz of [-2,0,2])put(v,sx*10.5+dz*.5,2,4,'#e8e0d0');}
-  for(const [v,sx] of [[lL,-1],[lR,1]]){el(v,sx*4.4,6,0,3,4,3,(x,y,z,q)=>put(v,x,y,z,FUR(x,y,z,q)));box(v,sx*4.4-3,0,-3,sx*4.4+3,1,5,(x,y,z)=>z>=4?'#e8e0d0':(x+z)%3?SK:SK2);}
+ // ----- Yeti: a hulking, hunched snow ape: shoulder hump crusted with ice crystals, long arms on huge knuckled fists, bare blue chest,
+ //       heavy brow over glowing eyes, tusked jaw, curled ram horns and shaggy fur hanging off the belly and forearms -----
+ {const FUR=(x,y,z,q)=>{const h=hx(x+90,y,z+90)%100;return q>.86?(h<40?'#ffffff':'#eef3fb'):h<16?'#b4c2da':h<48?'#d4dfee':'#e8eef8';},
+  SK='#6a7ea6',SK2='#56698f',SK3='#8ea0c4',ICE='#bff3ff',ICE2='#8adcf8',CLAW='#ece6d8';
+  const shag=(v,x,y,z,n)=>{for(let k=0;k<n;k++)put(v,x,y-k,z,k===n-1?'#c4d0e4':k?'#dfe7f3':'#eef3fb');};
+  const seg=(v,a,b,r0,r1,f)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.ceil(L*1.5);for(let i=0;i<=n;i++){const t=i/n,r=r0+(r1-r0)*t;el(v,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,r,r,r,f);}};
+  const b=V(-14,4,-11,14,33,10),hd=V(-9,19,-1,9,35,12),jw=V(-6,16,2,6,25,12),aL=V(-19,-1,-7,-6,25,7),aR=V(6,-1,-7,19,25,7),lL=V(-9,-1,-6,0,12,9),lR=V(0,-1,-6,9,12,9),bl=V(-4,30,-6,4,38,2);
+  // torso and shoulder hump
+  el(b,0,14,.5,8,7.6,6.2,(x,y,z,q)=>put(b,x,y,z,FUR(x,y,z,q)));
+  el(b,0,21,-1.6,11,5.8,7,(x,y,z,q)=>put(b,x,y,z,FUR(x,y,z,q)));
+  // bare chest: two pecs and a belly
+  for(let y=11;y<=22;y++)for(let x=-5;x<=5;x++){let z=7;while(z>0&&!get(b,x,y,z))z--;if(!get(b,x,y,z))continue;const pec=y>=16&&Math.abs(x)>=1,c=pec?((y===22||Math.abs(x)===1&&y>17)?SK3:(x+y)%3?SK:SK2):(y%3===0?SK2:SK);if(!pec&&(Math.abs(x)>3||y<12))continue;put(b,x,y,z,c);if(pec&&y===16)put(b,x,y,z,SK2);}
+  // fur hanging from the belly rim and the hump edge
+  for(let i=0;i<70;i++){const a=i/70*6.283,x=Math.round(Math.sin(a)*7.6),z=Math.round(Math.cos(a)*5.8+.5);shag(b,x,8,z,2+hx(i,4)%3);}
+  for(let i=0;i<46;i++){const a=i/46*6.283;if(Math.cos(a)>.3||hx(i,8)%3===0)continue;shag(b,Math.round(Math.sin(a)*10.6),18-hx(i,5)%2,Math.round(Math.cos(a)*6.5-1.6),1+hx(i,6)%4);}
+  // ice crystals along the hump
+  for(const [x,z,L,dx] of [[-7,-4,4,-.5],[-3.5,-6,6,-.2],[0,-6.5,7,0],[3.5,-6,6,.2],[7,-4,4,.5],[-1.8,-3,5,-.1],[2,-3,4,.15]])xtalV(b,x,23.5,z,L,1.25,dx,1,-.55,(L>5?ICE:ICE2));
+  // icicles under the hump
+  for(const x of [-9,-6,6,9])for(let k=0;k<3;k++)put(b,x,17-k,-5,k===2?'#ffffff':ICE,1);
+  // head: sunk low and forward, heavy brow, glowing eyes, broad muzzle
+  el(hd,0,26,5,5.2,5,4.8,(x,y,z,q)=>put(hd,x,y,z,FUR(x,y,z,q)));
+  for(let y=21;y<=27;y++)for(let x=-4;x<=4;x++){if(Math.abs(x)>3&&y<23)continue;let z=11;while(z>0&&!get(hd,x,y,z))z--;if(get(hd,x,y,z))put(hd,x,y,z,(x+y)%4?SK:SK2);}
+  for(const sx of [-1,1])for(let k=1;k<=3;k++){put(hd,sx*k,27,10,k===2?'#46587c':SK2);put(hd,sx*k,28,9+(k<3?1:0),hx(k,sx+2)%2?'#eef3fb':'#d4dfee');}put(hd,0,27,10,SK);put(hd,0,28,9,'#eef3fb');
+  for(const sx of [-1,1]){put(hd,sx*2,26,9,'#2a3448');put(hd,sx*2,25,9,ICE,1);put(hd,sx*1,25,9,'#5ad8f0',1);put(hd,sx*3,25,9,'#2a3448');}
+  box(hd,-2,22,9,2,24,10,(x,y,z)=>z===10?SK3:SK);box(hd,-1,23,11,1,24,11,'#2a3448');put(hd,0,22,11,SK3);for(let x=-2;x<=2;x++)put(hd,x,21,10,'#2a1a2a');
+  // crest of shaggy hair on the crown
+  for(let i=0;i<9;i++){const x=i-4,z=3+hx(i,3)%3;for(let k=0;k<2+hx(i,9)%2;k++)put(hd,x,31+k,z,k?'#ffffff':'#eef3fb');}
+  // ram horns curling back and down
+  for(const sx of [-1,1])for(let k=0;k<15;k++){const a=k*.48,x=sx*(5+Math.round(k*.18)),y=29+Math.round(Math.sin(a)*3.2),z=Math.round(4-Math.cos(a)*3.2-k*.2),c=k>12?'#ffffff':k%3?'#c8c0b0':'#a89e8e';put(hd,x,y,z,c);put(hd,x,y-1,z,k>12?'#e8e0d0':'#9a907e');put(hd,x-sx,y,z,c);}
+  // lower jaw with upturned tusks and a fur beard
+  el(jw,0,21,7.5,3.8,1.6,3.2,(x,y,z,q)=>put(jw,x,y,z,y<21&&q>.4?'#e4ebf6':(x+z)%3?SK:SK2));for(let x=-2;x<=2;x++)put(jw,x,22,10,'#2a1a2a');
+  for(const sx of [-1,1])for(let k=0;k<4;k++)put(jw,sx*3,21+k,10-(k>2?1:0),k>2?'#ffffff':CLAW);
+  for(let x=-3;x<=3;x++)shag(jw,x,19,6+Math.abs(x)%2,2+(x+5)%2);
+  // arms: shoulder, upper arm, a massive forearm with hanging fur, a knuckled fist with claws
+  for(const [v,sx] of [[aL,-1],[aR,1]]){const F=(x,y,z,q)=>put(v,x,y,z,FUR(x,y,z,q));
+   el(v,sx*10.5,20.5,0,4,3.8,4,F);seg(v,[sx*11.5,19,0],[sx*13,12,.5],3.1,2.8,F);seg(v,[sx*13,12,.5],[sx*13.6,5.5,1.2],3.3,3.8,F);
+   for(let y=6;y<=13;y++)for(let k=-2;k<=2;k++)shag(v,sx*(13+k*.6),y,-3-(k&1),2+hx(y,k+3)%3);
+   for(const k of [-1,1])shag(v,sx*(16.3),9+k*2,0,3);
+   el(v,sx*13.6,2.6,1.6,3.3,2.7,3.4,(x,y,z,q)=>put(v,x,y,z,y>3&&q>.6?FUR(x,y,z,q):(z>3&&y<3)?SK3:(x+y+z)%3?SK:SK2));
+   for(const dx of [-1.6,0,1.6]){put(v,sx*13.6+dx,1,5,CLAW);put(v,sx*13.6+dx,0,5,'#ffffff');}put(v,sx*11,2,3,CLAW);}
+  // legs: short thick thighs with a fur skirt, broad feet with three claws
+  for(const [v,sx] of [[lL,-1],[lR,1]]){el(v,sx*4.6,6.8,0,3.7,4,3.7,(x,y,z,q)=>put(v,x,y,z,FUR(x,y,z,q)));for(let i=0;i<12;i++){const a=i/12*6.283;shag(v,sx*4.6+Math.sin(a)*3.4,4,Math.cos(a)*3.4,2);}
+   el(v,sx*4.6,1.3,1.6,3.3,1.5,4.2,(x,y,z,q)=>put(v,x,y,z,y<1?'#2e3a52':(x+z)%3?SK:SK2));for(const dx of [-1.6,0,1.6]){put(v,sx*4.6+dx,1,6,CLAW);put(v,sx*4.6+dx,0,6,'#ffffff');}}
   el(bl,0,34,-2,3.4,3.4,3.4,(x,y,z,q)=>put(bl,x,y,z,q>.7?'#dce8f6':hx(x,y,z)%4?'#ffffff':'#eef5ff'));
-  reg('yeti',model('Yeti','yeti',34,[part('body',b,[0,6,0],-1,{noise:.04}),part('head',hd,[0,22,1],0,{noise:.03}),part('armL',aL,[-8,20,0],0,{noise:.03}),part('armR',aR,[8,20,0],0,{noise:.03}),part('legL',lL,[-4,8,0],-1,{noise:.03}),part('legR',lR,[4,8,0],-1,{noise:.03}),part('ball',bl,[0,34,-2],-1,{noise:0})],{cat:'Enemies',info:'Frostbite Peaks · throws snowballs from afar and pounds the ground up close',anims:['Idle','Move','Throw','Slam','Hurt']}));}
- // ----- Ice bat: pale frost fur, icicle fangs, crystal-tipped wings -----
- {const b=V(-5,-3,-5,5,11,5),wl=V(-19,-3,-3,0,13,3),wr=V(0,-3,-3,19,13,3),ey=V(-5,-3,-5,5,11,5),eyR=V(-5,-3,-5,5,11,5);
-  el(b,0,4,0,3.6,4.2,3.2,(x,y,z,q)=>put(b,x,y,z,q>.75?'#dce8f6':y<2?'#8aa0c0':'#a8bcd8'));for(const sx of [-1,1]){for(let k=0;k<4;k++)put(b,sx*(2+(k>>1)),8+k,0,k===3?'#ffffff':'#c8d8f0');}
-  for(const sx of [-1,1]){put(b,sx,1,3,'#ffffff');put(b,sx,0,3,'#e8fbff',1);put(b,sx,-1,3,'#b8ecff',1);}box(b,-1,2,3,1,2,3,'#2a3448');
-  for(const [v,e] of [[ey,'#7af0ff'],[eyR,'#ffffff']]){put(v,-2,5,3,e,1);put(v,2,5,3,e,1);}
-  for(const [v,s] of [[wl,-1],[wr,1]]){for(let i=1;i<=14;i++){const top=4+Math.round(Math.sin(i/14*Math.PI)*5),bot=1+(i%4===0?2:0)+Math.round(i*.3);for(let y=bot;y<=top;y++)put(v,s*(2+i),y,0,(i%4===0||y===top)?'#5a6a8a':y<bot+2?'#9adcfc':'#7ab8e8',i%4===0&&y===bot?1:0);}
-   for(const i of [4,8,12]){for(let k=0;k<3;k++)put(v,s*(2+i),1+(i%4===0?2:0)+Math.round(i*.3)-k,0,k===2?'#ffffff':'#c8f0ff',1);}}
-  reg('icebat',model('Ice bat','bat',22,[part('body',b,[0,3,0]),part('wl',wl,[-3,5,0],'body'),part('wr',wr,[3,5,0],'body'),part('eyes',ey,[0,3,0],'body',{alt:eyR})],{cat:'Enemies',info:'Frostbite Peaks · hovers overhead dropping icicles, then dives',anims:['Idle','Move','Attack','Hurt']}));}
+  reg('yeti',model('Yeti','yeti',34,[part('body',b,[0,7,0],-1,{noise:.04}),part('head',hd,[0,23,3],0,{noise:.03}),part('jaw',jw,[0,22,5],1,{noise:.02}),part('armL',aL,[-10,21,0],0,{noise:.03}),part('armR',aR,[10,21,0],0,{noise:.03}),part('legL',lL,[-4.6,9,0],-1,{noise:.03}),part('legR',lR,[4.6,9,0],-1,{noise:.03}),part('ball',bl,[0,34,-2],-1,{noise:0})],{cat:'Enemies',info:'Frostbite Peaks · a hulking snow ape: knuckle-walks, hurls snowballs from afar and pounds the ground up close',anims:['Idle','Move','Throw','Slam','Hurt'],lights:[[-1.5,25,9.5,'#7af0ff',8,1],[1.5,25,9.5,'#7af0ff',8,1]]}));}
+ // ----- Ice bat: frost-furred body with a white mane, tall ears, icicle fangs; jointed wings (arm + finger bones) with scalloped icy membranes and glowing veins -----
+ {const b=V(-6,-5,-6,6,16,6),ey=V(-6,-5,-6,6,16,6),eyR=V(-6,-5,-6,6,16,6),ft=V(-4,-6,-3,4,0,3);
+  const FU=(x,y,z,q)=>q>.78?(hx(x,y,z)%3?'#dce8f6':'#ffffff'):y<2?'#7a92b6':hx(x+3,y,z)%4?'#9cb2d2':'#8aa2c6';
+  el(b,0,3.6,0,3.6,4.4,3.2,(x,y,z,q)=>put(b,x,y,z,FU(x,y,z,q)));el(b,0,8.6,1,3,2.8,2.9,(x,y,z,q)=>put(b,x,y,z,FU(x,y,z,q)));
+  for(let i=0;i<24;i++){const a=i/24*6.283,x=Math.round(Math.sin(a)*3.8),z=Math.round(Math.cos(a)*3.4);for(let k=0;k<2;k++)put(b,x+(k?Math.sign(x):0),6-k,z+(k?Math.sign(z):0),k?'#eef5ff':'#ffffff');}
+  for(const sx of [-1,1]){for(let k=0;k<4;k++){const w=2-Math.min(2,k);for(let d=0;d<=w;d++){put(b,sx*(2+k*.5+d),10+k,-.5,k===3?'#ffffff':d===w?'#9cb2d2':'#c8d8f0',k===3?1:0);if(d<w)put(b,sx*(2+k*.5+d),10+k,.5,'#7ac8f0');}}}
+  box(b,-1,7,3,1,8,4,'#8aa2c6');put(b,0,8,4,'#2a3448');put(b,-1,8,4,'#5a6a8a');put(b,1,8,4,'#5a6a8a');
+  for(const sx of [-1,1]){put(b,sx,6,4,'#ffffff');put(b,sx,5,4,'#e8fbff',1);put(b,sx,4,4,'#9af0ff',1);}
+  for(const [x,z,L] of [[0,-3,3],[-1.5,-2.5,2],[1.5,-2.5,2]])xtalV(b,x,6,z,L,.8,x*.2,1,-.8,'#bff3ff');
+  for(const [v,c] of [[ey,'#7af0ff'],[eyR,'#ff9a9a']]){put(v,-2,9,3,c,1);put(v,2,9,3,c,1);put(v,-2,9,4,c,1);put(v,2,9,4,c,1);}
+  for(const sx of [-1,1]){for(let y=-3;y<=-1;y++)put(ft,sx*1.5,y,0,y>-2?'#7a92b6':'#5a6a8a');put(ft,sx*1.5,-3,1,'#ece6d8');put(ft,sx*2.3,-3,1,'#ece6d8');}
+  const wing=sx=>{const inn=V(Math.min(0,sx*13),-3,-3,Math.max(0,sx*13),12,3),out=V(Math.min(sx*9,sx*26),-5,-3,Math.max(sx*9,sx*26),13,3);
+   const pip=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;};
+   const line=(v,a,b2,c,gl)=>{const n=Math.ceil(Math.hypot(b2[0]-a[0],b2[1]-a[1])*1.6);for(let i=0;i<=n;i++){const t=i/n;put(v,sx*(a[0]+(b2[0]-a[0])*t),a[1]+(b2[1]-a[1])*t,0,c,gl);}};
+   const MEM=(x,y)=>hx(x,y,7)%5?'#86cdf4':'#92d4f6';
+   // inner wing: arm bone from the shoulder to the wrist, membrane down to a scalloped edge
+   const PI1=[[2,7],[11,8.5],[11,2],[8.5,3.2],[6,1.6],[3,2.2],[2,1]];for(let x=1;x<=12;x++)for(let y=0;y<=9;y++)if(pip(PI1,x,y))put(inn,sx*x,y,0,MEM(x,y),0);
+   line(inn,[2,7],[11,8.5],'#5a6a8a');line(inn,[2,7.6],[11,9.1],'#7a8aa8');
+   // outer wing: three finger bones fanning from the wrist, scalloped membrane between them, ice tips and a thumb claw
+   const W=[10.5,8.5],T=[[25,11],[23.5,3],[17,-3.5]],PO=[W,T[0],[21,7.2],T[1],[19.5,1.8],T[2],[13.5,.6],[10.5,2]];
+   for(let x=10;x<=25;x++)for(let y=-4;y<=12;y++)if(pip(PO,x+.01,y+.01)){const nearV=[...T].some(t=>{const dx=t[0]-W[0],dy=t[1]-W[1],L=Math.hypot(dx,dy),u=((x-W[0])*dx+(y-W[1])*dy)/L;return u>0&&u<L&&Math.abs((x-W[0])*dy-(y-W[1])*dx)/L<1.2&&u%3<1;});put(out,sx*x,y,0,nearV?'#b4e8fc':MEM(x,y),0);}
+   for(const t of T){line(out,W,t,'#5a6a8a');put(out,sx*t[0],t[1],0,'#ffffff',1);put(out,sx*(t[0]+Math.sign(t[0]-W[0])*.9),t[1]+Math.sign(t[1]-W[1])*.9,0,'#bff3ff',1);}
+   put(out,sx*11,10,0,'#5a6a8a');put(out,sx*11,11,0,'#bff3ff',1);put(out,sx*11.5,12,0,'#ffffff',1);
+   return [inn,out];};
+  const [wl,wl2]=wing(-1),[wr,wr2]=wing(1);
+  reg('icebat',model('Ice bat','ibat',24,[part('body',b,[0,4,0]),part('wl',wl,[-2,7,0],0),part('wl2',wl2,[-10.5,8.5,0],1),part('wr',wr,[2,7,0],0),part('wr2',wr2,[10.5,8.5,0],3),part('eyes',ey,[0,4,0],0,{alt:eyR}),part('ft',ft,[0,0,0],0)],{cat:'Enemies',info:'Frostbite Peaks · hovers overhead dropping icicles, then dives',anims:['Idle','Move','Attack','Hurt'],lights:[[0,9,4,'#7af0ff',7,5]]}));}
  // ----- Rimefang: a winged ice dragon half fused with a glacier (titan armour plates that break off as it is hurt) -----
  {const SC=(x,y,z)=>{const h=hx(x+300,y+300,z+300)%100,u=(z*.9+y*.6)/3.1,v=(z*.9-y*.6+x*.7)/3.1,fu=u-Math.floor(u),fv=v-Math.floor(v);if(fu<.16||fv<.16)return '#1e3a5e';const k=fu+fv;return k>1.45?'#6aaee0':k>1.1?(h<50?'#4a8ac8':'#4f90cc'):(h<50?'#3a72b0':'#3568a4');},
    BEL=(x,y,z)=>Math.floor(z+40)%3===0?'#a8c0dc':hx(x,y,z)%4?'#d8e8f8':'#c4d6ee',ICE=(x,y,z)=>{const h=hx(x+90,y,z+90)%100;return h<12?'#ffffff':h<45?'#c8f0ff':h<80?'#9adcfc':'#7ac8f0';};
