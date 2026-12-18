@@ -2589,7 +2589,7 @@ const KEYS=new Set(),TS={mx:0,my:0,jump:0,atk:0,roll:0,rel:0,talk:0,pause:0};let
 const bw=(x,z)=>[x*BS+BS/2,z*BS+BS/2];
 const HMC={};function heroModel(){const e=SAVE.eq,key=[G.hero,e.helmet,e.chest,e.legs,e.boots,e.weapon].join('|');if(!HMC[key])HMC[key]=model(G.hero,'hero',20,humanoid({...(G.hero==='momo'?MOMO:ROOK),wep:e.weapon,armor:e}));return HMC[key];}
 function mkInst(id,x,y,z,ry,anim,o={}){return {m:MODELS[id],x,y,z,ry,anim:anim||'Idle',t:Math.random()*3,s:1,...o};}
-function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(lvl>0){SAVE.last=lvl;saveGear();}const tut=lvl===0;if(!CHQ.length||LVL!==lvl||LF.dirty){loadLevel(lvl);LF.dirty=0;}G.lvl=lvl;
+function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(lvl>0){SAVE.last=lvl;saveGear();}const tut=lvl===0;if(!CHQ.length||LVL!==lvl||LF.dirty){loadLevel(lvl);LF.dirty=0;}G.lvl=lvl;FLO=FHI=null;
  Object.assign(G,{hero,insts:[...CHUNKS],en:[],pk:[],cps:[],npcs:[],chests:[],waves:[],carts:[],orbs:[],ar:[],pt:[],rings:[],fxs:[],shake:0,hitstop:0,time:0,falls:0,gems:0,gemTotal:0,lockC:null,dlg:null,haz:[],loot:[],bram:null,wyrm:null,ff:null,titan:null,mini:null,keys:0,ftiles:[],loSeen:0,tut:null,flora:[],djinn:null,devils:[],qs:[],storm:0,windCirc:0,obel:[],gust:0,rune:null,trans:null,state:'play',won:false,portalOpen:false,ride:null,queen:null,regenT:0});
  const add=I=>{G.insts.push(I);return I;},gy=(x,z)=>groundAt(x,z,LH*BS),face=(x,z,cx,cz)=>Math.atan2(cx-x,cz-z),mine=lvl===2;
  const R0=ROUTE[0],[tcx,tcz]=bw(R0[0],R0[1]),thorn=lvl===3,crys=lvl===4,dunes=lvl===5,frost=lvl===6;G.warm=[];G.frost=frost?{cold:0,phase:'calm',bt:16,k:0,crk:{},broken:[],ft:2,wa:0}:null;
@@ -2657,7 +2657,7 @@ function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(lvl>0){SAVE.last=lvl;saveGear();
  buildNear(sx,sz,240,99);G.insts=[...CHUNKS,...G.insts.filter(I=>I.m.kind!=='chunk')];
  setLight(mine||crys?'torch':thorn?'dusk':'sun');stage.classList.toggle('dunes',dunes);if(dunes)MUS.layer=1;if(LF)LF.spawn();stage.classList.toggle('mine',mine);stage.classList.toggle('thorn',thorn);stage.classList.toggle('crystal',crys);if(crys)MUS.layer=1;stage.classList.toggle('frost',frost);$('coldw').hidden=!frost;
  {const [rx,rz]=tut?bw(30,95):bw(30,8);G.rune={x:rx,z:rz,I:add(mkInst('rune',rx,gy(rx,rz),rz,0,'Still',{s:.55}))};}
- cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=150;cam.tgt=[sx,G.p.y+8,sz];cam.auto=false;insts=G.insts;G.tut=null;hud(true);if(tut)tutSetup();if(LF)LF.fence();RUN.enter(lvl);}
+ cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=150;cam.tgt=[sx,G.p.y+8,sz];cam.auto=false;insts=G.insts;G.tut=null;hud(true);if(tut)tutSetup();if(LF)LF.fence();RUN.enter(lvl);for(const e of G.en)if(!e.dead)eSafe(e);}
 // ===== tutorial: the Starting Glade =====
 const TUTS=['Choose your hero','Move','Jump','Fight','Roll','Treasure','Loadout','The Orb'];
 function hedge(z0,on){const xs=[],h=6;for(let z=z0;z<z0+2;z++)for(let x=16;x<=44;x++){const [t,y]=topAt(x,z);if(on){if(t&&y>=h-1&&y<=h+1)for(let k=1;k<=3;k++)if(!gget(x,y+k,z))gset(x,y+k,z,8);}
@@ -2708,7 +2708,7 @@ function tutTick(d){const T=G.tut,p=G.p;if(T.poof){T.poof.t-=d;if(T.poof.t<=0){c
  else if(st===7){tg=[G.rune.x,G.rune.z];}
  T.mk-=d;if(tg&&T.mk<=0){T.mk=.9;G.fxs.push({id:'mark',x:tg[0],y:groundAt(tg[0],tg[1],LH*BS)+.4,z:tg[1],ry:0,t:0,life:.9,s:.7});}}
 function spawnEnemy(t,x,z,patrol,mid){if(t==='ibat'){t='bat';mid='icebat';}const st={yeti:[6,6,18],slime:[3,4,7],bat:[2,4,6],burr:[4,5,8],owl:[3,5,9],queen:[22,13,30],matriarch:[26,12,36],bramble:[44,20,50],wyrm:[60,10,14],shard:[3,4,6],shardback:[22,10,16],titan:[60,15,40],beetle:[2,4,6],gloom:[20,9,14],scorp:[5,6,9],scorpk:[24,12,16],djinn:[64,14,40]}[t],I=mkInst(mid||(t==='matriarch'?'matri':t),x,groundAt(x,z,LH*BS),z,PI,t==='burr'?'Move':'Idle',{s:t==='queen'||t==='matriarch'||t==='shardback'||t==='titan'||t==='gloom'||t==='djinn'?1:t==='scorpk'?1.5:t==='beetle'?.7:.6});
- const e={t,x,z,y:I.y,hp:Math.max(1,Math.round(st[0]*DIF().hp)),max:Math.max(1,Math.round(st[0]*DIF().hp)),r:st[1],eh:st[2],I,kx:0,kz:0,flash:0,cool:1+Math.random()*2,dive:0,patrol,dir:1,home:[x,z],dead:false,state:'',st:0};if(mid==='icebat'){e.ice=1;e.icT=1+Math.random()*2;}G.en.push(e);G.insts.push(I);return e;}
+ const e={t,x,z,y:I.y,hp:Math.max(1,Math.round(st[0]*DIF().hp)),max:Math.max(1,Math.round(st[0]*DIF().hp)),r:st[1],eh:st[2],I,kx:0,kz:0,flash:0,cool:1+Math.random()*2,dive:0,patrol,dir:1,home:[x,z],dead:false,state:'',st:0};if(mid==='icebat'){e.ice=1;e.icT=1+Math.random()*2;}G.en.push(e);if(FLO&&G.lf&&G.state!=='start')eSafe(e);G.insts.push(I);return e;}
 function addPk(type,x,y,z){const I=mkInst(type==='gem'?'p_gem':type==='key'?'p_key':'p_heart',x,y-4,z,0,'Spin',{s:.55});G.pk.push({type,x,y,z,I});G.insts.push(I);}
 function burst(x,y,z,c,n=10,sp=30,s=1.4,gr=90){for(let i=0;i<n&&G.pt.length<220;i++){const a=Math.random()*6.283,u=Math.random();G.pt.push({x,y,z,vx:Math.cos(a)*sp*u,vy:sp*(.4+Math.random()*.9),vz:Math.sin(a)*sp*u,life:.5+Math.random()*.4,max:.9,c,s:s*(.6+Math.random()*.6),g:gr});}}
 const hexRGB=h=>{const c=col(h);return [(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];};
@@ -2935,7 +2935,7 @@ function stepEnemies(d){const p=G.p;
   if(e.t==='titan'){stepTitan(e,d,dx,dz,dist);continue;}
   if(e.t==='yeti'&&!(e.stun>0)){stepYeti(e,d,dx,dz,dist);continue;}
   // move with ground checks
-  if(mx||mz){const nx=e.x+mx,nz=e.z+mz,gy2=groundAt(nx,nz,e.y+3);if(gy2>-900&&Math.abs(gy2-e.y)<4&&(e.t==='bat'||!solidAt(nx,e.y+1,nz))){e.x=nx;e.z=nz;e.y=gy2;}else if(e.t==='burr')e.dir*=-1;else{e.kx=0;e.kz=0;}}
+  if(mx||mz){const nx=e.x+mx,nz=e.z+mz,gy2=groundAt(nx,nz,e.y+3);if(gy2>-900&&Math.abs(gy2-e.y)<4&&!eBar(e,nx,nz,gy2)&&(e.t==='bat'||!solidAt(nx,e.y+1,nz))){e.x=nx;e.z=nz;e.y=gy2;}else if(e.t==='burr')e.dir*=-1;else{e.kx=0;e.kz=0;}}
   if(e.t!=='queen'&&e.t!=='wyrm'&&!(e.t==='matriarch'&&e.air)){const g2=groundAt(e.x,e.z,e.y+3);if(g2>-900)e.y=g2;}
   Object.assign(I,{x:e.x,y:e.y,z:e.z});
   // contact
@@ -3155,7 +3155,12 @@ function stepYeti(e,d,dx,dz,dist){const I=e.I,p=G.p;e.st+=d;const go=s2=>{e.stat
   if(e.st>1.35){e.cool=1.8+Math.random();go('walk');}}
  const g2=groundAt(e.x,e.z,e.y+3);if(g2>-900)e.y=g2;Object.assign(I,{x:e.x,y:e.y,z:e.z});
  if(dist<e.r+2.6&&p.y<e.y+e.eh&&p.y+10>e.y){if(p.vy<0&&p.y>e.y+e.eh*.55){p.vy=58;p.jumps=1;p.cut=true;damage(e,3+(G.gs&&G.gs.gloop?2:0),0,0);burst(p.x,p.y,p.z,[1,1,1],6,30,1);}else if(p.roll<=0)hurt(1,e.x,e.z);}}
-function eMove(e,vx,vz,d){const nx=e.x+vx*d,nz=e.z+vz*d,g=groundAt(nx,nz,e.y+8);if(g>-900&&Math.abs(g-e.y)<8&&!(G.lockC&&e.lock&&Math.hypot(nx-G.lockC.x,nz-G.lockC.z)>G.lockC.r-8)){e.x=nx;e.z=nz;e.y=g;return true;}return false;}
+// invisible barriers hold enemies too: they never stand on, walk onto or fly over a fenced cell (bosses keep to their arenas instead)
+function eBar(e,x,z,y){if(!FLO||!G.lvl||RUN.BOSS.includes(e.t))return false;const cx=Math.floor(x/BS),cz=Math.floor(z/BS);if(cx<0||cz<0||cx>=LW||cz>=LL)return true;const c=cz*LW+cx;return !!FLO[c]&&y+1>FLO[c]*BS&&y<FHI[c]*BS;}
+function eSafe(e){const sx=Math.floor(e.x/BS),sz=Math.floor(e.z/BS);if(!eBar(e,e.x,e.z,e.y))return true;
+ for(let r=1;r<=10;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const x=(sx+dx)*BS+3,z=(sz+dz)*BS+3,y=groundAt(x,z,LH*BS);
+  if(y<=0||fl(sx+dx,sz+dz)||waterTop(x,z)!=null||eBar(e,x,z,y))continue;e.x=x;e.z=z;e.y=y;e.home=[x,z];if(e.I)Object.assign(e.I,{x,y,z});return true;}return false;}
+function eMove(e,vx,vz,d){const nx=e.x+vx*d,nz=e.z+vz*d,g=groundAt(nx,nz,e.y+8);if(g>-900&&Math.abs(g-e.y)<8&&!eBar(e,nx,nz,g)&&!(G.lockC&&e.lock&&Math.hypot(nx-G.lockC.x,nz-G.lockC.z)>G.lockC.r-8)){e.x=nx;e.z=nz;e.y=g;return true;}return false;}
 function stepShard(e,d,dx,dz,dist){const I=e.I,p=G.p;e.st+=d;const go=s2=>{e.state=s2;e.st=0;};const near=dist<48&&Math.abs(p.y-e.y)<20;
  if(!e.state||e.state==='walk'){I.s=.6;I.dig=0;if(near){I.anim='Move';I.ry=Math.atan2(dx,dz);if(dist>14)eMove(e,dx/dist*14,dz/dist*14,d);if(e.st>1)go('dig');}else{I.anim=e.wa!=null?'Move':'Idle';if(e.st>(e.wt||2)){e.st=0;e.wt=1.5+Math.random()*2;const hx2=e.home[0]-e.x,hz=e.home[1]-e.z;e.wa=Math.hypot(hx2,hz)>30?Math.atan2(hx2,hz):Math.random()*6.283;}if(e.wa!=null){I.ry=e.wa;if(!eMove(e,Math.sin(e.wa)*9,Math.cos(e.wa)*9,d))e.wa=null;}}}
  else if(e.state==='dig'){I.dig=Math.min(1,e.st/.5);I.anim='Move';if(Math.random()<d*30)G.pt.push({x:e.x+(Math.random()-.5)*6,y:e.y+1,z:e.z+(Math.random()-.5)*6,vx:(Math.random()-.5)*20,vy:20,vz:(Math.random()-.5)*20,life:.4,max:.4,c:[.45,.42,.7],s:1.2,g:80});if(e.st>.5)go('tunnel');}

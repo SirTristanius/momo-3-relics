@@ -95,6 +95,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   (±7) only includes ground at most 3 above its floor. A second pass with all doors closed fences every spot Rook
   could reach by a 3-block climb that Momo cannot reach yet (never path corridor cells).
 - Gap jumps in the reachability model: up to 6 cells at the same height or lower, up to 4 cells landing 1 higher.
+- Fences hold enemies too (`eBar` in `eMove` and the shared enemy movement; bosses excluded): no enemy walks or flies onto a fenced cell.
+  `eSafe` moves an enemy off a fenced cell: for every enemy after `LF.fence()` in `newGame`, and for later spawns (lock-ins, ambushes).
 - Cells holding an object are never fenced. After changing terrain, doors or features run `tools/fence_check.py`,
   `tools/door_bypass3d.py` and `tools/reach_all.py` (both with `BASE=` an older build's index.html to compare).
 
