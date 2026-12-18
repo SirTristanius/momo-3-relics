@@ -329,7 +329,6 @@ a.lnk:hover,a.lnk:focus-visible{background:#2a2634;color:#fff3a0}
 
 /* ===== loading screen: scrolling pixel panorama of the worlds, progress bar, press any key ===== */
 #boot{position:absolute;inset:0;z-index:40;display:none;overflow:hidden;background:#0d0b14}#boot.on{display:block}
-#boot canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 #boot .bvig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(10,6,20,.55))}
 #boot .blogo{position:absolute;left:0;right:0;top:11%;text-align:center;pointer-events:none}
 #boot .blogo b{display:block;font:700 clamp(30px,6.4vw,78px)/1 'Pixelify Sans',sans-serif;color:#fff;letter-spacing:2px;text-shadow:0 6px 0 #050407,4px 0 0 #050407,-4px 0 0 #050407,0 -4px 0 #050407,0 10px 18px rgba(0,0,0,.35);animation:bdrop .9s cubic-bezier(.2,1.5,.4,1) both}
@@ -338,10 +337,6 @@ a.lnk:hover,a.lnk:focus-visible{background:#2a2634;color:#fff3a0}
 #boot .blogo em{display:block;margin-top:12px;font:700 clamp(14px,2.2vw,24px) 'Pixelify Sans',sans-serif;font-style:normal;color:#ffe9a8;text-shadow:0 3px 0 #050407,2px 0 0 #050407,-2px 0 0 #050407;animation:bdrop .9s .15s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes bdrop{from{transform:translateY(-60px) scale(1.25);opacity:0}to{transform:none;opacity:1}}
 @keyframes bbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes bspin{0%,70%,100%{transform:rotate(0)}85%{transform:rotate(-14deg) scale(1.15)}}
-#boot .bworld{position:absolute;left:4%;bottom:31%;font:700 clamp(16px,2.6vw,28px) 'Pixelify Sans',sans-serif;color:#fff;text-shadow:0 3px 0 #050407,2px 0 0 #050407,-2px 0 0 #050407;opacity:0;transform:translateX(-30px)}
-#boot .bworld i{display:block;font-style:normal;font-size:.55em;color:#ffd34e;letter-spacing:2px}
-#boot .bworld.in{animation:bwin 3.2s ease forwards}@keyframes bwin{0%{opacity:0;transform:translateX(-30px)}12%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(20px)}}
-#boot.world .bworld{display:none}
 #boot .bbox{position:absolute;left:50%;bottom:7%;width:min(460px,76%);transform:translateX(-50%);text-align:center}
 #boot .bmsg{font:700 clamp(13px,1.8vw,17px) 'Pixelify Sans',sans-serif;color:#fff;text-shadow:0 2px 0 #050407,2px 0 0 #050407,-2px 0 0 #050407;margin-bottom:8px;transition:opacity .3s}
 #boot .bbar{height:20px;background:#1c1828;border:3px solid #050407;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 6px 0 3px rgba(0,0,0,.3);overflow:hidden;transition:opacity .3s}
@@ -362,3 +357,7 @@ a.lnk:hover,a.lnk:focus-visible{background:#2a2634;color:#fff3a0}
 .stage.tour #hud,.stage.tour #keyhelp,.stage.tour #relics,.stage.tour #rprog,.stage.tour #mbb,.stage.tour .touch,.stage.tour #lvn,.stage.tour #prompt,.stage.tour #toast,.stage.tour #boss{visibility:hidden!important}
 .stage.tour #hud .ov.on{visibility:visible!important}
 .stage.tour #start{background:radial-gradient(ellipse at 50% 45%,rgba(30,22,44,.12),rgba(8,6,12,.5));backdrop-filter:none}
+#boot.t3{background:transparent}#boot.t3 .bvig{background:radial-gradient(ellipse at 50% 40%,transparent 45%,rgba(10,6,20,.5)),linear-gradient(rgba(10,6,20,.25),transparent 30%,transparent 70%,rgba(10,6,20,.45))}
+.stage.tour #tourname{z-index:41}
+.stage.tour .hint,.stage.booting .hint{display:none!important}
+.stage.booting #hud .ov.on{visibility:hidden!important}

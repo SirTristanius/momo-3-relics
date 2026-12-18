@@ -130,14 +130,16 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Every attack starts with `faceAim(range,ang)`: aim direction when `AIM.ry` is set, else the old snap to the nearest foe. Arrows get `vy` toward the aimed height; a held bow turns to the aim.
 
 ### Loading screen and world flyover
-- `#boot` (stage.js) + `BOOT` (momo.js): a 2D pixel panorama of the six worlds drawn into a 288×162 canvas (`BOOT.WD` palettes, parallax layers,
-  per-world sprites and particles), a real progress bar and tips. Startup runs `runSteps` over the model builders, which are generators
-  (`buildAllG`, `extraModelsG`, `frostModelsG`; `buildAll()` etc. still exist as plain wrappers) so the screen keeps animating; then "Press any key".
-- `loadWorld(lvl,then)`: the world-locked panorama while `levelSteps(lvl)` (what `loadLevel` runs) build the level in slices, then `then()`.
-  Used by `playFrom` and `startTravel` (which snapshots the old world first). Afterwards `startFly()`: state `fly`, the camera sweeps along `SAMP`
-  from the village to the arena with the world's title card (`#cine`); any key or tap skips (`stepFly`/`endFly`).
-- Under Playwright (`navigator.webdriver`) the screen, world loader and flyover are skipped so tests stay synchronous; set `window.__bootTest=1`
-  in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
+- `#boot` (stage.js) + `BOOT` (momo.js) is only an overlay (title, real progress bar, tips, "Press any key"); the animation behind it is the
+  3D world tour (`js/tour.js`). Startup `runSteps` builds the tour terrain first (`buildTourG`), so the flyover starts at once, then the model
+  generators (`buildAllG`, `extraModelsG`, `frostModelsG`; `buildAll()` etc. still exist as plain wrappers), then `TOUR.finish()` places the
+  tour's landmarks and creatures. frame() calls `tourTick`/`tourOff` and draws the tour even before `built`.
+- `loadWorld(lvl,then)`: the overlay with the tour locked to that world's biome (`TOUR.lock`), shown at least ~1.8 s, while `levelSteps(lvl)`
+  (what `loadLevel` runs) build the level in slices, then `then()`. Used by `playFrom` and `startTravel` (which snapshots the old world first).
+  Afterwards `startFly()`: state `fly`, the camera sweeps along `SAMP` from the village to the arena with the world's title card (`#cine`);
+  any key or tap skips (`stepFly`/`endFly`).
+- Under Playwright (`navigator.webdriver`) the overlay, tour terrain, world loader and flyover are skipped so tests stay synchronous;
+  set `window.__bootTest=1` in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
 
 ### World tour (start card background)
 - `js/tour.js` (loaded before momo.js on both pages): a long voxel strip of ten biomes — the six worlds plus the future Volcano Forge,
@@ -145,7 +147,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   runs as a boot step (terrain only in the game page, and not under Playwright unless `__bootTest`); it also registers the future-world models
   (`tr_forge`, `tr_airship`, `tr_coral`, `tr_ruin`, `tr_grave`, creatures `tr_imp`, `tr_ray`, `tr_jelly`, `tr_ghost`, `tr_wisp`; kind `tour`,
   animated by `TOUR_POSE`; Lineup row "Future worlds").
-- While `G.state==='start'`, gameStep calls `TOUR.step` (camera path, creatures, biome light `LIGHT.tour`, sky gradient on the stage, particles,
+- While the loading overlay is up or `G.state==='start'`, frame() calls `tourTick` → `TOUR.step` (camera path, creatures, biome light `LIGHT.tour`, sky gradient on the stage, particles,
   `#tourfade` at the loop seam, `#tourname` caption) and frame() draws `TOUR.list` instead of `insts`; the stage gets class `tour`
   (HUD hidden, start card lighter). Leaving the start state restores light and background.
 

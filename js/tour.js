@@ -53,13 +53,13 @@ const T={ready:false,on:false,list:[],tiles:[],props:[],mobs:[],t:2.2,HM:null,BI
 window.TOUR=T;
 
 /* ---------- build: terrain grid → tiles, landmarks, creatures, future-world models ---------- */
-window.buildTourG=function*(A,opt={}){const {V,put,get,box,part,model,reg,MODELS,ball,xtalV}=A;
+window.buildTourG=function*(A,opt={}){const {V,put,get,box,part,model,reg,MODELS,ball,xtalV}=A;T.MODELS=MODELS;
  yield* futureModels(A);
  if(opt.terrain===false){T.ready=false;return;}
  const GV=V(0,0,0,WID-1,HT-1,LEN-1),HM=new Int16Array(WID*LEN).fill(-1),P=(x,y,z,c,g)=>{if(y<0||y>=HT)return;put(GV,x,y,z,c,g);if(y>HM[z*WID+(x|0)])HM[z*WID+(x|0)]=y;};
  const props=[],mobs=[],X0=-WID/2*VS,wx=X=>X0+X*VS+VS/2,wz=Z=>Z*VS+VS/2;
- const prop=(id,X,Z,ry=0,o={})=>{if(!MODELS[id])return;props.push({id,X,Z,ry,...o});};
- const mob=(id,X,Z,o={})=>{if(!MODELS[id])return;mobs.push({id,X,Z,...o});};
+ const prop=(id,X,Z,ry=0,o={})=>{props.push({id,X,Z,ry,...o});};
+ const mob=(id,X,Z,o={})=>{mobs.push({id,X,Z,...o});};
  // 1) heightfield + colours, column by column; each biome blends into the next over BLN voxels
  for(let Z=0;Z<LEN;Z++){const b=Math.min(NB-1,Math.floor(Z/SEGL)),u=Z-b*SEGL,w=b>0&&u<BLN?sm(u/BLN):1,pb=Math.max(0,b-1),px=pathX(Z);
   for(let X=0;X<WID;X++){const d=Math.min(21,Math.abs(X-px)),B=BIO[b],Bp=BIO[pb];let hc=B.H(X,Z,d),hp=w<1?Bp.H(X,Z,d):hc;
@@ -150,21 +150,25 @@ window.buildTourG=function*(A,opt={}){const {V,put,get,box,part,model,reg,MODELS
  for(let tz=0;tz<LEN;tz+=TS)for(let tx=0;tx<WID;tx+=TS){let ymax=0;for(let z=tz;z<tz+TS;z++)for(let x=tx;x<tx+TS;x++)ymax=Math.max(ymax,HM[z*WID+x]);if(ymax<0)continue;
   const v=V(tx,0,tz,tx+TS-1,ymax,tz+TS-1);for(let z=tz;z<tz+TS;z++)for(let y=0;y<=ymax;y++)for(let x=tx;x<tx+TS;x++){const c=get(GV,x,y,z);if(c)v.a[(x-tx)+y*v.w+(z-tz)*v.w*v.h]=c;}
   const m=model('tour tile','chunk',1,[part('t',v,[0,0,0],-1,{noise:.06})]);T.tiles.push({m,x:X0,y:0,z:0,ry:0,s:VS,anim:'',t:0,stat:1,tour:1,cx:X0+(tx+TS/2)*VS,cz:(tz+TS/2)*VS});yield;}
- T.HM=HM;
- for(const p of props){const m=MODELS[p.id];const y=p.ay!=null?p.ay:top(Math.round(p.X),Math.round(p.Z))*VS+(p.oy||0);T.props.push({m,x:wx(p.X),y,z:wz(p.Z),ry:p.ry||0,s:p.s||1,anim:p.anim||(m.anims||['Idle'])[0],t:h1(p.X|0,p.Z)*9,tour:1,lit:p.lit,drift:p.drift,x0:wx(p.X),lk:1});}
- for(const q of mobs){const m=MODELS[q.id];const gy=top(Math.round(q.X),Math.round(q.Z))*VS;const I={m,x:wx(q.X),y:gy+(q.fly||0)+(q.y||0),z:wz(q.Z),ry:0,s:q.s||1,anim:q.boss?(m.anims||['Idle'])[0]:(m.anims||[]).includes('Move')?'Move':(m.anims||['Idle'])[0],t:h1(q.X|0,q.Z|0)*9,tour:1,
+ T.HM=HM;T.tilesReady=true;T._pend={props,mobs,top,wx,wz};
+};
+// place the landmarks and creatures once every model exists (the last loading step)
+T.finish=function(){if(!T._pend||T.ready)return;const MODELS=T.MODELS,{props,mobs,top,wx,wz}=T._pend;T.props=[];T.mobs=[];
+ for(const p of props){const m=MODELS[p.id];if(!m)continue;const y=p.ay!=null?p.ay:top(Math.round(p.X),Math.round(p.Z))*VS+(p.oy||0);T.props.push({m,x:wx(p.X),y,z:wz(p.Z),ry:p.ry||0,s:p.s||1,anim:p.anim||(m.anims||['Idle'])[0],t:h1(p.X|0,p.Z)*9,tour:1,lit:p.lit,drift:p.drift,x0:wx(p.X),lk:1});}
+ for(const q of mobs){const m=MODELS[q.id];if(!m)continue;const gy=top(Math.round(q.X),Math.round(q.Z))*VS;const I={m,x:wx(q.X),y:gy+(q.fly||0)+(q.y||0),z:wz(q.Z),ry:0,s:q.s||1,anim:q.boss?(m.anims||['Idle'])[0]:(m.anims||[]).includes('Move')?'Move':(m.anims||['Idle'])[0],t:h1(q.X|0,q.Z|0)*9,tour:1,
   x0:wx(q.X),y0:gy+(q.fly||0)+(q.y||0),pr:(q.patrol||0)*VS,ph:h1(q.Z|0,7)*6.28,boss:q.boss,fly:q.fly,face:q.face};if(q.anim)I.anim=q.anim;if(q.boss)I.ry=Math.atan2(wx(pathX(q.Z))-I.x,0)||0;T.mobs.push(I);}
- T.ready=true;};
+ T.ready=true;T._pend=null;};
 
 /* ---------- per-frame: camera path, visible list, creatures, light, sky, particles ---------- */
 const lerpL=(a,b,t)=>{const o={};for(const k in a)o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*t):a[k]+(b[k]-a[k])*t;return o;};
 const hexRGB=h=>{const v=parseInt(h.slice(1),16);return [v>>16&255,v>>8&255,v&255];},mixHex=(a,b,t)=>{const A=hexRGB(a),B=hexRGB(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
 const groundY=(Zw)=>{if(!T.HM)return 40;const Z=Math.max(0,Math.min(LEN-1,Math.floor(Zw/VS))),X=Math.round(pathX(Z));let best=-1;for(let x=-2;x<=2;x++)best=Math.max(best,T.HM[Z*WID+Math.max(0,Math.min(WID-1,X+x))]);return (best<0?14:best+1)*VS;};
-T.step=function(dt,cam,G){if(!T.ready)return null;T.t+=dt;const Lw=LEN*VS;
- let z=(T.t*SPEED)%Lw;const ahead=60;
- // fade out at the very end of the strip, wrap, fade back in
- const edge=Lw-z;T.fade=edge<90?1-edge/90:z<70?1-z/70:0;
- const zt=Math.min(Lw-1,z+ahead),Zv=zt/VS,X=pathX(Zv),gy=groundY(zt);T.ty=T.ty==null?gy:T.ty+(gy-T.ty)*Math.min(1,dt*1.2);
+T.lock=-1;
+T.step=function(dt,cam,G){if(!T.tilesReady)return null;T.t+=dt;const lk=T.lock>=0&&T.lock<NB,z0=lk?(T.lock*SEGL+BLN)*VS:0,Lw=lk?(SEGL-BLN-4)*VS:LEN*VS;
+ let z=z0+(T.t*(lk?SPEED*.6:SPEED))%Lw;const ahead=60;
+ // fade out at the end of the strip (or of the locked biome), wrap, fade back in
+ const edge=z0+Lw-z,st=z-z0;T.fade=edge<90?1-edge/90:st<70?1-st/70:0;
+ const zt=Math.min(LEN*VS-1,z+ahead),Zv=zt/VS,X=pathX(Zv),gy=groundY(zt);T.ty=T.ty==null?gy:T.ty+(gy-T.ty)*Math.min(1,dt*1.2);
  cam.tgt[0]=-WID/2*VS+X*VS;cam.tgt[2]=zt;cam.tgt[1]=T.ty+10;
  cam.yaw=Math.PI+.36+Math.sin(T.t*.07)*.2;cam.pitch=.62+Math.sin(T.t*.053)*.07;cam.dist=245+Math.sin(T.t*.09)*30;cam.auto=false;
  // biome under the camera target: light, sky and particles blend across the seams
