@@ -1,6 +1,7 @@
 """Render models from the viewer as a grid: one row per spec, one column per animation time.
 Usage: python3 tools/model_shots.py OUT.png "id:Anim:t1,t2,t3[:yaw[:pitch[:zoom]]]" ...
 Example: python3 tools/model_shots.py shots/sb.png "shardback:Walk:0,.2,.4,.6" "shardback:Roll:0,.3,.6:1.2"
+Append "@js" to a spec to run JavaScript after the model is picked (e.g. to set a test variable).
 Frames are taken by setting the instance's animation time (I.t) directly, so they are exact and repeatable."""
 import os, sys, asyncio
 from playwright.async_api import async_playwright
@@ -18,10 +19,13 @@ async def main():
         await pg.evaluate("document.getElementById('panel').style.display='none';document.querySelector('.hint').style.display='none';0")
         rows = []
         for spec in SPECS:
+            js = ''
+            if '@' in spec: spec, js = spec.split('@', 1)
             parts = spec.split(':'); mid, anim = parts[0], parts[1] or ''; ts = [float(t) for t in parts[2].split(',')] if len(parts) > 2 and parts[2] else [0]
             yaw = float(parts[3]) if len(parts) > 3 and parts[3] else .7; pitch = float(parts[4]) if len(parts) > 4 and parts[4] else .35; zoom = float(parts[5]) if len(parts) > 5 and parts[5] else 1
             await pg.evaluate(f"__vox.pick('{mid}','{anim}');0"); await pg.wait_for_timeout(400)
             await pg.evaluate(f"(()=>{{const c=__vox.cam;c.auto=false;c.yaw={yaw};c.pitch={pitch};c.dist*= {1/zoom};window.__TT=null;}})()")
+            if js: await pg.evaluate(js + ';0')
             row = []
             for t in ts:
                 await pg.evaluate(f"window.__TT={t};0"); await pg.wait_for_timeout(250)

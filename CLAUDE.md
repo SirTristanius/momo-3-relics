@@ -106,6 +106,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 ### Bosses (selection)
 - Mossjaw the Bog Wyrm (Thornwood): 60 HP, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
   Fangs are searched onto the jaw surface (never place teeth at fixed coordinates). Tail `wtail` = five segments + club (kind `wtail`, `inst.rx` curls it).
+- Gloomwing: hangs upside down from a stalactite perch (`perch` part, shown only while `hang` is 1) with the wings wrapped round the
+  front; it peeks one wing open now and then.
 - Hex Owl Matriarch (mine vault): model `matri`, kind `matri`; `stepMatriarch` sets `I.act` (volley/nova/feathers/summon/dive/trans) for the pose.
 - Sirocco: each phase has its own storm (dust devil / glass storm with shard tiers / firestorm with boulders), scaled per phase in the pose.
 - Prismarch: the heart gem sits in a geode carved into the chest; part `aC` is the geode's rim crystals (armour). Crystal size/count grow per phase (`G2`, `GR`).
@@ -116,7 +118,9 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Animated kinds: `flag` (checkpoint strips, `FLAGON` alt map), `cart` (`inst.ride`/`wspin`, set in `stepRide`), `cauldron`, `cage` (`inst.hits`/`hitT`),
   `crumb` (four chunks; `inst.shk`, `inst.fallT`), pads spray on `inst.launch` and puff when idle, heart pod beats (lub-dub).
 - Doors: key-door lock plate/cylinder/bolt are children of leaf `L`; the monster seal is `sg` + panes `p0..p7` (rises, then shatters outward when
-  `inst.rise` falls); the vault door is steampunk (`kh` gear lock on `L`, `g1`/`g2` gears, `st0..3` steam).
+  `inst.rise` falls); the vault door is steampunk: a gear train on the header (`gC` N10, `gL`/`gR` N6, crank gears `gL2`/`gR2` N8; module 1.6) whose
+  angles are derived neighbour to neighbour in the pose (ratio + mesh phase; keep the slim tooth profile or the voxel teeth collide),
+  pistons `pr0/pr1` on the crank pins, lock bars `ba0..3` that slide into the pillars, gauge needles `nd0/nd1`, steam `st0..7`.
 - Portals: `portalModel(lv)` builds lv 2 (mine entrance), 4 (natural crystal arch) and 5 (dune pylon gate) separately; lv 1 and 3 use the stone gate.
 - `V()` bounds must be integers (use Math.floor/ceil), or the voxel indexing breaks.
 

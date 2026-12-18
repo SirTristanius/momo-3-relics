@@ -604,12 +604,16 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
  else if(m.kind==='gwing'){const fr=inst.flap||(a==='Swoop'?5:8),w=Math.sin(t*fr),w2=Math.sin(t*fr-.8),hg=inst.hang??(a==='Hang'?1:0),dv=inst.dive??(a==='Swoop'?.5+.5*Math.sin(t*2):0),sc=inst.screech??(a==='Screech'?Math.abs(Math.sin(t*1.6)):0);if(inst.red==null&&a==='Rage')inst.tint=[1,.2,.35,.12+.08*Math.sin(t*8)];
   const amp=hg?0:(1-dv*.75),wr=Math.max(inst.wrap||0,hg),flare=dv>.85?(dv-.85)/.15:0;
   // flight: the arm leads, the hand lags so the wing ripples; diving sweeps both back; hanging wraps them around the body
-  S('wl',[0,-dv*.85+wr*1.35,-w*.75*amp+dv*.25-wr*.15+flare*.3]);S('wl2',[0,-dv*.7+wr*1.7,-w2*.55*amp+dv*.15-wr*.2]);
-  S('wr',[0,dv*.85-wr*1.35,w*.75*amp-dv*.25+wr*.15-flare*.3]);S('wr2',[0,dv*.7-wr*1.7,w2*.55*amp-dv*.15+wr*.2]);
-  S('head',[-sc*.7+hg*.25-dv*.25,Math.sin(t*.7)*.25*(1-sc)*(hg?1.2:1),hg?Math.sin(t*.9)*.12:0]);S('jaw',[.15+sc*.8+dv*.35+Math.max(0,Math.sin(t*1.1))*.12,0,0]);
-  S('ft',[hg?-.5:.45+dv*.7,0,0]);
-  S('body',[hg?Math.sin(t*1.2)*.06:0,0,hg?Math.sin(t*.8)*.08:0],[0,hg?0:-w*1.2*amp,0]);
-  S('root',[hg?PI:dv*1.05,0,(inst.bank||0)*(1-hg)],[0,hg?44:Math.sin(t*fr*.5)*1.2*(1-dv),0],[1,1,1]);inst.alt=(inst.red??(a==='Rage'))?{eyes:1}:null;}
+  // hanging: the wings are wrapped round the front like a cloak; now and then one wing peeks open, breathing shifts them
+  const hp=(t%7)/7,pkL=hg*Math.max(0,Math.sin(Math.min(1,Math.max(0,(hp-.55)/.3))*PI)),pkR=hg*Math.max(0,Math.sin(Math.min(1,Math.max(0,(hp-.15)/.22))*PI))*.6,br=Math.sin(t*1.4)*.04*hg;
+  const wrp=hg?0:(inst.wrap||0);
+  S('wl',[0,-dv*.85+wrp*1.35+hg*(.78-pkL*.75+br),-w*.75*amp+dv*.25-wrp*.15+flare*.3-hg*(1.32-pkL*.35)]);S('wl2',[0,-dv*.7+wrp*1.7+hg*(.7-pkL*.6),-w2*.55*amp+dv*.15-wrp*.2-hg*(.05-pkL*.25)]);
+  S('wr',[0,dv*.85-wrp*1.35-hg*(.78-pkR*.75+br),w*.75*amp-dv*.25+wrp*.15-flare*.3+hg*(1.32-pkR*.35)]);S('wr2',[0,dv*.7-wrp*1.7-hg*(.7-pkR*.6),w2*.55*amp-dv*.15+wrp*.2+hg*(.05-pkR*.25)]);
+  S('perch',[0,0,0],[0,0,0],hg>.97?[1,1,1]:[0,0,0]);
+  S('head',[-sc*.7-hg*(.55+Math.sin(t*.5)*.1)-dv*.25,Math.sin(t*.7)*.25*(1-sc)*(hg?1.6:1),hg?Math.sin(t*.9)*.18+(pkL-pkR)*.2:0]);S('jaw',[.15+sc*.8+dv*.35+Math.max(0,Math.sin(t*1.1))*.12,0,0]);
+  S('ft',[hg?0:.45+dv*.7,0,0]);
+  S('body',[hg?Math.sin(t*1.2)*.03:0,0,0],[0,hg?0:-w*1.2*amp,0],hg?[1+br,1,1+br]:[1,1,1]);
+  S('root',[hg?PI+Math.sin(t*.7)*.05:dv*1.05,0,hg?Math.sin(t*.9)*.07:(inst.bank||0)],[0,hg?44:Math.sin(t*fr*.5)*1.2*(1-dv),0],[1,1,1]);inst.alt=(inst.red??(a==='Rage'))?{eyes:1}:null;}
  else if(m.kind==='scorp'){const emp=inst.m.parts.length>14,mv=inst.spd??(a==='Move'?1:0),bur=inst.bur??(a==='Burrow'?Math.min(1,t/.8):0);
   const st=inst.sting??(a==='Sting'?Math.max(0,Math.sin(t*3)):0),cock=st<=.7?st/.7:0,strike=st>.7?(st-.7)/.3:0;
   // clamp: 0..1 rear and open the claws, 1..2 lunge and snap shut; grip keeps squeezing
@@ -631,8 +635,23 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
   else if(m.parts.some(p=>p.n==='g')){const e=o2*o2*(3-2*o2),sh=o2>0&&o2<1?Math.sin(tt*45)*.25:0;S('g',[0,0,0],[sh,e*22,0]);S('gr',[0,0,o2*9]);S('gb',[0,0,-o2*9]);}
   else if(m.parts.some(p=>p.n==='tw')){const hs=inst.hearts??(a==='Open'?3:0);for(let i=1;i<=3;i++){const k=hs>=i?.25:1+Math.sin(tt*4+i)*.12;S('h'+i,[0,0,0],[0,0,0],[k,k,k]);}S('tw',[0,0,0],[Math.sin(tt*50)*(o2>0&&o2<1?.5:0),-o2*30,0],[1+o2*.1,1-o2*.55,1-o2*.4]);}
   else if(m.parts.some(p=>p.n==='slab')){const sa=inst.seals??(a==='Seals'||a==='Open'?3:0);for(let i=1;i<=3;i++){const k=sa>=i?1+Math.sin(tt*4+i)*.08:0;S('s'+i,[0,0,tt*2],[0,0,0],[k,k,k]);}S('slab',[0,0,0],[Math.sin(tt*40)*(o2>0&&o2<1?.4:0),-o2*33,0]);}
-  else if(m.parts.some(p=>p.n==='kh')){const k1=cl(o2*2.5),l=cl((o2-.4)/.6),l1=inst.lk1??(a==='Open'?1:0),l2=inst.lk2??(a==='Open'?1:0),spin=tt*.25+k1*PI*2;S('kh',[0,0,spin]);S('g1',[0,0,-spin*1.75+.2]);S('g2',[0,0,-spin*1.75+.2]);
-   const busy=(o2>0&&o2<1?1:0)+l1*.5+l2*.5;for(let i=0;i<4;i++){const q=(tt*(.5+busy*.9)+i/4)%1,sx=i%2?1:-1,big=.5+busy*.7;S('st'+i,[0,0,0],[sx*(21.5+q*3*(i<2?1:-1)),41+q*9,5+q*2],q<.9?[big*(.4+q),big*(.4+q),big*(.4+q)]:[0,0,0]);}S('lkL',[0,0,tt*l1*3],[0,0,0],[.6+l1*.6,.6+l1*.6,1]);S('lkR',[0,0,-tt*l2*3],[0,0,0],[.6+l2*.6,.6+l2*.6,1]);const sw=l<=0?0:l>=1?1:1+2.2*(l-1)**3+1.2*(l-1)**2;S('L',[0,sw*PI/2,0]);S('R',[0,-sw*PI/2,0]);}
+  else if(m.parts.some(p=>p.n==='kh')){const k1=cl(o2*2.5),l=cl((o2-.4)/.6),l1=inst.lk1??(a==='Open'?1:0),l2=inst.lk2??(a==='Open'?1:0);
+   // drive: the big gear turns slowly at rest, faster with each valve turned, fast while the bolts draw back
+   const dt=Math.min(.1,Math.max(0,t-(inst._pt??t)));inst._pt=t;const busy=(o2>0&&o2<1?1:0)+l1*.4+l2*.4,spd=.35+l1*.5+l2*.5+(o2>0&&o2<.45?4:0);inst._ga=(inst._ga||0)+dt*spd;inst._sp=(inst._sp||0)+dt*(.6+busy*1.2);
+   // each gear's angle follows from its neighbour: rolling ratio N_a/N_b and a phase that puts a gap opposite the neighbour's tooth
+   const ang={gC:inst._ga},NA={gC:10,gL:6,gR:6,gL2:8,gR2:8},mesh=(b0,c,th)=>{ang[c]=th+PI+PI/NA[c]-(ang[b0]-th)*NA[b0]/NA[c];},tl=Math.atan2(-9.7,-5.6),tr=Math.atan2(-9.7,5.6);
+   mesh('gC','gL',PI);mesh('gC','gR',0);mesh('gL','gL2',tl);mesh('gR','gR2',tr);
+   for(const n in ang)S(n,[0,0,ang[n]]);
+   // pistons ride on the crank pins (radius 4) of the lower gears
+   S('pr0',[0,0,0],[0,4*Math.sin(ang.gL2)-3,0]);S('pr1',[0,0,0],[0,4*Math.sin(ang.gR2)-3,0]);
+   for(let i=0;i<4;i++){const sx=i%2?1:-1;S('ba'+i,[0,0,0],[sx*k1*11,0,0]);}
+   S('kh',[0,0,inst._ga*1.5]);S('lkL',[0,0,inst._sp*l1*3],[0,0,0],[.6+l1*.6,.6+l1*.6,1]);S('lkR',[0,0,-inst._sp*l2*3],[0,0,0],[.6+l2*.6,.6+l2*.6,1]);
+   S('nd0',[0,0,1.2-l1*1.6-busy*.6+Math.sin(t*23)*.06*(1+busy)]);S('nd1',[0,0,1.2-l2*1.6-busy*.6+Math.cos(t*19)*.06*(1+busy)]);
+   // steam: puffs from the two stacks always, the side valves blast while the door is busy
+   for(let i=0;i<8;i++){const stack=i<4,q=((inst._sp*(stack?.8:1.4))+i/4)%1,sx=i%2?1:-1;let pos,sc;
+    if(stack){pos=[sx*9+Math.sin(q*5+i)*1.2,57+q*14,Math.cos(q*4+i)];sc=(.5+q*1.3)*(.7+busy*.5);}else{pos=[sx*(25+q*9),7+q*3,7+q*2];sc=busy>.3?(.4+q*1.4):0;}
+    S('st'+i,[0,0,0],pos,q<.92?[sc,sc,sc]:[0,0,0]);}
+   const sw=l<=0?0:l>=1?1:1+2.2*(l-1)**3+1.2*(l-1)**2;S('L',[0,sw*PI/2,0]);S('R',[0,-sw*PI/2,0]);}
   else if(m.parts.some(p=>p.n==='sg')){const r=inst.rise??(a==='Open'?1-cl((t%3)-1.5):1),pr=inst._pr??r;if(r<pr-1e-4)inst._sh=1;else if(r>pr+1e-4)inst._sh=0;inst._pr=r;const sh=inst._sh?1-r:0,up=inst._sh?1:r;
    for(let i=0;i<8;i++){const cx=(i%4)*4.5-6.75,cy=i<4?15:5,dx=cx/7,dy=(cy-10)/5,k=sh*sh;S('p'+i,[k*(i%2?3:-3),k*(i%3-1)*4,k*5*(i%2?1:-1)],[dx*k*26+Math.sin(tt*30+i)*(r<1&&r>0&&!inst._sh?.3:0),-(1-up)*21+dy*k*14+k*6,k*(6+i*2)],[1-k,1-k,1]);}
    S('sg',[0,0,tt*(1.2+sh*14)],[0,-(1-up)*21,0],[1+sh*.8,1+sh*.8,1-sh]);}
@@ -1552,9 +1571,12 @@ function extraModels(){
      sg(hand,[sd*19,21,0],[sd*20,25,0],.5,'#1a0e26');put(hand,sd*20.5,26,0,'#f0e8ff');put(hand,sd*21,26.6,1,'#f0e8ff');for(const f of F)put(hand,f[0]+sd*.6,f[1]+.6,0,'#f0e8ff');
      return [arm,hand];};
     const [wla,wlh]=wing(-1),[wra,wrh]=wing(1);
+    const PCH=V(-10,-48,-9,10,-5,9);for(let y=-48;y<=-14;y++){const r=2+(-14-y)*.17;for(let z=-8;z<=8;z++)for(let x=-8;x<=8;x++){const d=Math.hypot(x,z*1.1)+(hx(x+20,y+60,z+20)%3)*.3;if(d>r)continue;put(PCH,x,y,z,d>r-1&&hx(x,y,z)%7===0?'#4a6a3a':(y+60)%5===0?'#2a2636':hx(x+20,y+60,z+20)%3?'#3a3448':'#4a4458');}}el(PCH,0,-11.5,0,8.5,5,7.5,(x,y,z,q)=>{if(y>-6.5+Math.abs(x)*.12)return;const h=hx(x+20,y+20,z+20)%100;put(PCH,x,y,z,q>.8&&h<30?'#4a6a3a':h<40?'#3a3448':h<80?'#2a2636':'#4a4458');});
+    for(let i=0;i<7;i++){const x=-6+i*2,z=(i%3)-1,L=2+i%4;for(let k=0;k<L;k++)put(PCH,x+(k%2),-7+k*.1-(-k),z+4,k===L-1?'#7ae8ff':'#3a2a1a',k===L-1?1:0);}
+    for(const [x,z] of [[-5,-4],[6,3]])for(let k=0;k<4;k++)put(PCH,x,-16-k,z,k>2?'#ffffff':'#b06bff',1);
     for(const sd of [-1,1]){sg(ft,[sd*2,2,0],[sd*2.4,-3,0],.6,'#1a0e26');for(const dz of [-1,0,1]){put(ft,sd*2.4+dz*.3,-4,dz,'#f0e8ff');put(ft,sd*2.4+dz*.3,-5,dz+.4,'#f0e8ff');}}
     reg('gloom',model('Gloomwing','gwing',36,[part('body',b,[0,10,0]),part('head',h,[0,20,1],'body'),part('eyes',ey,[0,24,4],'head',{alt:eyR}),part('jaw',jw,[0,21,3.5],'head',{noise:0}),
-     part('wl',wla,[-3,17,0],'body'),part('wl2',wlh,[-19,21,0],'wl'),part('wr',wra,[3,17,0],'body'),part('wr2',wrh,[19,21,0],'wr'),part('ft',ft,[0,2,0],'body')],
+     part('wl',wla,[-3,17,0],'body'),part('wl2',wlh,[-19,21,0],'wl'),part('wr',wra,[3,17,0],'body'),part('wr2',wrh,[19,21,0],'wr'),part('ft',ft,[0,2,0],'body'),part('perch',PCH,[0,-8,0],-1,{noise:.04})],
      {cat:'Bosses',info:'Mini boss of Glowroot Mine',lights:[[0,25,6,'#b06bff',50,0],[0,10,7,'#c07aff',24,0]]}));}
 
    {const wv=V(-33,0,-33,33,2,33);for(let a=0;a<260;a++){const an=a/260*6.283;put(wv,Math.cos(an)*32,1,Math.sin(an)*32,a%10<5?'#c07aff':'#f4e8ff',1);put(wv,Math.cos(an)*30,0,Math.sin(an)*30,'#6a2aa8',1);}reg('swave',model('sonic wave','fx',1,[part('w',wv,[0,0,0],-1,{noise:0})]));}
@@ -1574,8 +1596,8 @@ function extraModels(){
    for(const sd of [-1,1]){const arm=V(sd<0?-19:3,0,0,sd<0?-3:19,10,23),fin=V(sd<0?-19:3,0,10,sd<0?-3:19,10,25);
     for(let k=0;k<7;k++){const x=sd*(5+k),z=4+k*.9;put(arm,x,3,z,P.c2);put(arm,x,4,z,P.c1);if(k>3)put(arm,x,5,z,P.c1);}
     el(arm,sd*11,4.5,13,3.2,2.8,3.8,(x,y,z,q)=>[q>.72?P.c2:emp&&y>6?P.band:P.c1,emp&&y>6&&q<.5?1:0]);
-    for(let k=0;k<7;k++){const z=16+k,x=sd*(9.6+Math.max(0,k-4)*.5);put(arm,x,5,z,k>=5?P.dark:P.c1);put(arm,x,4,z,k>=5?P.dark:P.c2);if(k%2&&k<6)put(arm,x-sd,4.5,z,'#f4ecd8');}
-    for(let k=0;k<7;k++){const z=16+k,x=sd*(13.2-Math.max(0,k-4)*.6);put(fin,x,5,z,k>=5?P.dark:P.c2);put(fin,x,4,z,k>=5?P.dark:P.c1);put(fin,x,6,z,k<4?P.c1:P.dark);if(k%2&&k<6)put(fin,x+sd*-1,4.5,z,'#f4ecd8');}
+    for(let k=0;k<7;k++){const z=16+k,x=sd*(9.6+Math.max(0,k-4)*.5);put(arm,x,5,z,k>=5?P.dark:P.c1);put(arm,x,4,z,k>=5?P.dark:P.c2);if(k<6&&k%2===0){put(arm,x+sd,4,z,'#f4ecd8');put(arm,x+sd,5,z,'#e8dcc0');}}
+    for(let k=0;k<7;k++){const z=16+k,x=sd*(13.2-Math.max(0,k-4)*.6);put(fin,x,5,z,k>=5?P.dark:P.c2);put(fin,x,4,z,k>=5?P.dark:P.c1);put(fin,x,6,z,k<4?P.c1:P.dark);if(k<6&&k%2){put(fin,x-sd,4,z,'#f4ecd8');put(fin,x-sd,5,z,'#e8dcc0');}}
     if(emp){put(arm,sd*11,7,12,P.glow,1);put(arm,sd*11,7.4,14,P.band,1);}
     ps.push(part(sd<0?'cl':'cr',arm,[sd*5,4,4],0,{noise:.03}),part(sd<0?'clf':'crf',fin,[sd*12.6,5,15.5],sd<0?'cl':'cr',{noise:.02}));}
    // eight walking legs
@@ -2113,26 +2135,45 @@ function extraModels(){
   for(let a2=0;a2<24;a2++){const an=a2/24*6.283;put(b,Math.cos(an)*3,5,Math.sin(an)*3,'#e8dcc0');put(b,Math.cos(an)*3.4,4,Math.sin(an)*3.4,'#d8ccb0');}
   for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){const r=Math.hypot(x,z);if(r>7.3)continue;const h=Math.round((1-(r/7.3)**2)*4);put(t,x,7,z,r>6.4?'#a82a6a':(Math.round(Math.atan2(z,x)*9))%2?'#f0c8d8':'#d8a0b8');for(let y=1;y<=h;y++){const sp=hx(x+20,y,z+20)%6===0&&y===h;put(t,x,7+y,z,sp?'#ffffff':y===h?(r<5?'#ff6ad8':'#e04a9a'):'#c83a8a',sp?1:0);}}
   reg('pad_thorn',model('Bouncy mushroom','pad',8,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,7,0],-1,{noise:0})],{cat:'Platforms',info:'Boing! The springy cap throws you high into the air',anims:['Idle','Launch']}));}
- // vault door (mine boss gate), steampunk: riveted iron leaves with brass trim, a big gear lock with meshing gears,
- // pipes along the frame with pressure gauges and steam vents, and two valve-wheel locks
- {const fr=V(-24,0,-6,24,42,7),L=V(-15,0,-3,0,32,3),R=V(0,0,-3,15,32,3),BR='#c8903a',BR2='#e8b860',CU='#b8683a';
-  const gear=(v,cx,cy,z,R0,teeth,c,c2)=>{for(let a=0;a<teeth*8;a++){const an=a/(teeth*8)*6.283,tooth=(a%8)<4;for(let r=R0-1.6;r<=R0+(tooth?1:0);r+=.5)put(v,cx+Math.cos(an)*r,cy+Math.sin(an)*r,z,r>R0?c2:c);}for(let k=0;k<6;k++){const an=k/6*6.283;for(let r=1.4;r<R0-1.5;r+=.5)put(v,cx+Math.cos(an)*r,cy+Math.sin(an)*r,z,c);}for(let a=0;a<16;a++){const an=a/16*6.283;put(v,cx+Math.cos(an)*1.3,cy+Math.sin(an)*1.3,z,c2);}put(v,cx,cy,z+1,'#3a3446');};
-  for(let x=-24;x<=24;x++)for(let y=0;y<=42;y++)for(let z=-4;z<=4;z++){const inner=Math.abs(x)<=15&&y<=32;if(inner)continue;const beam=(Math.abs(x)>=16&&Math.abs(x)<=18)||y>=36&&y<=38,riv=(x+y)%4===0&&(z===4||z===-4);put(fr,x,y,z,beam?(riv?BR2:'#4a4e5e'):riv?'#8a8898':(x+y+z)%5===0?'#3e384c':'#5a5468');}
-  // pipes: two vertical brass pipes with joints, a top manifold, gauges and steam vents
-  for(const sx of [-1,1]){for(let y=1;y<=38;y++)for(const [a2,b2] of [[0,0],[1,0],[0,1],[1,1]])put(fr,sx*21+a2,y,5+b2,y%9===0?BR2:CU);for(const y of [8,20,30])for(let a=0;a<12;a++){const an=a/12*6.283;put(fr,sx*21+.5+Math.cos(an)*1.6,y,5.5+Math.sin(an)*1.6,BR);}
-   for(let a=0;a<16;a++){const an=a/16*6.283;put(fr,sx*19.5+Math.cos(an)*2,25+Math.sin(an)*2,5,BR);}put(fr,sx*19.5,25,5,'#f4ecd8');put(fr,sx*19.5+.6,25.6,6,'#c83a2a',1);put(fr,sx*21.5,39,5,'#4a4e5e');put(fr,sx*21.5,40,5,'#3a3446');}
-  for(let x=-21;x<=21;x++){put(fr,x,39,5,x%6===0?BR2:CU);put(fr,x,39,6,CU);}
-  // the leaves: riveted plates, brass bands and corner brackets
-  for(const [v,s2] of [[L,-1],[R,1]])for(let y=0;y<=32;y++)for(let x=0;x<=15;x++){const X=x*s2,rv=(x%4===1&&y%4===1),band=y===2||y===16||y===30||x===14;for(let z=-1;z<=1;z++)put(v,X,y,z,band?(z===1&&x%3===0?BR2:BR):rv&&z===1?'#c8c4d8':(x+Math.floor(y/8))%2?'#4e5262':'#5a5e6e');if(rv)put(v,X,y,2,'#a8acc0');}
-  for(const [v,s2] of [[L,-1],[R,1]])for(const y of [6,24])for(let x=2;x<=12;x++)put(v,s2*x,y,2,x%2?CU:BR);
-  // gear lock (rides on the left leaf), two side gears that mesh with it, a gauge on the right leaf
-  const kh=V(-9,8,2,9,26,6),g1=V(-16,2,2,-4,16,6),g2=V(4,18,2,16,32,6);gear(kh,0,17,4,6.4,10,BR,BR2);for(let x=-1;x<=1;x++)for(let y=16;y<=18;y++)put(kh,x,y,5,'#c46bff',1);
-  gear(g1,-9,9,3,3.6,7,'#8a8898','#b8bcc8');gear(g2,9,25,3,3.6,7,'#8a8898','#b8bcc8');
-  for(let a=0;a<20;a++){const an=a/20*6.283;put(R,9+Math.cos(an)*2.4,10+Math.sin(an)*2.4,2,BR);}put(R,9,10,2,'#f4ecd8');put(R,9,11,3,'#c83a2a',1);
-  const lk=[];for(const s2 of [-1,1]){const v=V(s2*12-4,4,2,s2*12+4,12,6);for(let a=0;a<24;a++){const an=a/24*6.283;put(v,s2*12+Math.cos(an)*3,8+Math.sin(an)*3,3,'#c83a2a',1);}for(let k=0;k<4;k++){const an=k/4*6.283;for(let r=0;r<=3;r+=.5)put(v,s2*12+Math.cos(an)*r,8+Math.sin(an)*r,3,'#ffb84d',1);}put(v,s2*12,8,4,'#5ff0ff',1);lk.push(part(s2<0?'lkL':'lkR',v,[s2*12,8,3],s2<0?'L':'R',{noise:0}));}
-  // steam puffs at the vents (animated)
-  const ST=[0,1,2,3].map(()=>V(-3,-3,-3,3,3,3));ST.forEach((v,i)=>{for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if(x*x+y*y+z*z<=4.5&&hx(x+i,y,z)%3)put(v,x,y,z,(x+y+z)%2?'#f4f4ff':'#d8dce8',1);});
-  reg('vaultdoor',model('Vault Door','door',42,[part('fr',fr,[0,0,0],-1,{noise:.03}),part('L',L,[-15,0,0],-1,{noise:.03}),part('R',R,[15,0,0],-1,{noise:.03}),part('kh',kh,[0,17,4],'L',{noise:0}),part('g1',g1,[-9,9,3],'L',{noise:0}),part('g2',g2,[9,25,3],'R',{noise:0}),...lk,...ST.map((v,i)=>part('st'+i,v,[0,0,0],-1,{noise:0}))],{cat:'Doors',info:'Boss gate of Glowroot Mine: both vault valves must be turned. Steam, gears and a big gear lock',anims:['Idle','Open'],lights:[[0,17,6,'#c46bff',36,0],[-19.5,25,6,'#ff8a5a',14,0],[19.5,25,6,'#ff8a5a',14,0]]}));}
+ // vault door (mine boss gate), steampunk. A working gear train on the header (tooth counts match pitch radii, so neighbours
+ // turn at the right ratio and their teeth interlock), crank gears that drive two pistons, four lock bars that retract into
+ // the pillars before the leaves swing, a boiler with two exhaust stacks, steam valves, gauges with moving needles.
+ {const fr=V(-25,0,-6,25,58,9),L=V(-15,0,-3,0,32,5),R=V(0,0,-3,15,32,5),BR='#c8903a',BR2='#e8b860',CU='#b8683a',IR='#4a4e5e';
+  // spur gear: module 1.6, pitch radius N*0.8, slim teeth (tip .8m, root 1.3m, 38% of the pitch) so the voxel teeth clear each other
+  const GM=1.6,GEAR=(N,cx,cy,z,c,c2,hub)=>{const rp=N*GM/2,e=rp+2,v=V(Math.floor(cx-e),Math.floor(cy-e),4,Math.ceil(cx+e),Math.ceil(cy+e),9);
+   for(let y=-e;y<=e;y+=.5)for(let x=-e;x<=e;x+=.5){const r=Math.hypot(x,y),an=Math.atan2(y,x),u=((an*N/6.2832+.19)%1+1)%1,tooth=u<.38;
+    if(r>rp+.8*GM||(!tooth&&r>rp-1.3*GM))continue;const inner=r<rp-1.3*GM-.9;if(inner&&r>2&&Math.abs(Math.sin(an*(N>7?2.5:1.5)))>.45)continue;
+    put(v,cx+x,cy+y,z,r>rp-1.3*GM?c2:r<2?'#3a3446':c);if(r>rp-1.3*GM-1.2&&r<rp-1.3*GM)put(v,cx+x,cy+y,z+1,c2);if(r<2.6&&r>=2)put(v,cx+x,cy+y,z+1,c2);}
+   if(hub){for(let k=-1;k<=1;k++)put(v,cx+hub+k*.5,cy,z+1,'#ff8a5a',1);put(v,cx+hub,cy,z+2,'#ffd0a0',1);}return v;};
+  // frame: riveted iron pillars and header with brass trim
+  for(let x=-24;x<=24;x++)for(let y=0;y<=42;y++)for(let z=-4;z<=4;z++){if(Math.abs(x)<=15&&y<=32)continue;const trim=Math.abs(x)===16||Math.abs(x)===24||y===33||y===42,riv=(z===4)&&((x+y)%4===0);put(fr,x,y,z,trim?(riv?BR2:BR):riv?'#8a8898':(x+y+z)%5===0?'#3e384c':'#5a5468');}
+  // boiler drum across the top with brass bands and rivets, two exhaust stacks with flared caps
+  for(let x=-21;x<=21;x++)for(let y=39;y<=49;y++)for(let z=-5;z<=5;z++){const r=Math.hypot(y-44,z);if(r>5)continue;const band=Math.abs(x)%7===0,end=Math.abs(x)>=20;put(fr,x,y,z,end?BR:band?(r>4.4&&z>0&&(y%2)?BR2:BR):r>4.3&&(x+y)%3===0?'#d88a5a':CU);}
+  for(const sx of [-1,1]){for(let y=49;y<=55;y++)for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){const r=Math.hypot(x,z);if(r>1.9)continue;put(fr,sx*9+x,y,z,y===52?BR:r>1.4?'#3a3446':'#2a2630');}for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++)if(Math.hypot(x,z)<=3&&Math.hypot(x,z)>1.5)put(fr,sx*9+x,56,z,BR2);}
+  // pipes down the pillars into the pistons, side steam valves with red handwheels
+  for(const sx of [-1,1]){for(let y=8;y<=40;y++){put(fr,sx*22.5,y,5,y%8===0?BR2:CU);put(fr,sx*22.5,y,6,CU);}for(let a2=0;a2<16;a2++){const an=a2/16*6.283;put(fr,sx*22.5+Math.cos(an)*1.6,8+Math.sin(an)*1.6,7,'#c83a2a',1);}box(fr,sx*22.5,8,7,sx*22.5,8,8,'#3a3446');
+   box(fr,sx*24,5,4,sx*25,6,5,IR);}
+  // gauges on the pillars (the needles are parts)
+  const ND=[];for(const sx of [-1,1]){const gx=sx*20,gy=47;for(let a2=0;a2<20;a2++){const an=a2/20*6.283;put(fr,gx+Math.cos(an)*2.3,gy+Math.sin(an)*2.3,6,BR);}for(let y=gy-2;y<=gy+2;y++)for(let x=-1;x<=1;x++)put(fr,gx+x,y,6,'#f4ecd8');put(fr,gx+1.4,gy+1.4,6,'#c83a2a');
+   const n=V(gx-3,gy-3,6,gx+3,gy+3,8);for(let k=0;k<=2;k+=.5)put(n,gx,gy+k,7,'#1a1a22');put(n,gx,gy,7,BR2);ND.push(part(sx<0?'nd0':'nd1',n,[gx,gy,7],-1,{noise:0}));}
+  // pistons: brass cylinders on the pillars, rods driven by the crank gears
+  const PR=[];for(const sx of [-1,1]){const px=sx*18.4;for(let y=2;y<=12;y++)for(let x=-2;x<=2;x++)for(let z=4;z<=9;z++){const r=Math.hypot(x,z-6.5);if(r>2.3)continue;put(fr,px+x,y,z,y===2||y===12||y===7?BR2:r>1.7?BR:'#a8743f');}
+   for(let y=0;y<=1;y++)box(fr,px-3,y,4,px+3,y,9,IR);
+   const rv=V(Math.floor(px-2),9,4,Math.ceil(px+2),24,9);for(let y=11;y<=20;y++)put(rv,px,y,6.5,y%3?'#c8ccd8':'#e8ecf4');box(rv,px-1,20,6,px+1,21,7,IR);put(rv,px,22,6.5,BR2);PR.push(part(sx<0?'pr0':'pr1',rv,[px,16,6.5],-1,{noise:0}));}
+  // leaves: riveted plates, brass bands, interlocking teeth along the seam, valve-wheel locks
+  for(const [v,s2] of [[L,-1],[R,1]])for(let y=0;y<=32;y++)for(let x=0;x<=15;x++){const X=x*s2,rv=(x%4===1&&y%4===1),band=y===2||y===31||x===14;for(let z=-1;z<=1;z++)put(v,X,y,z,band?(z===1&&x%3===0?BR2:BR):rv&&z===1?'#c8c4d8':(x+Math.floor(y/8))%2?'#4e5262':'#5a5e6e');if(rv)put(v,X,y,2,'#a8acc0');}
+  for(let y=3;y<=30;y++)if(Math.floor(y/3)%2){put(L,1,y,0,'#5a5e6e');put(L,1,y,1,BR);}else{put(R,-1,y,0,'#5a5e6e');put(R,-1,y,1,BR);}
+  const kh=V(-8,9,2,8,25,6);for(let a2=0;a2<40;a2++){const an=a2/40*6.283;for(let r=5.6;r<=6.6;r+=.5)put(kh,Math.cos(an)*r,17+Math.sin(an)*r,4,a2%5===0?BR2:BR);}for(let k=0;k<6;k++){const an=k/6*6.283;for(let r=1;r<=5.6;r+=.5)put(kh,Math.cos(an)*r,17+Math.sin(an)*r,4,BR);put(kh,Math.cos(an)*6.1,17+Math.sin(an)*6.1,5,'#e8e8f0');}box(kh,-1,16,4,1,18,5,'#c46bff',1);
+  const lk=[];for(const s2 of [-1,1]){const v=V(s2*11-4,3,2,s2*11+4,11,6);for(let a2=0;a2<24;a2++){const an=a2/24*6.283;put(v,s2*11+Math.cos(an)*3,7+Math.sin(an)*3,3,'#c83a2a',1);}for(let k=0;k<4;k++){const an=k/4*6.283;for(let r=0;r<=3;r+=.5)put(v,s2*11+Math.cos(an)*r,7+Math.sin(an)*r,3,'#ffb84d',1);}put(v,s2*11,7,4,'#5ff0ff',1);lk.push(part(s2<0?'lkL':'lkR',v,[s2*11,7,3],s2<0?'L':'R',{noise:0}));}
+  // lock bars: four half bars across the leaves, they slide out into the pillars
+  const BA=[];for(const y of [14,26])for(const sx of [-1,1]){const v=V(sx<0?-15:2,y-1,2,sx<0?-2:15,y+1,4);for(let x=3;x<=14;x++)for(let yy=y-1;yy<=y+1;yy++)put(v,sx*x,yy,3,yy===y?'#c8ccd8':x%3===0?BR:'#8a8898');put(v,sx*3,y,4,BR2);BA.push(part('ba'+BA.length,v,[0,y,3],-1,{noise:0}));}
+  // the gear train
+  const GT=[['gC',10,0,38,6,'#a87a30','#d8a850',0],['gL',6,-12.8,38,5,'#8a8898','#b8bcc8',0],['gR',6,12.8,38,5,'#8a8898','#b8bcc8',0],['gL2',8,-18.4,28.3,6,'#a87a30','#d8a850',4],['gR2',8,18.4,28.3,6,'#a87a30','#d8a850',4]];
+  const GP=GT.map(([n,N,cx,cy,z,c,c2,hub])=>part(n,GEAR(N,cx,cy,z,c,c2,hub),[cx,cy,z],-1,{noise:0}));
+  // axle bosses on the frame behind each gear
+  for(const [,,cx,cy] of GT)for(let a2=0;a2<16;a2++){const an=a2/16*6.283;put(fr,cx+Math.cos(an)*1.5,cy+Math.sin(an)*1.5,5,'#3a3446');}
+  const ST=[0,1,2,3,4,5,6,7].map(()=>V(-3,-3,-3,3,3,3));ST.forEach((v,i)=>{for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if(x*x+y*y+z*z<=4.5&&hx(x+i,y,z)%3)put(v,x,y,z,(x+y+z)%2?'#f4f4ff':'#d8dce8',1);});
+  reg('vaultdoor',model('Vault Door','door',56,[part('fr',fr,[0,0,0],-1,{noise:.03}),part('L',L,[-15,0,0],-1,{noise:.03}),part('R',R,[15,0,0],-1,{noise:.03}),part('kh',kh,[0,17,4],'L',{noise:0}),...lk,...BA,...GP,...PR,...ND,...ST.map((v,i)=>part('st'+i,v,[0,0,0],-1,{noise:0}))],{cat:'Doors',info:'Boss gate of Glowroot Mine: both vault valves must be turned. A working gear train, pistons, lock bars, a boiler and steam',anims:['Idle','Open'],lights:[[0,17,6,'#c46bff',36,3],[-22.5,8,8,'#ff8a5a',14,0],[22.5,8,8,'#ff8a5a',14,0]]}));}
  // great bramble wall (thornwood boss gate) with three heart sockets
  {const w=V(-24,0,-5,24,36,5);for(let x=-24;x<=24;x++)for(let y=0;y<=36;y++)for(let z=-5;z<=5;z++){const top=36-Math.abs(Math.sin(x*.4))*6-Math.abs(x)*.25;if(y>top)continue;const n=Math.sin(x*.9+y*.7+z*1.3)+Math.sin(x*.4-y*1.1+z*.6);if(Math.abs(z)>2+Math.abs(Math.sin(x*.3+y*.2))*3)continue;if(n<-.6)continue;const thorn=hx(x+40,y,z+9)%23===0;put(w,x,y,z,thorn?'#ff8aa8':n>1.1?'#5a3a22':n>.3?'#3a5a22':n>-.2?'#2d4a1a':'#4a2e18',thorn?1:0);}
   const hp=[];[[-12,20],[0,26],[12,20]].forEach(([hx2,hy],i)=>{const v=V(hx2-4,hy-4,3,hx2+4,hy+4,7);for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++){const q=Math.abs(x)+Math.abs(y);if(q>4)continue;put(v,hx2+x,hy+y,5,q<2?'#ffffff':'#ff4d8a',1);}hp.push(part('h'+(i+1),v,[hx2,hy,5],0,{noise:0}));});
@@ -2574,7 +2615,7 @@ function stepGloom(e,d,dx,dz,dist){const I=e.I,p=G.p;e.st+=d;const g0=e.gy,go=s2
  if(e.state==='wait'){I.hang=1;I.flap=0;e.x=e.home[0];e.z=e.home[1];e.y=g0;I.red=0;if(Math.hypot(p.x-e.home[0],p.z-e.home[1])<6.5*BS&&Math.abs(p.y-g0)<16){go('intro');G.mini=e;e.lock=1;G.lockC={x:e.home[0],z:e.home[1],r:8*BS};mbBanner(true,'Gloomwing');tone(1400,0,.3,'square',.03,.4);}Object.assign(I,{x:e.x,y:e.y,z:e.z});return;}
  if(e.state==='intro'){const t=e.st;
   if(t<.9){I.hang=1;I.red=t>.4?1:0;shake(.2);if(t>.4&&!e.fired){e.fired=1;tone(1800,0,.25,'square',.03,.5);burst(e.x,g0+48,e.z,[.6,.4,.8],10,20,1.2,60);}}
-  else if(t<1.5){I.hang=0;I.flap=16;const q=(t-.9)/.6;e.y=g0+44-30*q;I.ry+=d*8;}
+  else if(t<1.5){if(!e.dropped){e.dropped=1;burst(e.x,g0+52,e.z,[.45,.42,.5],18,30,1.6,-60);}I.hang=0;I.flap=16;const q=(t-.9)/.6;e.y=g0+44-30*q;I.ry+=d*8;}
   else if(t<2.9){const q=(t-1.5)/1.4,an=q*PI*2+(e.a0||0),R=6*BS;I.flap=14;I.dive=.4;fly(e.home[0]+Math.cos(an)*R,g0+8,e.home[1]+Math.sin(an)*R,6);I.ry=an+PI/2*-1;if(G.pt.length<225)G.pt.push({x:e.x,y:e.y+10,z:e.z,vx:0,vy:0,vz:0,life:.5,max:.5,c:[.55,.35,.8],s:1.2,g:0});}
   else{I.dive=0;I.flap=10;fly(e.home[0],g0+20,e.home[1],3);face(Math.atan2(dx,dz));I.screech=Math.sin(Math.min(1,(t-2.9)/1)*PI);if(t>3.2&&e.fired<2){e.fired=2;sfx('roar');tone(1600,0,.6,'square',.04,.3);for(let k=0;k<3;k++)G.fxs.push({id:'swave',x:e.x,y:g0+.5,z:e.z,ry:0,t:-k*.15,life:.7,s:.2,grow:4});$('bossn').textContent='Gloomwing';$('boss').classList.add('on');shake(1);}
    if(t>4){I.screech=0;go('hover');setTimeout(()=>mbBanner(false),300);}}
