@@ -453,11 +453,19 @@ function house(c){const v=V(-15,-1,-13,15,30,13),T='#6a3e1e',T2='#7a4a24',sh=mix
  for(let z=2;z<=6;z++)for(let y=0;y<=2;y++)for(let x=11;x<=12;x++)put(v,x,y,z,(z+y)%2?'#a8743f':'#c8904a');
  return {parts:[part('b',v,[0,0,0],-1,{noise:.06})],lights:[[-4,7,9.5,'#ffc070',40,0],[-7,6,8.5,'#ffc070',30,0]]};}
 function hypot2(a,b){return Math.hypot(a,b);}
-// a jet of water (or steam) for launch pads: a ragged column and six droplets, animated in the pad pose
-function JETP(c1,c2,c3,steam){const j=V(-4,0,-4,4,24,4);for(let y=0;y<=24;y++){const r=steam?1.6+y*.11:2.3-y*.03+Math.sin(y*.9)*.35;for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){const d=Math.hypot(x,z);if(d>r||hx(x+9,y,z+9)%(steam?3:5)===0&&d>r-1)continue;put(j,x,y,z,d<r*.4?c3:(x+y+z)%3?c1:c2,1);}}
- for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++)if(Math.hypot(x,z)<3.6&&hx(x,z,7)%2)put(j,x,25,z,c3,1);
- const dr=V(-1,-1,-1,1,1,1);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)if(Math.abs(x)+Math.abs(y)+Math.abs(z)<=1)put(dr,x,y,z,x||y||z?c1:c3,1);
- return [part('jet',j,[0,3,0],-1,{noise:0}),...[0,1,2,3,4,5].map(k=>part('dp'+k,dr,[0,0,0],-1,{noise:0}))];}
+// a jet for launch pads. Water: a slim frothy core that tapers, a spray crown at its top, ten falling droplets and a mist ring.
+// Steam: a short hot nozzle jet and eight billowing puffs that rise, swirl and swell.
+function JETP(c1,c2,c3,steam){const P=[];const dr=V(-1,-1,-1,1,1,1);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)if(Math.abs(x)+Math.abs(y)+Math.abs(z)<=1)put(dr,x,y,z,x||y||z?c1:c3,1);
+ if(steam){const j=V(-2,0,-2,2,8,2);for(let y=0;y<=7;y++){const r=.9+y*.12;for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++)if(Math.hypot(x,z)<=r)put(j,x,y,z,y<3?'#ffe8c0':'#ffffff',1);}P.push(part('jet',j,[0,3,0],-1,{noise:0}));
+  for(let i=0;i<8;i++){const v=V(-4,-4,-4,4,4,4);for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++)for(let z=-3;z<=3;z++){const d=Math.hypot(x,y*1.1,z)+(hx(x+i,y,z)%3)*.35;if(d>3.1)continue;put(v,x,y,z,d<1.6?'#ffffff':(x+y+z+i)%3?c1:c2,d<2.2?1:0);}P.push(part('pf'+i,v,[0,0,0],-1,{noise:0}));}
+  return P;}
+ const j=V(-3,0,-3,3,25,3);for(let y=0;y<=24;y++){const r=1.9-y*.045+Math.sin(y*1.3)*.25;for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const d=Math.hypot(x,z);if(d>r)continue;if(d>r-.8&&hx(x+9,y,z+9)%3===0)continue;put(j,x,y,z,d<r*.45?c3:(x*3+y+z)%4===0?c3:(x+y+z)%3?c1:c2,1);}}
+ P.push(part('jet',j,[0,3,0],-1,{noise:0}));
+ const cr=V(-8,-5,-8,8,3,8);for(let a=0;a<48;a++){const an=a/48*6.283;for(let r=1;r<=7;r+=.7){const y=1.6-(r/7)**2*5.2;if(hx(a,Math.round(r*3))%3===0)continue;put(cr,Math.cos(an)*r,y,Math.sin(an)*r,r<2.5?c3:(a+Math.round(r))%3?c1:c3,1);}}
+ P.push(part('crown',cr,[0,0,0],-1,{noise:0}));
+ const ms=V(-8,-1,-8,8,2,8);for(let a=0;a<36;a++){const an=a/36*6.283;for(let r=3;r<=6.5;r+=.8)if(hx(a,Math.round(r*2))%3===0)put(ms,Math.cos(an)*r,(a%3)*.4,Math.sin(an)*r,(a+r)%2>1?'#ffffff':c2,1);}
+ P.push(part('mist',ms,[0,0,0],-1,{noise:0}));
+ for(let k=0;k<10;k++)P.push(part('dp'+k,dr,[0,0,0],-1,{noise:0}));return P;}
 // a faceted crystal from (bx,by,bz) along (dx,dy,dz): diamond cross-section, light and dark facets, white tip
 function xtalV(v,bx,by,bz,L,R0,dx,dy,dz,c){const n=Math.hypot(dx,dy,dz);dx/=n;dy/=n;dz/=n;let ux=dy*0-dz*1,uy=0,uz=dx;if(Math.hypot(ux,uz)<.2){ux=1;uy=0;uz=0;}let m=Math.hypot(ux,uy,uz);ux/=m;uy/=m;uz/=m;const wx=dy*uz-dz*uy,wy=dz*ux-dx*uz,wz=dx*uy-dy*ux;
  for(let q=0;q<=L;q+=.4){const tq=q/L,rr=tq<.65?R0:R0*Math.max(0,1-(tq-.65)/.35);for(let a=-R0;a<=R0;a+=.4)for(let b=-R0;b<=R0;b+=.4){const k=Math.abs(a)+Math.abs(b);if(k>rr+.15)continue;const ed=k>rr-.55,col=tq>.88?'#ffffff':ed?(a>0?mix(c,'#ffffff',.4):mix(c,'#141030',.35)):(b>0?c:mix(c,'#3a2a7a',.2));put(v,bx+dx*q+ux*a+wx*b,by+dy*q+uy*a+wy*b,bz+dz*q+uz*a+wz*b,col,tq>.7?1:0);}}}
@@ -633,7 +641,11 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
  else if(m.kind==='door'){const tt=performance.now()/1000,o2=inst.open??window.__PVo??(a==='Open'?Math.min(1,(t%4)/2.2):0),cl=x=>Math.max(0,Math.min(1,x));
   if(m.parts.some(p=>p.n==='lock')){const k1=cl(o2*3),b=cl(o2*3-1),l=cl((o2-.5)*2);S('lock',[0,0,k1*PI*.5]);S('bolt',[0,0,0],[-b*7,0,0]);const sw=l<=0?0:l>=1?1:1+2.2*(l-1)**3+1.2*(l-1)**2;S('L',[0,sw*PI/2,0]);S('R',[0,-sw*PI/2,0]);}
   else if(m.parts.some(p=>p.n==='g')){const e=o2*o2*(3-2*o2),sh=o2>0&&o2<1?Math.sin(tt*45)*.25:0;S('g',[0,0,0],[sh,e*22,0]);S('gr',[0,0,o2*9]);S('gb',[0,0,-o2*9]);}
-  else if(m.parts.some(p=>p.n==='tw')){const hs=inst.hearts??(a==='Open'?3:0);for(let i=1;i<=3;i++){const k=hs>=i?.25:1+Math.sin(tt*4+i)*.12;S('h'+i,[0,0,0],[0,0,0],[k,k,k]);}S('tw',[0,0,0],[Math.sin(tt*50)*(o2>0&&o2<1?.5:0),-o2*30,0],[1+o2*.1,1-o2*.55,1-o2*.4]);}
+  else if(m.parts.some(p=>p.n==='twL')){const hs=inst.hearts??(a==='Open'?3:Math.floor((t%6)/1.5));
+   for(let i=1;i<=3;i++){const beat=1+Math.max(0,Math.sin(tt*5+i))**6*.18,k=hs>=i?Math.max(0,.2-(o2*.2)):beat;S('h'+i,[0,0,Math.sin(tt*1.3+i)*.05],[0,0,0],[k,k,k]);}
+   const wi=cl(o2/.25),pa=cl((o2-.2)/.8),e=pa*pa*(3-2*pa),shk=wi>0&&pa<.2?Math.sin(tt*45)*.4:0;inst.alt=wi>.5?{twL:1,twR:1}:null;
+   const sway=Math.sin(tt*.9)*.015*(1-pa);
+   S('twL',[0,e*.9,sway-e*.25],[-e*16+shk,-e*e*26,-e*4],[1-e*.25,1-e*.35,1]);S('twR',[0,-e*.9,-sway+e*.25],[e*16+shk,-e*e*26,-e*4],[1-e*.25,1-e*.35,1]);}
   else if(m.parts.some(p=>p.n==='slab')){const sa=inst.seals??(a==='Seals'||a==='Open'?3:0);for(let i=1;i<=3;i++){const k=sa>=i?1+Math.sin(tt*4+i)*.08:0;S('s'+i,[0,0,tt*2],[0,0,0],[k,k,k]);}S('slab',[0,0,0],[Math.sin(tt*40)*(o2>0&&o2<1?.4:0),-o2*33,0]);}
   else if(m.parts.some(p=>p.n==='kh')){const k1=cl(o2*2.5),l=cl((o2-.4)/.6),l1=inst.lk1??(a==='Open'?1:0),l2=inst.lk2??(a==='Open'?1:0);
    // drive: the big gear turns slowly at rest, faster with each valve turned, fast while the bolts draw back
@@ -648,21 +660,43 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
    S('kh',[0,0,inst._ga*1.5]);S('lkL',[0,0,inst._sp*l1*3],[0,0,0],[.6+l1*.6,.6+l1*.6,1]);S('lkR',[0,0,-inst._sp*l2*3],[0,0,0],[.6+l2*.6,.6+l2*.6,1]);
    S('nd0',[0,0,1.2-l1*1.6-busy*.6+Math.sin(t*23)*.06*(1+busy)]);S('nd1',[0,0,1.2-l2*1.6-busy*.6+Math.cos(t*19)*.06*(1+busy)]);
    // steam: puffs from the two stacks always, the side valves blast while the door is busy
-   for(let i=0;i<8;i++){const stack=i<4,q=((inst._sp*(stack?.8:1.4))+i/4)%1,sx=i%2?1:-1;let pos,sc;
-    if(stack){pos=[sx*9+Math.sin(q*5+i)*1.2,57+q*14,Math.cos(q*4+i)];sc=(.5+q*1.3)*(.7+busy*.5);}else{pos=[sx*(25+q*9),7+q*3,7+q*2];sc=busy>.3?(.4+q*1.4):0;}
+   // seam steam: the moment the bars are out, steam jets from the seam before the leaves move
+   const seam=cl((o2-.3)/.12)*(1-cl((o2-.6)/.25));
+   for(let i=0;i<12;i++){const stack=i<4,side=i>=4&&i<8,q=((inst._sp*(stack?.8:1.4))+i/4)%1,sx=i%2?1:-1;let pos,sc;
+    if(stack){pos=[sx*9+Math.sin(q*5+i)*1.2,57+q*14,Math.cos(q*4+i)];sc=(.5+q*1.3)*(.7+busy*.5);}
+    else if(side){pos=[sx*(25+q*9),7+q*3,7+q*2];sc=busy>.3?(.4+q*1.4):0;}
+    else{const k=i-8,y0=5+k*7.5;pos=[Math.sin(q*9+k)*1.5,y0+q*4,3+q*14];sc=seam>0?(.5+q*1.8)*seam:0;}
     S('st'+i,[0,0,0],pos,q<.92?[sc,sc,sc]:[0,0,0]);}
-   const sw=l<=0?0:l>=1?1:1+2.2*(l-1)**3+1.2*(l-1)**2;S('L',[0,sw*PI/2,0]);S('R',[0,-sw*PI/2,0]);}
-  else if(m.parts.some(p=>p.n==='sg')){const r=inst.rise??(a==='Open'?1-cl((t%3)-1.5):1),pr=inst._pr??r;if(r<pr-1e-4)inst._sh=1;else if(r>pr+1e-4)inst._sh=0;inst._pr=r;const sh=inst._sh?1-r:0,up=inst._sh?1:r;
-   for(let i=0;i<8;i++){const cx=(i%4)*4.5-6.75,cy=i<4?15:5,dx=cx/7,dy=(cy-10)/5,k=sh*sh;S('p'+i,[k*(i%2?3:-3),k*(i%3-1)*4,k*5*(i%2?1:-1)],[dx*k*26+Math.sin(tt*30+i)*(r<1&&r>0&&!inst._sh?.3:0),-(1-up)*21+dy*k*14+k*6,k*(6+i*2)],[1-k,1-k,1]);}
-   S('sg',[0,0,tt*(1.2+sh*14)],[0,-(1-up)*21,0],[1+sh*.8,1+sh*.8,1-sh]);}
+   // the leaves: a heavy push outward as the seal breaks, then a slow swing with a settle at the end
+   const push=cl((o2-.38)/.06)*(1-cl((o2-.47)/.08)),sw=l<=0?0:l>=1?1:1+2.2*(l-1)**3+1.2*(l-1)**2;
+   S('L',[0,sw*PI/2,0],[-push*.3,0,push*1.6]);S('R',[0,-sw*PI/2,0],[push*.3,0,push*1.6]);}
+  else if(m.parts.some(p=>p.n==='sg')){const r=inst.rise??(a==='Open'?1-cl((t%3.2)-1.2):1),pr=inst._pr??r;if(r<pr-1e-4)inst._sh=1;else if(r>pr+1e-4)inst._sh=0;inst._pr=r;
+   const sh=inst._sh?1-r:0,up=inst._sh?1:r,fl=cl(sh/.35),bu=cl((sh-.3)/.7),ap=up*up;
+   const dt=Math.min(.1,Math.max(0,t-(inst._pt??t)));inst._pt=t;inst._ra=(inst._ra||0)+dt*(.6+fl*9);const ra=inst._ra,low=-(1-up)*21;
+   S('po',[0,0,0],[0,low-bu*bu*22,0]);
+   S('veil',[0,0,0],[Math.sin(t*23)*.15*(1+fl*4),low-bu*10,0],[1+Math.sin(t*7)*.03,Math.max(0,1-bu*1.4)*(ap),1]);
+   for(let i=0;i<6;i++){const mid=(i+.5)/6*6.283+ra,k=bu*bu;S('o'+i,[k*(i%2?4:-4),k*(i%3-1)*3,ra],[Math.cos(mid)*k*22,low+Math.sin(mid)*k*18+k*4,k*(8+i*3)],[ap*(1-k*.8),ap*(1-k*.8),1]);}
+   const p1=ap*(1+fl*.25)*(1-bu);S('r1',[0,0,-ra*1.6],[0,low,0],[p1,p1,1]);
+   const ps=ap*(1+Math.sin(t*3)*.08+fl*.8)*(bu<.15?1:Math.max(0,1-(bu-.15)*5));S('sg',[0,0,0],[0,low,0],[ps,ps*(1-(Math.sin(t*.9)>.96?.85:0)),1]);}
   else{const r=inst.rise??(a==='Open'?1-cl((t%3)-1.5):1);S('w',[0,0,0],[Math.sin(tt*30)*(r<1&&r>0?.3:0),-(1-r)*21,0],[1,1+Math.sin(tt*6)*.02,1]);}}
  else if(m.kind==='heartpod'){const tt=performance.now()/1000,hit=inst.hit||0,ph=(tt*1.15)%1,lub=Math.exp(-(((ph-.05)/.05)**2)),dub=Math.exp(-(((ph-.22)/.05)**2))*.7,b=1+(lub+dub)*.14+hit*.25;S('h',[Math.sin(tt*.7)*.05,Math.sin(tt*.4)*.3,0],[Math.sin(tt*60)*hit*.8,0,0],[b,b*(1-lub*.03),b]);S('c',[0,Math.sin(tt*.5)*.05,(lub+dub)*.012]);}
- else if(m.kind==='lever'){const pl=inst.pull??(a==='Pull'?(Math.sin(t*2)>0?1:0):0);S('h',[-.7+pl*1.4,0,0]);}
- else if(m.kind==='plate'){const pr=inst.press??(a==='Press'?(Math.sin(t*2)>0?1:0):0);S('t',[0,0,0],[0,-pr*.9,0]);}
+ else if(m.kind==='lever'){const pl=inst.pull??(a==='Pull'?(Math.sin(t*2)>0?1:0):0),dt=Math.min(.1,Math.max(0,t-(inst._pt??t)));inst._pt=t;
+  const v0=inst._lv??pl,vel=(inst._lvv||0)+((pl-v0)*90-(inst._lvv||0)*11)*dt;inst._lvv=vel;inst._lv=v0+vel*dt;S('h',[-.75+inst._lv*1.5,0,0]);S('lamp',[0,0,0],[0,0,0],[1,1,1]);inst.alt=inst._lv>.5?{lamp:1}:null;}
+ else if(m.kind==='plate'){const pr=inst.press??(a==='Press'?(Math.sin(t*1.2)>0?1:0):0),dt=Math.min(.1,Math.max(0,t-(inst._pt??t)));inst._pt=t;
+  // dust: blown up and away while pressed; settles back slowly after
+  if(pr>.5){inst._pd=(inst._pd||0)+dt;inst._dr=0;}else{if(inst._pd)inst._pd=0;inst._dr=Math.min(1,(inst._dr??1)+dt*.35);}
+  const q=Math.min(1,(inst._pd||0)/1.8);S('t',[0,0,0],[0,-pr*.9,0]);inst.alt=pr>.5?{t:1}:null;
+  for(let i=0;i<8;i++){const an=i/8*6.283+.3,sw=Math.sin(t*3+i)*q;if(pr>.5)S('d'+i,[q*3*(i%2?1:-1),q*4,0],[Math.cos(an)*q*(5+i%3*2)+sw,-.9+q*(7+(i%4)*2)+Math.sin(q*PI)*2,Math.sin(an)*q*(5+i%3*2)+Math.cos(t*2+i)*q],[(1-q)*.55+.01,(1-q)*.55+.01,(1-q)*.55+.01]);
+   else{const g=(inst._dr??1)*.5;S('d'+i,[0,0,0],[0,0,0],[g,g,g]);}}}
  else if(m.kind==='pad'){const l=inst.launch??(a==='Launch'?Math.max(0,Math.sin(t*3)):0);S('t',[0,0,0],[0,l>.5?(l-.5)*6:-l*2,0],[1+l*.2,1,1+l*.2]);
-  if(m.parts.some(p=>p.n==='jet')){const sp=Math.max(0,Math.sin(t*1.3))**10*.3+Math.max(0,Math.sin(t*2.9+1))**14*.15,h=Math.max(l*1.05,sp,.04),w=.7+h*.5+Math.sin(t*20)*.05;S('jet',[0,t*2,0],[0,3,0],[w,h,w]);
-   for(let k=0;k<6;k++){const q=(t*1.4+k/6)%1,an=k/6*6.283+Math.floor(t*1.4+k/6)*1.3,rr=2+q*7*Math.min(1,h*1.6),y=3+h*24*Math.min(1,q*2.4)-q*q*h*14;S('dp'+k,[0,0,0],[Math.cos(an)*rr,y,Math.sin(an)*rr],h>.12?[.9,.9,.9]:[0,0,0]);}}}
+  if(m.parts.some(p=>p.n==='jet')){const sp=Math.max(0,Math.sin(t*1.3))**10*.3+Math.max(0,Math.sin(t*2.9+1))**14*.15,h=Math.max(l*1.05,sp,.03),fl=Math.sin(t*20)*.06;
+   if(m.parts.some(p=>p.n==='pf0')){// steam: nozzle jet + billowing puffs
+    S('jet',[0,t*3,0],[0,3,0],[1+fl,.35+h*1.4,1+fl]);for(let i=0;i<8;i++){const q=(t*(.55+h*.9)+i/8)%1,sw=Math.sin(q*6+i)*(1.5+q*3),y=4+q*(10+h*28),g=(.35+q*1.1)*(.45+h*1.1);S('pf'+i,[0,q*3+i,0],[sw,y,Math.cos(q*5+i*2)*(1+q*2.5)],q<.88?[g,g*.9,g]:[0,0,0]);}}
+   else{const w=.85+h*.35+fl;S('jet',[0,t*2,0],[0,3,0],[w,h,w]);const top=3+24*h;S('crown',[0,t*1.5,0],[0,top,0],h>.12?[.4+h*.75,.6+h*.5,.4+h*.75]:[0,0,0]);
+    const mg=h>.2?.5+h*.6+Math.sin(t*3)*.05:0;S('mist',[0,-t*.4,0],[0,3.2,0],[mg,mg,mg]);
+    for(let k=0;k<10;k++){const q=(t*1.3+k/10)%1,an=k/10*6.283+Math.floor(t*1.3+k/10)*1.7,rr=(2+q*8)*Math.min(1,h*1.5),y=top-q*q*top*.9+q*2;S('dp'+k,[0,0,0],[Math.cos(an)*rr,y,Math.sin(an)*rr],h>.12?[.8-q*.3,.8,.8-q*.3]:[0,0,0]);}}}}
  else if(m.kind==='pickup'){const tt=performance.now()/1000;S('root',[0,tt*2.2,0],[0,Math.sin(tt*3)*1.2,0]);}
+ else if(m.kind==='carpet'){const tt=performance.now()/1000;for(let i=0;i<8;i++){const ph=tt*2.4-i*.75;S('c'+i,[Math.cos(ph)*.12,0,Math.sin(tt*1.1+i*.3)*.02],[0,Math.sin(ph)*.7,0]);}S('sp',[0,tt*.6,0],[0,Math.sin(tt*3)*.4,0],[1,1,1]);S('root',[Math.sin(tt*1.3)*.03,0,Math.cos(tt*1.1)*.04],[0,Math.sin(tt*1.7)*.5,0]);}
  else if(m.kind==='plat'){const tt=performance.now()/1000;S('root',[Math.sin(tt*1.3)*.03,0,Math.cos(tt*1.1)*.03],[0,0,0]);}
  else if(m.kind==='sbeam'){S('b',[0,0,0],[0,0,0],[1+Math.sin(performance.now()/40)*.25,1+Math.sin(performance.now()/40)*.25,inst.len||1]);}
  else if(m.kind==='djinn'){const tt=performance.now()/1000,ca=inst.cast??(a==='Cast'?Math.abs(Math.sin(t*1.5)):0),ro=inst.roar??(a==='Roar'?Math.abs(Math.sin(t*1.2)):0),bm=inst.beam??(a==='Beam'?Math.max(0,Math.sin(t*1.2)):0);const phk=m.name.includes('red')?3:m.name.includes('glass')?2:1;{const vs=[0,.95,1.35,1.2][phk],vy=[0,1,1.12,1.15][phk];S('vortex',[0,tt*[0,6,9,13][phk],0],[0,phk===3?Math.sin(tt*20)*.4:0,0],[vs*(1+Math.sin(tt*5)*.05),vy,vs*(1+Math.cos(tt*5)*.05)]);}
@@ -704,7 +738,7 @@ function pose(inst){if(inst.player)return posePlayer(inst);const m=inst.m,t=inst
  else if(m.kind==='cart'){const rd=inst.ride??(a==='Ride'?1:0),sp=inst.wspin??t*rd*9,jt=Math.max(0,Math.sin(t*2.3)*Math.sin(t*5.1)-.6)*rd,rat=Math.sin(t*41)*.025*rd+Math.sin(t*67)*.015*rd;
   S('b',[rat+jt*.25*Math.sin(t*9),0,Math.sin(t*23)*.04*rd+Math.sin(t*3.1)*.06*rd+(rd?0:Math.sin(t*.8)*.01)],[0,(Math.abs(Math.sin(t*19))*.35+jt*2.2)*rd,0]);
   CARTW.forEach(([x,z],i)=>S('w'+i,[-sp-(i%2)*.3,0,0],[x>0?5:-5,2.6+Math.abs(Math.sin(t*19+i))*.2*rd,z]));}
- else if(m.kind==='cage'){const tt=performance.now()/1000,hit=inst.hitT!=null?Math.max(0,1-(tt-inst.hitT)*3):a==='Hit'?Math.max(0,1-(t%1)*3):0,h=inst.hits||0;S('lk',[Math.sin(tt*40)*hit*.5+h*.08,0,Math.sin(tt*33)*hit*.35+Math.sin(tt*1.7)*.06],[0,-h*.4,0]);S('c',[0,0,Math.sin(tt*50)*hit*.01]);}
+ else if(m.kind==='cage'){const tt=performance.now()/1000,hit=inst.hitT!=null?Math.max(0,1-(tt-inst.hitT)*3):a==='Hit'?Math.max(0,1-(t%1)*3):0,h=inst.hits||0;S('lk',[Math.sin(tt*40)*hit*.5+h*.08,0,Math.sin(tt*33)*hit*.35+Math.sin(tt*1.7)*.06],[0,-h*.4,0]);S('c',[0,0,Math.sin(tt*50)*hit*.01]);S('lc1',[0,0,0],[0,0,0],h>=1||a==='Hit'?[1,1,1]:[0,0,0]);S('lc2',[0,0,0],[0,0,0],h>=2?[1,1,1]:[0,0,0]);}
  else if(m.kind==='crumb'){const sh=inst.shk??(a==='Shake'?(t%1):0),fl=inst.fallT||0;for(let i=0;i<4;i++){const dx=i%2?1:-1,dz=i>1?1:-1,j=Math.sin(t*60+i*2)*sh;S('q'+i,[j*.06*dz+fl*fl*dz*2.4*(1+i*.2),0,-j*.06*dx-fl*fl*dx*2*(1+i*.3)],[dx*(sh*.25+fl*fl*7),j*.25-fl*fl*i*3,dz*(sh*.25+fl*fl*7)]);}}
  else if(m.kind==='flag'){const on=inst.altP&&inst.altP.flag,sp=on?6:3.2,am=on?.32:.18;S('post',[Math.sin(t*1.3)*.012,0,Math.sin(t*1.1)*.015]);S('flag',[0,Math.sin(t*sp)*am,0]);for(let i=1;i<4;i++)S('f'+i,[Math.sin(t*sp*1.3-i)*.05,Math.sin(t*sp-i*.9)*am*1.3,0]);}
  else if(m.kind==='cauldron'){S('brew',[0,0,0],[0,Math.sin(t*3)*.15,0],[1+Math.sin(t*5)*.04,1,1+Math.cos(t*4)*.04]);for(let i=0;i<3;i++){const q=(t*.9+i/3)%1,an=i*2.1+Math.floor(t*.9+i/3)*1.7;S('b'+i,[0,0,0],[Math.cos(an)*2.4,8.6+q*3.4,Math.sin(an)*2.4],q<.85?[.4+q*.8,.4+q*.8,.4+q*.8]:[0,0,0]);}
@@ -2062,34 +2096,58 @@ function extraModels(){
    for(let i=0;i<5;i++){const x=hx(i,th.length)%6,z=hx(i,3)%6,[qx,qz]=cut(x,z);put(Q[qx+qz*2],x,6,z,i%2?P.st:P.dk);}
    reg('crumb_'+th,model('Crumbling floor','crumb',6,Q.map((v,i)=>part('q'+i,v,[(i%2)*3+1.5-3,2,(i>>1)*3+1.5-3],-1,{noise:.04})),{cat:'Platforms',info:'Shakes, then falls a moment after you step on it',anims:['Idle','Shake']}));}
  }
- // lever
- {const b=V(-3,0,-3,3,4,3),h=V(-1,0,-1,1,11,1);for(let x=-3;x<=3;x++)for(let y=0;y<=4;y++)for(let z=-3;z<=3;z++)put(b,x,y,z,y===4?'#8a8898':(x+z)%2?'#5a5866':'#4a4856');for(let x=-2;x<=2;x++)put(b,x,5,0,'#3a3846');
-  for(let y=0;y<=9;y++)put(h,0,y,0,'#7a4a2a');for(let x=-1;x<=1;x++)for(let y=9;y<=11;y++)for(let z=-1;z<=1;z++)put(h,x,y,z,'#ff4d6d',1);
-  reg('lever',model('Lever','lever',12,[part('b',b,[0,0,0],-1,{noise:.03}),part('h',h,[0,4,0],-1,{noise:0})],{cat:'Doors',info:'Pull it to open switch gates or shift maze walls',anims:['Idle','Pull']}));}
- // pressure plate
- {const b=V(-6,0,-6,6,1,6),t=V(-5,0,-5,5,1,5);for(let x=-6;x<=6;x++)for(let z=-6;z<=6;z++)put(b,x,0,z,(Math.abs(x)===6||Math.abs(z)===6)?'#3a3846':'#5a5866');
-  for(let x=-5;x<=5;x++)for(let z=-5;z<=5;z++){const r=Math.hypot(x,z),g=(r>2.5&&r<3.6)||(Math.abs(x)<=.5&&Math.abs(z)<=1.5)||(Math.abs(z)<=.5&&Math.abs(x)<=1.5);put(t,x,1,z,g?'#ffd34e':(Math.abs(x)===5||Math.abs(z)===5)?'#7a7888':'#9a98a8',g?1:0);}
-  reg('plate',model('Pressure plate','plate',4,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,1,0],-1,{noise:0})],{cat:'Doors',info:'Step on it to trigger gates and maze walls',anims:['Idle','Press']}));}
- // rune barrier (monster seal)
- {// monster seal: eight barrier panes with rune lines and a turning sigil in the middle; it rises up out of the ground and shatters outward
-  const PN=[],sg=V(-6,4,-2,6,16,2);for(let i=0;i<8;i++){const cx=(i%4)*4.5-6.75,cy=i<4?15:5,v=V(Math.floor(cx-3),Math.floor(cy-5),-1,Math.ceil(cx+3),Math.ceil(cy+5),1);
-   for(let x=Math.ceil(cx-2.2);x<=Math.floor(cx+2.2);x++)for(let y=Math.ceil(cy-4.6);y<=Math.floor(cy+4.6);y++){const ed=x<=cx-1.7||x>=cx+1.7||y<=cy-4.1||y>=cy+4.1,rn=hx(x+i,y,i)%5===0||(x===Math.round(cx)&&y%3===0);if(!ed&&!rn&&(x+y)%2)continue;put(v,x,y,0,ed?'#ff9af0':rn?'#ffffff':'#8a3ab8',1);}
-   PN.push(part('p'+i,v,[cx,cy,0],-1,{noise:0}));}
-  for(let a=0;a<60;a++){const an=a/60*6.283;put(sg,Math.cos(an)*5,10+Math.sin(an)*5,1,'#ff6ad8',1);put(sg,Math.cos(an)*3.4,10+Math.sin(an)*3.4,1,a%5?'#ffd0f8':'#ffffff',1);}for(let k=0;k<6;k++){const an=k/6*6.283;for(let r=0;r<=3.4;r+=.5)put(sg,Math.cos(an)*r,10+Math.sin(an)*r,1,'#ff9af0',1);}put(sg,0,10,2,'#ffffff',1);
-  reg('runeseal',model('Monster seal','door',20,[part('sg',sg,[0,10,1],-1,{noise:0}),...PN],{cat:'Doors',info:'Slams shut during lock-in battles and shatters once every foe is beaten',anims:['Idle','Open'],lights:[[0,10,2,'#ff6ad8',30,0]]}));}
+ // lever: stone plinth, iron quadrant with notches, wooden arm with iron bands and a grip, a lamp that turns green
+ {const b=V(-5,0,-6,5,10,6),h=V(-2,0,-2,2,20,2),lp=V(-2,0,-6,2,4,-3),lpG=V(-2,0,-6,2,4,-3);
+  for(let x=-4;x<=4;x++)for(let y=0;y<=3;y++)for(let z=-4;z<=4;z++){if(y===3&&(Math.abs(x)===4||Math.abs(z)===4))continue;put(b,x,y,z,y===0?'#4a4856':stoneC(x,y,z));}
+  for(let a2=0;a2<=18;a2++){const an=-1.0+a2/18*2.0;for(const x of [-2,2]){put(b,x,4+Math.cos(an)*3,Math.sin(an)*3,'#5a5866');if(a2%4===0)put(b,x,4+Math.cos(an)*3.6,Math.sin(an)*3.6,'#c8ccd8');}}
+  for(const x of [-2,2])for(let y=4;y<=6;y++)put(b,x,y,0,'#3a3846');box(b,-2,4,0,2,4,0,'#8a8898');put(b,-3,4,0,'#c8903a');put(b,3,4,0,'#c8903a');
+  for(let y=0;y<=12;y++)put(h,0,4+y,0,y%4===1?'#5a5866':y%2?'#8a5a2a':'#7a4a24');for(const z of [-1,1])put(h,0,5,z,'#5a5866');
+  for(let x=-1;x<=1;x++)for(let y=12;y<=14;y++)for(let z=-1;z<=1;z++)if(Math.abs(x)+Math.abs(z)+Math.abs(y-13)<3)put(h,x,4+y,z,y===14?'#ffd0dc':'#ff4d6d',1);
+  for(const [v,c] of [[lp,'#ff3a3a'],[lpG,'#5aff7a']]){box(v,-1,1,-5,1,3,-5,'#3a3846');put(v,0,2,-6,c,1);put(v,0,3,-5,'#3a3846');}
+  reg('lever',model('Lever','lever',12,[part('b',b,[0,0,0],-1,{noise:.03}),part('h',h,[0,4,0],-1,{noise:0}),part('lamp',lp,[0,2,-5],-1,{noise:0,alt:lpG})],{cat:'Doors',info:'Pull it to open switch gates or shift maze walls',anims:['Idle','Pull'],lights:[[0,2,-6,'#ffb84d',10,2]]}));}
+ // pressure plate: a stone frame, a round plate with concentric ridges and a rune; dust lies in the grooves and floats away when pressed
+ {const b=V(-7,0,-7,7,2,7),t=V(-6,0,-6,6,2,6),tG=V(-6,0,-6,6,2,6);
+  for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){const e=Math.max(Math.abs(x),Math.abs(z));put(b,x,0,z,'#3a3846');if(e>=6)put(b,x,1,z,(Math.abs(x)===7&&Math.abs(z)===7)?'#c8903a':stoneC(x+z,1,0));}
+  for(const [v,g] of [[t,'#ffd34e'],[tG,'#fff3a0']])for(let x=-6;x<=6;x++)for(let z=-6;z<=6;z++){const r=Math.hypot(x,z);if(r>5.8)continue;const ring=Math.floor(r*1.3)%2,rune=(r<1.6)||(Math.abs(x)<=.5&&r<3)||(Math.abs(z)<=.5&&r<3);put(v,x,0,z,'#5a5866');put(v,x,1,z,rune?g:r>5?'#6a6878':ring?'#9a98a8':'#7a7888',rune?1:0);}
+  const DU=[];for(let i=0;i<8;i++){const an=i/8*6.283+.3,rr=2.4+(i%3)*1.1,cx=Math.cos(an)*rr,cz=Math.sin(an)*rr,v=V(Math.floor(cx-2),1,Math.floor(cz-2),Math.ceil(cx+2),4,Math.ceil(cz+2));
+   for(let k=0;k<3;k++)put(v,cx+(hx(i,k)%3)-1,2,cz+(hx(i,k,3)%3)-1,k%2?'#c8b898':'#a89878');DU.push(part('d'+i,v,[cx,2,cz],-1,{noise:0}));}
+  reg('plate',model('Pressure plate','plate',4,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,1,0],-1,{noise:0,alt:tG}),...DU],{cat:'Doors',info:'Step on it to trigger gates and maze walls',anims:['Idle','Press']}));}
+ // monster seal: two carved rune obelisks hold an arcane ring (six arcs, a counter-turning inner ring and an eye sigil)
+ // in front of a shimmering veil. It rises from the ground to shut; to open, the ring spins up and flares, bursts into flying arcs,
+ // the veil collapses and the obelisks sink away.
+ {const CX=0,CY=10.5,PK='#ff6ad8',PK2='#ffb0f0',PU='#8a3ab8';
+  const po=V(-10,0,-3,10,21,3);for(const sx of [-1,1]){for(let y=0;y<=19;y++){const w=y<2?1.6:y>16?Math.max(0,1.2-(y-16)*.4):1.1;for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){if(Math.abs(x)>w+.4||Math.abs(z)>w+.4)continue;const fr=z>=Math.floor(w),rn=fr&&x===0&&y>2&&y<16&&(y%3!==0);put(po,sx*8+x,y,z,rn?PK:y<2?'#4a4458':stoneC(x+sx*8,y,z),rn?1:0);}}put(po,sx*8,20,0,PK,1);put(po,sx*8,21,0,'#ffffff',1);
+   for(let x=6.6;x<=7.2;x+=.5)put(po,sx*x,CY,0,PK2,1);}
+  const ve=V(-7,0,-1,7,20,1);for(let x=-6;x<=6;x++)for(let y=1;y<=19;y++){const band=(x+40)%3===0,spark=hx(x+9,y,3)%9===0;if(!band&&!spark)continue;put(ve,x,y,0,spark?'#ffffff':(y+x)%4===0?PK2:PU,1);}
+  const OA=[];for(let i=0;i<6;i++){const v=V(-8,2,-1,8,19,2);for(let a=0;a<24;a++){const an=(i+a/24)/6*6.283;if(a<1||a>23)continue;for(const r of [6,6.6])put(v,CX+Math.cos(an)*r,CY+Math.sin(an)*r,1,a%6===3?'#ffffff':r>6.3?PK:PK2,1);if(a===12)put(v,CX+Math.cos(an)*7.4,CY+Math.sin(an)*7.4,1,'#ffffff',1);}OA.push(part('o'+i,v,[CX,CY,1],-1,{noise:0}));}
+  const r1=V(-6,4,-1,6,17,2);for(let a=0;a<48;a++){const an=a/48*6.283;put(r1,CX+Math.cos(an)*4,CY+Math.sin(an)*4,1,a%4===0?'#ffffff':PU,1);if(a%8===0)for(let r=4.4;r<=5;r+=.5)put(r1,CX+Math.cos(an)*r,CY+Math.sin(an)*r,1,PK2,1);}
+  const sg=V(-4,6,-1,4,15,3);for(let x=-3;x<=3;x++)for(let y=-2;y<=2;y++){const e=(x/3.2)**2+(y/(1.9*(1-Math.abs(x)/4)+.3))**2;if(e>1)continue;const d=Math.hypot(x,y);put(sg,CX+x,CY+y,2,d<.8?'#1a0a20':d<1.6?'#ffd34e':e>.7?PK:'#ffe8fa',1);}
+  reg('runeseal',model('Monster seal','door',21,[part('po',po,[0,0,0],-1,{noise:.03}),part('veil',ve,[0,10,0],-1,{noise:0}),...OA,part('r1',r1,[CX,CY,1],-1,{noise:0}),part('sg',sg,[CX,CY,2],-1,{noise:0})],{cat:'Doors',info:'Slams shut during lock-in battles and bursts open once every foe is beaten',anims:['Idle','Open'],lights:[[0,10.5,3,'#ff6ad8',34,0]]}));}
  // flying carpet platform (dunes) and floating crystal slab (crystal)
- {const v=V(-9,-2,-12,9,2,12);for(let x=-9;x<=9;x++)for(let z=-12;z<=12;z++){const bd=Math.abs(x)>=8||Math.abs(z)>=11,pat=Math.abs(Math.sin(x*.9)*Math.cos(z*.7))>.55,dia=(Math.abs(x)+Math.abs(z%8))%6===0;put(v,x,0,z,bd?(Math.abs(x)+Math.abs(z))%2?'#ffd34e':'#c89020':dia?'#3ad8c8':pat?'#a8283a':'#7a1a2a',bd&&(x+z)%4===0?1:0);put(v,x,-1,z,'#4a1018');}
-  for(const sz of [-1,1])for(let x=-8;x<=8;x+=4)for(let k=1;k<=2;k++)put(v,x,0,sz*(12+k),k===2?'#ffd34e':'#c89020');
-  reg('mplat_dunes',model('Flying carpet','plat',6,[part('c',v,[0,0,0],-1,{noise:0})],{cat:'Platforms',info:'A magic carpet that glides over the quicksand',anims:['Idle']}));}
+ {// flying carpet: eight strips that ripple in a wave; gold border with a running motif, deep red field, a teal medallion,
+  // corner lozenges, gold tassels at both ends and a trail of sparkles underneath
+  const CS=[],CR=(x,z)=>{const ax=Math.abs(x),az=Math.abs(z);if(ax>=8||az>=12)return ax>=8&&az>=12?'#ffd34e':((x+z+40)%3===0?'#ffe080':'#c89020');
+   if(ax===7||az===11)return '#1a3a6a';const md=Math.abs(x)*1.2+Math.abs(z)*.9;if(md<2.2)return '#ffd34e';if(md<4.6)return (Math.round(md*2)%2)?'#2ab8b0':'#1a7a8a';if(md<5.4)return '#ffd34e';
+   const cx=ax-5,cz=az-8.5;if(Math.abs(cx)+Math.abs(cz)<2.2)return Math.abs(cx)+Math.abs(cz)<1?'#ffd34e':'#2ab8b0';return (Math.abs(Math.sin(x*.9)*Math.cos(z*.7))>.6)?'#a8283a':((x+z)%4===0?'#c83a4a':'#7a1a2a');};
+  for(let i=0;i<8;i++){const z0=-13+i*3.25,z1=z0+3.25,v=V(-10,-2,Math.floor(z0)-2,10,2,Math.ceil(z1)+2);for(let x=-9;x<=9;x++)for(let z=Math.ceil(z0);z<Math.ceil(z1);z++){if(z<-12||z>12)continue;put(v,x,0,z,CR(x,z),Math.abs(x)>=8&&(x+z)%4===0?1:0);put(v,x,-1,z,'#4a1018');}
+   if(i===0||i===7){const zz=i?13:-13,sz=i?1:-1;for(let x=-8;x<=8;x+=2)for(let k=0;k<3;k++)put(v,x,-k*.4,zz+sz*k,k===2?'#ffe080':'#c89020',k===2?1:0);}
+   CS.push(part('c'+i,v,[0,0,(z0+z1)/2],-1,{noise:0}));}
+  const sp=V(-8,-6,-12,8,-1,12);for(let k=0;k<26;k++)put(sp,(hx(k,1)%17)-8,-2-hx(k,2)%4,(hx(k,3)%25)-12,k%3?'#ffe080':'#7ae8ff',1);
+  reg('mplat_dunes',model('Flying carpet','carpet',6,[...CS,part('sp',sp,[0,-3,0],-1,{noise:0})],{cat:'Platforms',info:'A magic carpet that glides over the quicksand',anims:['Idle'],lights:[[0,-3,0,'#ffd98a',22,8]]}));}
  {const v=V(-9,-5,-9,9,1,9);for(let x=-9;x<=9;x++)for(let z=-9;z<=9;z++){const r=Math.max(Math.abs(x),Math.abs(z));put(v,x,1,z,r>=8?'#7ae8ff':(x+z)%4===0?'#c8a8ff':'#4a4880',r>=8?1:0);for(let y=-5;y<=0;y++){if(r>8-(-y)*1.4)continue;put(v,x,y,z,y<-3?'#ff6ad8':'#3a3870',y<-3?1:0);}}
   reg('mplat_crystal',model('Floating crystal slab','plat',6,[part('c',v,[0,0,0],-1,{noise:0})],{cat:'Platforms',info:'A slab of crystal that drifts across the chasm',anims:['Idle']}));}
- // launch pads: sand geyser vent (dunes) / crystal spring (crystal)
- {const b=V(-6,0,-6,6,3,6),t=V(-4,0,-4,4,2,4);for(let x=-6;x<=6;x++)for(let z=-6;z<=6;z++){const r=Math.hypot(x,z);if(r>6.2)continue;for(let y=0;y<=3;y++)if(r>3.8||y<2)put(b,x,y,z,y===3?'#f4d8a0':r>5?'#a8743f':'#d8a868');}
-  for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){const r=Math.hypot(x,z);if(r>3.9)continue;put(t,x,2,z,r<1.5?'#ffffff':(Math.round(Math.atan2(z,x)*3)%2)?'#ffd34e':'#ff8a2a',1);put(t,x,1,z,'#8a5a2a');}
-  reg('pad_dunes',model('Sand geyser','pad',6,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,1,0],-1,{noise:0}),...JETP('#5ab8ff','#bfe8ff','#ffffff')],{cat:'Platforms',info:'Step on it to be blasted up to high ledges',anims:['Idle','Launch']}));}
- {const b=V(-6,0,-6,6,3,6),t=V(-4,0,-4,4,3,4);for(let x=-6;x<=6;x++)for(let z=-6;z<=6;z++){const r=Math.hypot(x,z);if(r>6.2)continue;for(let y=0;y<=2;y++)put(b,x,y,z,r>5?'#2e2c58':'#4a4880');}
-  for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){const r=Math.hypot(x,z);if(r>3.9)continue;for(let y=0;y<=3;y++)if(y===3||(r>2.8&&y%2))put(t,x,y,z,y===3?(r<1.5?'#ffffff':'#7ae8ff'):'#c8a8ff',1);}
-  reg('pad_crystal',model('Crystal spring','pad',6,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,1,0],-1,{noise:0}),...JETP('#7ae8ff','#c8a8ff','#e8fcff')],{cat:'Platforms',info:'A coiled crystal spring that launches you high',anims:['Idle','Launch']}));}
+ // launch pads: sand geyser (dunes) / crystal spring (crystal)
+ {// sand geyser: a cracked sand mound with a wet crater and pebbles; the crater holds bubbling water
+  const b=V(-8,0,-8,8,5,8),t=V(-4,0,-4,4,3,4);for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){const r=Math.hypot(x,z)+(hx(x+20,0,z+20)%3)*.3;if(r>7.8)continue;const hh=Math.round(r<3.4?1:r<5.4?3.4-(r-3.4)*.2+1:3.2-(r-5.4)*1.2);
+   for(let y=0;y<=hh;y++){const top=y===hh,crack=top&&Math.abs(Math.sin(Math.atan2(z,x)*5+r))<.12;put(b,x,y,z,r<4.2?(top?'#8a6a3a':'#7a5a30'):crack?'#a8743f':top?(hx(x,z)%4?'#f0d098':'#e0b87a'):'#d8a868');}}
+  for(let k=0;k<9;k++){const an=k/9*6.283,r=4.6+(k%3)*.6;put(b,Math.cos(an)*r,4,Math.sin(an)*r,k%2?'#a8a2b4':'#c8b898');}
+  for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const r=Math.hypot(x,z);if(r>3.4)continue;put(t,x,2,z,r<1.2?'#ffffff':hx(x,z,5)%3?'#5ab8ff':'#bfe8ff',1);}
+  reg('pad_dunes',model('Sand geyser','pad',6,[part('b',b,[0,0,0],-1,{noise:.04}),part('t',t,[0,1,0],-1,{noise:0}),...JETP('#5ab8ff','#bfe8ff','#ffffff')],{cat:'Platforms',info:'Step on it to be blasted up to high ledges',anims:['Idle','Launch'],lights:[[0,3,0,'#7ac8ff',16,1]]}));}
+ {// crystal spring: a dark rock basin ringed with crystals, a glowing pool
+  const b=V(-9,0,-9,9,10,9),t=V(-4,0,-4,4,3,4);for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){const r=Math.hypot(x,z)+(hx(x+30,0,z+30)%3)*.3;if(r>7)continue;const hh=r<4?1:Math.round(3-(r-4)*.5);for(let y=0;y<=hh;y++)put(b,x,y,z,hx(x,y,z)%3?'#3a3870':'#2e2c58');}
+  for(let k=0;k<7;k++){const an=k/7*6.283+.4,r=5;xtalV(b,Math.cos(an)*r,2,Math.sin(an)*r,3+(k%3)*1.5,.9,Math.cos(an)*.5,1,Math.sin(an)*.5,['#7ae8ff','#c8a8ff','#ff9ee8'][k%3]);}
+  for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const r=Math.hypot(x,z);if(r>3.6)continue;put(t,x,2,z,r<1.2?'#ffffff':(Math.round(r*2)%2)?'#7ae8ff':'#c8f4ff',1);}
+  reg('pad_crystal',model('Crystal spring','pad',6,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,1,0],-1,{noise:0}),...JETP('#7ae8ff','#c8a8ff','#e8fcff')],{cat:'Platforms',info:'A spring in a crystal basin that launches you high',anims:['Idle','Launch'],lights:[[0,3,0,'#7ae8ff',20,1]]}));}
  // pickups: sun seal, door key, great key, blueprint, scarab charm, parcel
  {const v=V(-6,-6,-1,6,6,1);for(let x=-6;x<=6;x++)for(let y=-6;y<=6;y++){const r=Math.hypot(x,y),an=Math.atan2(y,x),ray=r>3.6&&r<6.2&&Math.abs(Math.sin(an*4))>.85;if(r<3.6||ray)for(let z=-1;z<=1;z++)put(v,x,y,z,r<1.3?'#ffffff':r<2.4?'#ffe080':r<3.6?'#ffd34e':'#ff8a2a',1);}
   reg('seal',model('Sun seal','pickup',12,[part('s',v,[0,0,0],-1,{noise:0})],{cat:'Items',info:'Three of these open the Sun Gate',anims:['Spin'],lights:[[0,0,2,'#ffd34e',24,0]]}));}
@@ -2105,15 +2163,20 @@ function extraModels(){
   reg('parcel',model('Crystal lantern parcel','pickup',10,[part('p',v,[0,0,0],-1,{noise:0})],{cat:'Items',info:'A delivery for the miner camp',anims:['Spin']}));}
  // cage with a lock (rescue quest)
  {// iron cage: stone plinth, solid rings, evenly spaced bars, a domed top with a hook, a barred door with hinges and a padlock
-  const v=V(-9,0,-9,9,28,10),lk=V(-3,3,7,3,12,12),IR='#5a5868',IR2='#7a7888',ring=(y,r,c)=>{for(let a=0;a<120;a++){const an=a/120*6.283;put(v,Math.cos(an)*r,y,Math.sin(an)*r,c);}};
+  const v=V(-9,0,-9,9,28,10),lk=V(-2,2,7,7,12,13),IR='#5a5868',IR2='#7a7888',ring=(y,r,c)=>{for(let a=0;a<120;a++){const an=a/120*6.283;put(v,Math.cos(an)*r,y,Math.sin(an)*r,c);}};
   for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){const d=Math.hypot(x,z);if(d<=8.2)put(v,x,0,z,d>7.4?'#8a8496':hx(x,z)%3?'#6e6880':'#7e788e');if(d<=7.2)put(v,x,1,z,'#4a3a2a');}
   for(const y of [2,11,19])ring(y,7.4,y===11?IR:IR2);
   for(let i=0;i<16;i++){const an=i/16*6.283,door=Math.abs(an-PI/2)<.45;for(let y=2;y<=19;y++)put(v,Math.cos(an)*7.4,y,Math.sin(an)*7.4,door&&y>2&&y<19?IR2:IR);}
   for(let i=0;i<8;i++){const an=i/8*6.283;for(let k=0;k<=12;k++){const q=k/12,r=7.4*Math.cos(q*PI/2),y=19+Math.sin(q*PI/2)*5.5;put(v,Math.cos(an)*r,y,Math.sin(an)*r,IR);}}
   ring(24.4,1.4,IR2);for(let y=25;y<=26;y++)put(v,0,y,0,IR);for(let a=0;a<14;a++){const an=a/14*6.283;put(v,0,27+Math.sin(an)*1.3,Math.cos(an)*1.3,'#8a8898');}
   for(const y of [4,16]){put(v,-3,y,7.8,'#3a3846');put(v,-3,y,8.4,'#3a3846');}box(v,2,9,8,3,10,8,'#3a3846');
-  for(let a=0;a<14;a++){const an=a/14*PI;put(lk,2.5+Math.cos(an)*1.4,9+Math.sin(an)*1.8,9,'#b8bcc8');}box(lk,1,5,8,4,8,10,(x,y,z)=>(x===2||x===3)&&y===6&&z===10?'#1a1008':y===8?'#e8b860':'#c8843a');put(lk,2,7,10,'#1a1008');
-  reg('cage',model('Locked cage','cage',28,[part('c',v,[0,0,0],-1,{noise:.03}),part('lk',lk,[2.5,9,9],-1,{noise:0})],{cat:'Doors',info:'Hit the lock three times to free whoever is inside',anims:['Idle','Hit']}));}
+  // padlock: a thick steel shackle through the hasp, a rounded brass body with rivets, a keyhole plate; cracks appear with each hit
+  for(let a=0;a<=20;a++){const an=a/20*PI;for(const dz of [0,.5])put(lk,2.5+Math.cos(an)*1.6,9+Math.sin(an)*2.2,9+dz,a===0||a===20?'#8a8898':'#c8ccd8');}
+  for(let x=0;x<=5;x++)for(let y=3;y<=8;y++)for(let z=8;z<=11;z++){const bx=x-2.5,by=y-5.5,round=y<5?Math.hypot(bx,(y-5)*1.4)>2.8:Math.abs(bx)>2.6;if(round)continue;const edge=Math.abs(bx)>2||z===8||z===11||y===8;put(lk,x,y,z,edge?(y===8?'#e8b860':'#a8682a'):'#c8843a');}
+  for(const [x,y] of [[0,7],[5,7],[0,4],[5,4]])put(lk,x,y,11.6,'#fff0a0');
+  for(let x=1;x<=4;x++)for(let y=4;y<=7;y++)put(lk,x,y,12,(x===2||x===3)&&y>=5&&y<=6?'#1a1008':'#8a5a2a');put(lk,2,4,12,'#1a1008');put(lk,3,4,12,'#1a1008');put(lk,2.5,5.5,12.4,'#ffb84d',1);
+  const lc1=V(-1,2,10,6,9,13),lc2=V(-1,2,10,6,9,13);for(const [x,y] of [[1,8],[1,7],[2,6],[1,5]])put(lc1,x,y,12.5,'#2a1408');for(const [x,y] of [[4,8],[5,7],[4,6],[4,5],[3,4],[4,3]])put(lc2,x,y,12.5,'#2a1408');
+  reg('cage',model('Locked cage','cage',28,[part('c',v,[0,0,0],-1,{noise:.03}),part('lk',lk,[2.5,9,9],-1,{noise:0}),part('lc1',lc1,[2.5,9,9],'lk',{noise:0}),part('lc2',lc2,[2.5,9,9],'lk',{noise:0})],{cat:'Doors',info:'Hit the lock three times to free whoever is inside',anims:['Idle','Hit']}));}
 }
 
 // ===== Level features: Glowroot Mine + Thornwood Hollow models =====
@@ -2127,10 +2190,12 @@ function extraModels(){
   for(const sz of [-8,8])for(let x=-9;x<=9;x++)put(v,x,2,sz,'#3a5a2a');for(let k=0;k<6;k++)put(v,-6+k*2,2,(k%2?3:-4),k%2?'#7be36b':'#4f8f36');
   reg('mplat_thorn',model('Log raft','plat',6,[part('c',v,[0,0,0],-1,{noise:0})],{cat:'Platforms',info:'A mossy raft of logs drifting across the deep bog',anims:['Idle']}));}
  // steam vent (mine) and bouncy mushroom (thornwood)
- {const b=V(-6,0,-6,6,3,6),t=V(-4,0,-4,4,2,4);for(let x=-6;x<=6;x++)for(let z=-6;z<=6;z++){const r=Math.hypot(x,z);if(r>6.2)continue;for(let y=0;y<=3;y++)if(r>3.8||y<2)put(b,x,y,z,y===3?'#8a8898':r>5?'#4a4856':'#6a6878');}
-  for(let a=0;a<12;a++){const an=a/12*6.283;put(b,Math.round(Math.cos(an)*5),4,Math.round(Math.sin(an)*5),a%3?'#6a6878':'#ffb84d',a%3?0:1);}
-  for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){const r=Math.hypot(x,z);if(r>3.9)continue;put(t,x,2,z,r<1.5?'#ffffff':(x+z)%2?'#c8c4d8':'#9a98a8');put(t,x,1,z,'#3a3846');}
-  reg('pad_mine',model('Steam vent','pad',6,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,1,0],-1,{noise:0}),...JETP('#e8ecf4','#c8ccd8','#ffffff',1)],{cat:'Platforms',info:'A blast of steam hurls you up to high ledges',anims:['Idle','Launch']}));}
+ {// steam vent: a rock outcrop with a riveted iron collar, a grate glowing hot underneath, a little pressure valve
+  const b=V(-8,0,-8,8,7,8),t=V(-4,0,-4,4,3,4);for(let x=-8;x<=8;x++)for(let z=-8;z<=8;z++){const r=Math.hypot(x,z)+(hx(x+40,0,z+40)%3)*.4;if(r>7.6)continue;const hh=Math.round(r<4.6?2:2.6-(r-4.6)*.6+(hx(x,z,7)%2));for(let y=0;y<=hh;y++)put(b,x,y,z,hx(x,y,z)%4?'#4a4458':'#3a3448');}
+  for(let a=0;a<36;a++){const an=a/36*6.283;for(let y=2;y<=4;y++){put(b,Math.cos(an)*4.2,y,Math.sin(an)*4.2,y===4?'#8a8898':'#5a5866');put(b,Math.cos(an)*4.8,y,Math.sin(an)*4.8,a%6===0&&y===3?'#c8ccd8':'#4a4856');}}
+  box(b,5,2,-1,6,5,0,'#c8903a');for(let a=0;a<10;a++){const an=a/10*6.283;put(b,5.5+Math.cos(an)*1.3,6,-.5+Math.sin(an)*1.3,'#c83a2a',1);}
+  for(let x=-3;x<=3;x++)for(let z=-3;z<=3;z++){const r=Math.hypot(x,z);if(r>3.7)continue;const bar=Math.abs(x)%2===0;put(t,x,2,z,bar?'#3a3846':'#ff8a3a',bar?0:1);put(t,x,1,z,'#ffd080',1);}
+  reg('pad_mine',model('Steam vent','pad',6,[part('b',b,[0,0,0],-1,{noise:.03}),part('t',t,[0,1,0],-1,{noise:0}),...JETP('#e8ecf4','#c8ccd8','#ffffff',1)],{cat:'Platforms',info:'A blast of steam hurls you up to high ledges',anims:['Idle','Launch'],lights:[[0,3,0,'#ff8a3a',18,1]]}));}
  {const b=V(-5,0,-5,5,8,5),t=V(-8,4,-8,8,12,8);for(let y=0;y<=7;y++){const r=y<1?3.4:y<2?2.8:2.3-(y>5?.2:0);for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++)if(Math.hypot(x,z)<=r)put(b,x,y,z,y===0?'#4a7a2a':(Math.round(Math.atan2(z,x)*4)+y)%3?'#f4ecd8':'#e8dcc0');}
   for(let a2=0;a2<24;a2++){const an=a2/24*6.283;put(b,Math.cos(an)*3,5,Math.sin(an)*3,'#e8dcc0');put(b,Math.cos(an)*3.4,4,Math.sin(an)*3.4,'#d8ccb0');}
   for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++){const r=Math.hypot(x,z);if(r>7.3)continue;const h=Math.round((1-(r/7.3)**2)*4);put(t,x,7,z,r>6.4?'#a82a6a':(Math.round(Math.atan2(z,x)*9))%2?'#f0c8d8':'#d8a0b8');for(let y=1;y<=h;y++){const sp=hx(x+20,y,z+20)%6===0&&y===h;put(t,x,7+y,z,sp?'#ffffff':y===h?(r<5?'#ff6ad8':'#e04a9a'):'#c83a8a',sp?1:0);}}
@@ -2163,6 +2228,9 @@ function extraModels(){
   // leaves: riveted plates, brass bands, interlocking teeth along the seam, valve-wheel locks
   for(const [v,s2] of [[L,-1],[R,1]])for(let y=0;y<=32;y++)for(let x=0;x<=15;x++){const X=x*s2,rv=(x%4===1&&y%4===1),band=y===2||y===31||x===14;for(let z=-1;z<=1;z++)put(v,X,y,z,band?(z===1&&x%3===0?BR2:BR):rv&&z===1?'#c8c4d8':(x+Math.floor(y/8))%2?'#4e5262':'#5a5e6e');if(rv)put(v,X,y,2,'#a8acc0');}
   for(let y=3;y<=30;y++)if(Math.floor(y/3)%2){put(L,1,y,0,'#5a5e6e');put(L,1,y,1,BR);}else{put(R,-1,y,0,'#5a5e6e');put(R,-1,y,1,BR);}
+  // a great round hatch ring across both leaves with rivets, copper pipes running to the valves, warning stripes at the foot
+  for(let a2=0;a2<120;a2++){const an=a2/120*6.283,x=Math.cos(an)*12.5,y=16+Math.sin(an)*12.5,v=x<0?L:R;if(Math.abs(x)<.6)continue;for(const r of [0,.6])put(v,Math.cos(an)*(12.5+r),16+Math.sin(an)*(12.5+r),2,a2%10===0?'#e8e8f0':r?BR2:BR);}
+  for(const [v,s2] of [[L,-1],[R,1]]){for(let y=10;y<=26;y++)put(v,s2*14,y,2,CU);for(let x=11;x<=14;x++)put(v,s2*x,10,2,CU);for(let x=1;x<=14;x++)if(Math.floor((x+40)/2)%2)put(v,s2*x,1,2,'#ffd34e');else put(v,s2*x,1,2,'#2a2630');}
   const kh=V(-8,9,2,8,25,6);for(let a2=0;a2<40;a2++){const an=a2/40*6.283;for(let r=5.6;r<=6.6;r+=.5)put(kh,Math.cos(an)*r,17+Math.sin(an)*r,4,a2%5===0?BR2:BR);}for(let k=0;k<6;k++){const an=k/6*6.283;for(let r=1;r<=5.6;r+=.5)put(kh,Math.cos(an)*r,17+Math.sin(an)*r,4,BR);put(kh,Math.cos(an)*6.1,17+Math.sin(an)*6.1,5,'#e8e8f0');}box(kh,-1,16,4,1,18,5,'#c46bff',1);
   const lk=[];for(const s2 of [-1,1]){const v=V(s2*11-4,3,2,s2*11+4,11,6);for(let a2=0;a2<24;a2++){const an=a2/24*6.283;put(v,s2*11+Math.cos(an)*3,7+Math.sin(an)*3,3,'#c83a2a',1);}for(let k=0;k<4;k++){const an=k/4*6.283;for(let r=0;r<=3;r+=.5)put(v,s2*11+Math.cos(an)*r,7+Math.sin(an)*r,3,'#ffb84d',1);}put(v,s2*11,7,4,'#5ff0ff',1);lk.push(part(s2<0?'lkL':'lkR',v,[s2*11,7,3],s2<0?'L':'R',{noise:0}));}
   // lock bars: four half bars across the leaves, they slide out into the pillars
@@ -2172,12 +2240,24 @@ function extraModels(){
   const GP=GT.map(([n,N,cx,cy,z,c,c2,hub])=>part(n,GEAR(N,cx,cy,z,c,c2,hub),[cx,cy,z],-1,{noise:0}));
   // axle bosses on the frame behind each gear
   for(const [,,cx,cy] of GT)for(let a2=0;a2<16;a2++){const an=a2/16*6.283;put(fr,cx+Math.cos(an)*1.5,cy+Math.sin(an)*1.5,5,'#3a3446');}
-  const ST=[0,1,2,3,4,5,6,7].map(()=>V(-3,-3,-3,3,3,3));ST.forEach((v,i)=>{for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if(x*x+y*y+z*z<=4.5&&hx(x+i,y,z)%3)put(v,x,y,z,(x+y+z)%2?'#f4f4ff':'#d8dce8',1);});
+  const ST=[0,1,2,3,4,5,6,7,8,9,10,11].map(()=>V(-3,-3,-3,3,3,3));ST.forEach((v,i)=>{for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++)for(let z=-2;z<=2;z++)if(x*x+y*y+z*z<=4.5&&hx(x+i,y,z)%3)put(v,x,y,z,(x+y+z)%2?'#f4f4ff':'#d8dce8',1);});
   reg('vaultdoor',model('Vault Door','door',56,[part('fr',fr,[0,0,0],-1,{noise:.03}),part('L',L,[-15,0,0],-1,{noise:.03}),part('R',R,[15,0,0],-1,{noise:.03}),part('kh',kh,[0,17,4],'L',{noise:0}),...lk,...BA,...GP,...PR,...ND,...ST.map((v,i)=>part('st'+i,v,[0,0,0],-1,{noise:0}))],{cat:'Doors',info:'Boss gate of Glowroot Mine: both vault valves must be turned. A working gear train, pistons, lock bars, a boiler and steam',anims:['Idle','Open'],lights:[[0,17,6,'#c46bff',36,3],[-22.5,8,8,'#ff8a5a',14,0],[22.5,8,8,'#ff8a5a',14,0]]}));}
- // great bramble wall (thornwood boss gate) with three heart sockets
- {const w=V(-24,0,-5,24,36,5);for(let x=-24;x<=24;x++)for(let y=0;y<=36;y++)for(let z=-5;z<=5;z++){const top=36-Math.abs(Math.sin(x*.4))*6-Math.abs(x)*.25;if(y>top)continue;const n=Math.sin(x*.9+y*.7+z*1.3)+Math.sin(x*.4-y*1.1+z*.6);if(Math.abs(z)>2+Math.abs(Math.sin(x*.3+y*.2))*3)continue;if(n<-.6)continue;const thorn=hx(x+40,y,z+9)%23===0;put(w,x,y,z,thorn?'#ff8aa8':n>1.1?'#5a3a22':n>.3?'#3a5a22':n>-.2?'#2d4a1a':'#4a2e18',thorn?1:0);}
-  const hp=[];[[-12,20],[0,26],[12,20]].forEach(([hx2,hy],i)=>{const v=V(hx2-4,hy-4,3,hx2+4,hy+4,7);for(let x=-3;x<=3;x++)for(let y=-3;y<=3;y++){const q=Math.abs(x)+Math.abs(y);if(q>4)continue;put(v,hx2+x,hy+y,5,q<2?'#ffffff':'#ff4d8a',1);}hp.push(part('h'+(i+1),v,[hx2,hy,5],0,{noise:0}));});
-  reg('thornwall',model('Great bramble wall','door',36,[part('tw',w,[0,0,0],-1,{noise:.04}),...hp],{cat:'Doors',info:'Boss gate of Thornwood Hollow: withers once all three thorn hearts are destroyed',anims:['Idle','Open'],lights:[[0,24,6,'#ff4d8a',30,0]]}));}
+ // great bramble wall (thornwood boss gate): two curtains of woven, twisting vines with bark, big thorns, leaves and roses;
+ // three heart pods sit in vine nests. When the hearts are gone the vines wither (alt colours), pull apart and sink.
+ {const half=sd=>{const v=V(sd<0?-26:0,0,-7,sd<0?0:26,40,7),w2=V(sd<0?-26:0,0,-7,sd<0?0:26,40,7);
+   const vine=(x0,y0,z0,x1,y1,z1,r,ph)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*2);for(let i=0;i<=n;i++){const q=i/n,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q+Math.sin(q*9+ph)*1.4,z=z0+(z1-z0)*q+Math.cos(q*7+ph)*2.2;
+     if(sd<0?x>-.2:x<.2)continue;for(let dx=-r;dx<=r;dx+=.5)for(let dy=-r;dy<=r;dy+=.5)for(let dz=-r;dz<=r;dz+=.5){if(dx*dx+dy*dy+dz*dz>r*r)continue;const g=hx(Math.round(x+dx),Math.round(y+dy),Math.round(z+dz))%5,c=g===0?'#4a2e18':g<3?'#3a5a22':'#2d4a1a',w=g===0?'#3a2a1a':g<3?'#5a4a2a':'#4a3a22';put(v,x+dx,y+dy,z+dz,c);put(w2,x+dx,y+dy,z+dz,w);}
+     if(i%5===2){const an=hx(i,Math.round(ph*10))%628/100,tx=x+Math.cos(an)*(r+1),tz=z+Math.sin(an)*(r+1);put(v,tx,y+.5,tz,'#c8b878');put(v,x+Math.cos(an)*(r+2),y+1,z+Math.sin(an)*(r+2),'#ff8aa8',1);put(w2,tx,y+.5,tz,'#8a7a5a');}
+     if(i%7===4){const lx=x+(hx(i,3)%3-1)*(r+1),lz=z+r+1;put(v,lx,y,lz,'#5cbf4a');put(v,lx+1,y,lz,'#4fa844');put(w2,lx,y,lz,'#7a6a3a');}}};
+   for(let k=0;k<9;k++){const top=38-Math.abs(k-4)*1.2;vine(sd*(2+k*2.6),0,(k%3)-1,sd*(1+k*1.4),top,(k%2)*2-1,k%3===0?2.2:1.6,k*1.7);vine(sd*(24-k*.8),k*4.5,-2+(k%3),sd*1,k*4.5+8,1-(k%3),1.4,k*2.3+1);}
+   for(let k=0;k<6;k++){const x=sd*(4+k*3.5),y=6+(k*13)%30;for(let a2=0;a2<10;a2++){const an=a2/10*6.283;put(v,x+Math.cos(an)*1.2,y+Math.sin(an)*1.2,4,a2%2?'#ff6a9a':'#ff9ec4',1);put(w2,x+Math.cos(an)*1.2,y+Math.sin(an)*1.2,4,'#6a4a3a');}put(v,x,y,5,'#ffd34e',1);}
+   return [v,w2];};
+  const [wl,wlW]=half(-1),[wr,wrW]=half(1);
+  const hp=[];[[-12,20],[0,27],[12,20]].forEach(([hx2,hy],i)=>{const v=V(hx2-6,hy-6,1,hx2+6,hy+6,9);
+   for(let a2=0;a2<30;a2++){const an=a2/30*6.283;for(const r of [4.4,5.2])put(v,hx2+Math.cos(an)*r,hy+Math.sin(an)*r,4+(a2%3),'#4a2e18');}
+   for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++)for(let z=-2;z<=2;z++){const X=Math.abs(x),Y=y,q=Math.min(Math.hypot(X-1.6,Y-1.2,z*1.1)/2.4,(X/3.4)**2+((Y+1)/3.8)**2+(z/2.4)**2);if(q>1||Y<-3.6+X*.6)continue;put(v,hx2+x,hy+y,6+z,q<.4?'#ffd0e0':q<.75?'#ff4d8a':'#c8285a',1);}
+   hp.push(part('h'+(i+1),v,[hx2,hy,6],i===2?'twR':'twL',{noise:0}));});
+  reg('thornwall',model('Great bramble wall','door',40,[part('twL',wl,[-6,0,0],-1,{noise:.04,alt:wlW}),part('twR',wr,[6,0,0],-1,{noise:.04,alt:wrW}),...hp],{cat:'Doors',info:'Boss gate of Thornwood Hollow: withers and parts once all three thorn hearts are destroyed',anims:['Idle','Open'],lights:[[0,24,8,'#ff4d8a',34,0]]}));}
  // thorn heart pod: a pulsing heart caged in brambles
  {// a beating heart with veins and vessels, caged in five spiralling thorny brambles on a root mound with moss and little flowers
   const c=V(-10,0,-10,10,22,10),h=V(-7,2,-6,7,17,6),vs=V(-7,2,-6,7,19,6);

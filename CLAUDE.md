@@ -114,11 +114,14 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - The Grumble King was removed.
 
 ### Models: shared helpers and animated props
-- `xtalV(v,…)` faceted crystal, `stoneC(x,y,z)` stone courses, `JETP(c1,c2,c3,steam)` water/steam jet parts for pads (`jet`, `dp0..5`).
+- `xtalV(v,…)` faceted crystal, `stoneC(x,y,z)` stone courses, `JETP(c1,c2,c3,steam)` pad jets: water = `jet` core, `crown` spray, `mist`, `dp0..9`; steam = `jet` nozzle + puffs `pf0..7`.
+- Flying carpet: kind `carpet`, eight strips `c0..c7` ripple in a wave, sparkles `sp` underneath.
 - Animated kinds: `flag` (checkpoint strips, `FLAGON` alt map), `cart` (`inst.ride`/`wspin`, set in `stepRide`), `cauldron`, `cage` (`inst.hits`/`hitT`),
   `crumb` (four chunks; `inst.shk`, `inst.fallT`), pads spray on `inst.launch` and puff when idle, heart pod beats (lub-dub).
-- Doors: key-door lock plate/cylinder/bolt are children of leaf `L`; the monster seal is `sg` + panes `p0..p7` (rises, then shatters outward when
-  `inst.rise` falls); the vault door is steampunk: a gear train on the header (`gC` N10, `gL`/`gR` N6, crank gears `gL2`/`gR2` N8; module 1.6) whose
+- Doors: key-door lock plate/cylinder/bolt are children of leaf `L`; the monster seal is obelisks `po`, a `veil`, ring arcs `o0..o5`, inner ring `r1`
+  and eye sigil `sg` (rises from the ground; when `inst.rise` falls it flares, the arcs burst outward, the veil collapses, the obelisks sink);
+  the bramble wall is two vine curtains `twL`/`twR` (withered alt colours) that part and sink; the cage padlock has crack parts `lc1`/`lc2`;
+  the lever has a lamp `lamp` (alt green when pulled); the pressure plate's dust `d0..7` floats away while pressed and settles back; the vault door is steampunk: a gear train on the header (`gC` N10, `gL`/`gR` N6, crank gears `gL2`/`gR2` N8; module 1.6) whose
   angles are derived neighbour to neighbour in the pose (ratio + mesh phase; keep the slim tooth profile or the voxel teeth collide),
   pistons `pr0/pr1` on the crank pins, lock bars `ba0..3` that slide into the pillars, gauge needles `nd0/nd1`, steam `st0..7`.
 - Portals: `portalModel(lv)` builds lv 2 (mine entrance), 4 (natural crystal arch) and 5 (dune pylon gate) separately; lv 1 and 3 use the stone gate.
