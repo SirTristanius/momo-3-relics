@@ -12,7 +12,7 @@ function K(){const c=A();if(kit&&kit.c===c)return kit;const len=c.sampleRate*2,n
  const lim=c.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=5;lim.attack.value=.004;lim.release.value=.2;lim.connect(E.music());
  kit={c,noise:nb,lim,rev:rev(lim,.55)};
  // effects bus: dry plus an echo whose strength depends on the place
- const fb=c.createGain(),es=c.createGain(),fb.connect(E.fx());es.gain.value=0;fb.connect(es);es.connect(rev(E.fx(),.8));kit.dry=fb;kit.echo=es;
+ const fb=c.createGain(),es=c.createGain();fb.connect(E.fx());es.gain.value=0;fb.connect(es);es.connect(rev(E.fx(),.8));kit.dry=fb;kit.echo=es;
  // every kind of effect has its own level
  kit.kind={};for(const k in LEVEL){const g=c.createGain();g.gain.value=LEVEL[k];g.connect(fb);kit.kind[k]=g;}kit.fx=kit.kind.other;return kit;}
 const LEVEL={step:2.4,swing:3.4,hit:2.4,die:2.2,roar:1.05,amb:2.1,other:2},kindOf=k=>{const m=/^(step|swing|hit|die|roar)_/.exec(k);return m?m[1]:/^(bird2?|leaf|drip|creak|rocks|frog|cricket|bubble|hoot|chime|hum|sand|hawk|gust|tinkle|icecrack)$/.test(k)?'amb':/^(thud|rumble|slam|land)$/.test(k)?'roar':'other';};
