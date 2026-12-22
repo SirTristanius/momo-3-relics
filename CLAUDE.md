@@ -41,12 +41,15 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Weapons: `buildWeapon(id)`, bounds `V(-6,-6,-11,6,6,14)`, blade along +z, hammer heads along y.
 
 ### Heroes
-- `HERO` (rules), `HB` (body palettes `MOMO`, `ROOK`, `DILLA`), `HTXT` (texts). Order on the choose screen, in the start card and in the pause box is the order in `HERO`. **A new hero needs an entry in all three**,
+- `HERO` (rules), `HB` (body palettes `MOMO`, `ROOK`, `RUSTY`), `HTXT` (texts). Order on the choose screen, in the start card and in the pause box is the order in `HERO`. **A new hero needs an entry in all three**,
   plus `LF.CLIMB`, a `.sw.<id>` colour, a button in `#choose` (stage.js), a spot in `tutSetup` and the Models/Lineup lists.
 - Heroes can be switched any time (`setHero`, start card `#hsw1`, pause box `#hsw2`); progress and gear are shared.
-- Momo glides, Rook double jumps, Dilla the armadillo curls into a ball (`dillaMoves`): jump again in the air = dash (no height gain), roll in the air = ground slam (`slamHit`, also opens cracks and levers through
-  `G.slamAt`), longer roll that hits foes. `curl()` hides the body and shows the part `ball`. Her ears are added after the armour (`o.ears`). No hero may jump higher than Rook or much further (9.4 blocks).
-- `tools/dilla_moves.py` measures jump height and reach of all heroes and tests her moves and the hero switch.
+- Momo glides, Rook double jumps, Rusty throws a chain hook (`hookStep`, `hookAim`, `p.hk` = states out → pull/yank): jump again in the air. Best target in the held direction: a foe (small ones are dragged to him and
+  stunned, big ones and bosses pull him in for 3 damage and a bounce), else a ledge up to 9 blocks from the take-off point and at most 2 blocks higher, else a short swing. 1.2 s cooldown, but never over a pit or water.
+- Rusty's look: hollow rusted armour, one burning eye, one whole and one broken horn, huge left shoulder, fire in the chest cage (part `coal`). `after` draws these over the equipped armour (every new hero should keep
+  something visible over armour), `more` adds parts; `pose()` makes him broader. The first idea, Dilla the armadillo, was rejected by the owner as too weird: heroes should be dark or classic fantasy, and clearly different from Rook.
+- No hero may jump higher than Rook or much further (9.4 blocks). `tools/hero_moves.py` measures height, reach and all pits on the main paths, and tests the hook and the hero switch;
+  `HERO=rusty` works for `regression.py`, `ult_fair.py` and `frost_play.py`.
 
 ### Levels
 - `loadLevel` sets `LL`/`LW` per level; routes are lists of `[x,z,h,r,kind]`, branches in `BRANCHES[lvl]`.

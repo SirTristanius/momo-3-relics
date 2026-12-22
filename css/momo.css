@@ -210,7 +210,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .sintro{font-size:17px;line-height:1.5;text-align:center;margin:4px 8px 16px!important}.sintro b{color:#ffd34e}
 .sh{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center;background:var(--pan2);box-shadow:inset 0 0 0 2px var(--edge),0 0 0 3px var(--fr);padding:12px 14px;margin:0 0 14px}
 .sh b{display:block;font:700 20px 'Pixelify Sans',sans-serif;color:#fff}.sh span{font-size:13px;color:var(--dim)}.sh .ss{border-left:2px dashed var(--edge);padding-left:14px}
-.sw{display:block;width:44px;height:44px;box-shadow:0 0 0 2px var(--fr),inset 0 -6px 0 rgba(0,0,0,.25),inset 0 6px 0 rgba(255,255,255,.2)}.sw.momo{background:#ff7aa8}.sw.rook{background:#7a9aff}.sw.dilla{background:#c48c50}
+.sw{display:block;width:44px;height:44px;box-shadow:0 0 0 2px var(--fr),inset 0 -6px 0 rgba(0,0,0,.25),inset 0 6px 0 rgba(255,255,255,.2)}.sw.momo{background:#ff7aa8}.sw.rook{background:#7a9aff}.sw.rusty{background:linear-gradient(135deg,#59524e 45%,#b4562a 45%)}
 #tutp{position:absolute;left:50%;top:14px;transform:translateX(-50%);min-width:min(420px,60%);max-width:92%;text-align:center;padding:8px 18px 10px;display:none;background:linear-gradient(rgba(26,23,34,.94),rgba(18,15,24,.9));box-shadow:inset 0 0 0 2px var(--edge),0 0 0 3px var(--fr),0 5px 0 2px rgba(0,0,0,.3)}
 .hud.tut #tutp{display:block}.hud.tut #toast{top:122px}
 #tutp small{display:block;font:700 11px 'Pixelify Sans',sans-serif;letter-spacing:3px;color:#ffd34e;text-transform:uppercase}
@@ -223,7 +223,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .chc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .chc button{border:0;background:var(--pan2);color:#c8c0d8;padding:10px 12px;text-align:left;box-shadow:inset 0 0 0 2px var(--edge),0 0 0 3px var(--fr);display:flex;flex-direction:column;gap:1px;font-size:14px;transition:transform .12s}
 .chc button b{font:700 22px 'Pixelify Sans',sans-serif;color:#fff}.chc button[aria-pressed=true]{background:#2e2840;color:#fff;box-shadow:inset 0 0 0 3px #ffd34e,0 0 0 3px var(--fr);transform:translateY(-3px)}
-.chc button[data-h=momo] b{color:#ff9ec4}.chc button[data-h=rook] b{color:#9ab4ff}.chc button[data-h=dilla] b{color:#ffb866}
+.chc button[data-h=momo] b{color:#ff9ec4}.chc button[data-h=rook] b{color:#9ab4ff}.chc button[data-h=rusty] b{color:#ff8052}
 #choose p{margin:10px 0 8px;font-size:13px;color:var(--dim)}#choose .go{min-width:220px}
 /* ===== UI upgrade: one pixel-frame game skin across HUD, menus and dialogs ===== */
 :root{--fr:#0b0910;--pan:#1a1722;--pan2:#24202e;--edge:#3a3448;--txt:#f1ebf8;--dim:#9a93ad}

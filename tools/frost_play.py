@@ -2,6 +2,7 @@
 mirrors, melting ice with fire, avalanche (in the open and behind a rock), Jarl Brumtusk, wolves and mages, saving."""
 import os, asyncio, json
 from playwright.async_api import async_playwright
+HERO = os.environ.get('HERO', 'momo')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 H = """window.T=(()=>{const V=__vox,G=V.G,TS=V.TS,p=()=>G.p,top=(x,z)=>{for(let y=V.dims()[2]-1;y>0;y--)if(V.gget(Math.floor(x),y,Math.floor(z)))return (y+1)*6;return 0;};
  const wish=(dx,dz)=>{const c=V.cam,f=[-Math.sin(c.yaw),-Math.cos(c.yaw)],r=[-f[1],f[0]];TS.mx=dx*r[0]+dz*r[1];TS.my=dx*f[0]+dz*f[1];},stop=()=>{TS.mx=TS.my=0;TS.jump=TS.atk=TS.talk=0;};
@@ -29,7 +30,7 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = await b.new_page(viewport={'width': 300, 'height': 200}); errs = []; pg.on('pageerror', lambda e: errs.append((e.stack or str(e))[:400]))
         await pg.goto('file://' + ROOT + '/index.html'); await pg.wait_for_function('window.__vox&&window.__vox.ready', timeout=180000)
-        await pg.evaluate("newGame('momo',6);ov(null);__vox.G.state='play';window.G=__vox.G;window.p2=v=>Math.round(v/6);window.SAVE_eq=()=>{__vox.SAVE().eq.weapon='twig';};0"); await pg.evaluate(H + '0')
+        await pg.evaluate("newGame('HEROID',6);ov(null);__vox.G.state='play';window.G=__vox.G;window.p2=v=>Math.round(v/6);window.SAVE_eq=()=>{__vox.SAVE().eq.weapon='twig';};0".replace('HEROID',HERO)); await pg.evaluate(H + '0')
         only = os.environ.get('ONLY', '')
         for n, js in TESTS.items():
             if only and only not in n: continue
