@@ -4699,7 +4699,7 @@ LF.post=d=>{const L=G.lf;if(!L||G.state!=='play')return;const p=G.p,th=LF.th();l
    if(dd.t>=T){dd.state='open';LF.stampDoor(dd,false);if(dd.kind==='seal')dd.I.s=0;if(dd.onOpen)dd.onOpen();}}
   else if(dd.state==='closing'){dd.t+=d;dd.I.rise=Math.min(1,dd.t/.35);dd.I.open=0;if(dd.t>=.35){dd.state='closed';LF.stampDoor(dd,true);LF.unstick();shake(.6);burst(dd.x,dd.y+2,dd.z,[1,.42,.85],18,50,1.4,40);}}
   else if(dd.state==='closed'){
-   if(dd.kind==='key'&&dist<16){if(L.inv.dkey>0){prompt='Unlock the door';if(IN.talkP){act=()=>{L.inv.dkey--;LF.openDoor(dd);LF.trk(true);};}}else if(!dd.hint&&dist<12){dd.hint=1;LF.say('Locked. Find a door key somewhere in this area.',2.2);}}
+   if(dd.kind==='key'&&dist<16){const ck=L.inv.dkey<=0&&G.lvl===6&&G.keys>0;/* older saves hold a chest key instead of the door key */if(L.inv.dkey>0||ck){prompt='Unlock the door';if(IN.talkP){act=()=>{if(ck){G.keys--;hudKeys();}else L.inv.dkey--;LF.openDoor(dd);LF.trk(true);};}}else if(!dd.hint&&dist<12){dd.hint=1;LF.say('Locked. Find a door key somewhere in this area.',2.2);}}
    if(dd.kind==='seal'&&dd.gl&&dd.gl.every(e=>e.dead)){LF.openDoor(dd);LF.say('The monster seal shatters!',1.6);}
    if(dd.openAt&&G.time>=dd.openAt){dd.openAt=0;LF.openDoor(dd);}
    if(dd.kind==='sun'&&dist<26){if(L.inv.seal>(dd.I.seals||0)){dd.sealT=(dd.sealT||0)+d;if(dd.sealT>.7){dd.sealT=0;dd.I.seals=(dd.I.seals||0)+1;tone(500+dd.I.seals*160,0,.4,'triangle',.05,1.5);shake(.5);burst(dd.x+[-9,0,9][dd.I.seals-1],dd.y+26,dd.z+3,[1,.85,.3],20,40,1.3,0);if(dd.I.seals>=3){LF.say('The Sun Gate awakens!',2.4);dd.openAt=G.time+.9;}}}
@@ -4911,7 +4911,7 @@ LF.defs[6]=()=>({
  pads:[{c:[68,200],to:[74,206,16],T:1.2,hgt:30}],
  crumbs:[{y:16,cells:[[76,213],[76,214],[76,215],[76,216],[76,217],[76,218]]}],
  plats:[{a:[76,221,16-1/6],b:[76,224,16-1/6],T:5}],
- lockins:[{id:'li_e',c:[62,140],R:6,doors:['li_in','li_out'],waves:[['yeti','ibat','ibat'],['yeti','ibat','owl','ibat'],['yeti','yeti','ibat','ibat']],reward:'rare',key:true,elite:true,title:'Lock-in! The seals slam shut. Survive the yetis!'}],
+ lockins:[{id:'li_e',c:[62,140],R:6,doors:['li_in','li_out'],waves:[['yeti','ibat','ibat'],['yeti','ibat','owl','ibat'],['yeti','yeti','ibat','ibat']],reward:'rare',item:'dkey',elite:true,title:'Lock-in! The seals slam shut. Survive the yetis!'}],
  rooms:[{x0:17,x1:22,z0:134,z1:139,y:11}],
  cracks:[{cells:[[23,136],[23,137]],y:11,cap:2}],
  chests:[{c:[19,136],tier:'rare',bp:true,ry:PI/2},{c:[4,233],tier:'rare',bp:true,ry:PI/2},{c:[8,86],tier:'rare',ry:PI/2}],
