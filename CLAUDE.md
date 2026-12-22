@@ -131,7 +131,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 
 ### Loading screen and world flyover
 - `#boot` (stage.js) + `BOOT` (momo.js) is only an overlay (title, real progress bar, tips, "Press any key"); the animation behind it is the
-  3D world tour (`js/tour.js`). Startup `runSteps` builds the tour terrain first (`buildTourG`), so the flyover starts at once, then the model
+  3D world tour (`js/tour.js`). Startup `runSteps` builds the tour grid and first chunks first (`buildTourG`, `TOUR.primeG`), so the flyover starts at once, then the model
   generators (`buildAllG`, `extraModelsG`, `frostModelsG`; `buildAll()` etc. still exist as plain wrappers), then `TOUR.finish()` places the
   tour's landmarks and creatures. frame() calls `tourTick`/`tourOff` and draws the tour even before `built`.
 - `loadWorld(lvl,then)`: the overlay with the tour locked to that world's biome (`TOUR.lock`), shown at least ~1.8 s, while `levelSteps(lvl)`
@@ -141,18 +141,24 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Under Playwright (`navigator.webdriver`) the overlay, tour terrain, world loader and flyover are skipped so tests stay synchronous;
   set `window.__bootTest=1` in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
 
-### World tour (start card background)
-- `js/tour.js` (loaded before momo.js on both pages): a long voxel strip of ten biomes — the six worlds plus the future Volcano Forge,
-  Sky Islands, Sunken Reef and Haunted Grove (`BIO`), 72 voxels per biome, 4 world units per voxel, 32×32 tiles. `buildTourG(api,{terrain})`
-  runs as a boot step (terrain only in the game page, and not under Playwright unless `__bootTest`); it also registers the future-world models
-  (`tr_forge`, `tr_airship`, `tr_coral`, `tr_ruin`, `tr_grave`, creatures `tr_imp`, `tr_ray`, `tr_jelly`, `tr_ghost`, `tr_wisp`; kind `tour`,
-  animated by `TOUR_POSE`; Lineup row "Future worlds").
-- While the loading overlay is up or `G.state==='start'`, frame() calls `tourTick` → `TOUR.step` (camera path, creatures, biome light `LIGHT.tour`, sky gradient on the stage, particles,
-  `#tourfade` at the loop seam, `#tourname` caption) and frame() draws `TOUR.list` instead of `insts`; the stage gets class `tour`
-  (HUD hidden, start card lighter). Leaving the start state restores light and background.
+### World tour (loading animation and start card background)
+- `js/tour.js` (loaded before momo.js on both pages): a strip of ten biomes (`BIO`: the six worlds plus the future Volcano Forge, Sky Islands,
+  Sunken Reef, Haunted Grove), 50×500 blocks, 50 per biome. It is a **real block world drawn by the levels' own code**: `buildWorld` fills a
+  block grid (`CEL` surface per biome, path at height `PH`), and `buildChunkG` / `blockVox` / `treeVox` / `roughChunk` draw it.
+  `within(ST,theme,f)` (momo.js) lends the builder the tour's grid and theme for one step and then restores the level's globals.
+- Future-world blocks 40–50 are in `TOUR_BLOCK` (40 basalt, 41 cracked basalt, 42 reef sand, 43 reef rock, 44/45 grove grass/soil, 46 cloud, 47 ash path,
+  48 waterfall, 49 grove cobbles, 50 flowing lava), their plants (kinds -50…-55) in `TOUR_TREE`. Landmark/creature positions are in `layout()`.
+- Chunks are big (~100k vertices), so only those around the camera exist: `T.stream` builds nearest first in small time slices, frees the ones behind;
+  the camera slows down if terrain is not ready; `T.primeG` builds the first stretch as a loading step; `T.free` drops everything when the tour ends.
+  `TOUR.go(lock)` restarts the flight for one biome (0–9) or all (-1).
+- Future-world models (`tr_*`, kind `tour`, animated by `TOUR_POSE`, Lineup row "Future worlds") are built by `tourModelsG`.
+- While the loading overlay is up or `G.state==='start'`, frame() calls `tourTick` → `TOUR.step` and draws `TOUR.list` instead of `insts`; the stage
+  gets class `tour`. Leaving restores light, background and camera.
+- `tools/tour_shots.py` – a screenshot of each biome (`BI=0,3`, `POS=.35`).
 
 ### Rendering & settings
-- WebGL renderer with a software fallback (`SOFT`). Particles are drawn in one batch (`ptBatch`).
+- WebGL renderer with a software fallback (`SOFT`). `meshG` is the GL mesher and `buildChunkG` the chunk builder; both are generators (use `mesh`/`buildChunk`
+  to run them in one go). Blocks buried two or more deep (`buried`) are filled plainly. Particles are drawn in one batch (`ptBatch`).
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,
   fireflies, single-colour water). Settings object `SET` (music, volumes, shake, panels) saved in localStorage
   (`momo3d-set`, `momo3d-gfx`). Esc opens the pause/settings box. There is no lighting setting in the game; each level picks sun or torch.

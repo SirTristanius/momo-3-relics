@@ -28,7 +28,28 @@ function recol(v,f){for(let i=0;i<v.a.length;i++)if(v.a[i]){const x=v.x0+i%v.w,y
 
 /* ================= meshing ================= */
 const DIRS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],AOF=[.42,.62,.82,1];
-function mesh(v,noise=.08,soft,lim,noDown){const out=[];const A=v.a,{w,h}=v;
+// GL mesher: 6 vertices × 11 floats per visible voxel face (position, normal, colour, ao, glow). A generator, so big chunks can be built in
+// small time slices; `mask` = bits of DIRS faces to leave out. The software renderer keeps its own compact format (meshSoft).
+function* meshG(v,noise,lim,mask){const A=v.a,{w,h}=v,wh=w*h,X0=v.x0,Y0=v.y0,Z0=v.z0,X1=v.x1,Y1=v.y1,Z1=v.z1,ST=[1,w,wh],q=[0,0,0],co=new Float64Array(12),ao=[0,0,0,0];
+ let buf=new Float32Array(8192),n=0;const lx0=lim?Math.max(X0,lim[0]):X0,lx1=lim?Math.min(X1,lim[1]):X1,lz0=lim?Math.max(Z0,lim[2]):Z0,lz1=lim?Math.min(Z1,lim[3]):Z1;
+ for(let z=lz0;z<=lz1;z++){for(let y=Y0;y<=Y1;y++){let i=(lx0-X0)+(y-Y0)*w+(z-Z0)*wh;for(let x=lx0;x<=lx1;x++,i++){const c=A[i];if(!c)continue;
+  const inn=x>X0&&x<X1&&y>Y0&&y<Y1&&z>Z0&&z<Z1;if(inn&&A[i+1]&&A[i-1]&&A[i+w]&&A[i-w]&&A[i+wh]&&A[i-wh])continue;let r=-1,g=0,b=0,gl=0;
+  for(let f=0;f<6;f++){if(mask>>f&1)continue;const ax=f>>1,s=f&1?0:1,sg=s?1:-1,u=(ax+1)%3,vv=(ax+2)%3,j=i+sg*ST[ax];
+   if(inn?A[j]:get(v,x+(ax===0?sg:0),y+(ax===1?sg:0),z+(ax===2?sg:0)))continue;
+   if(r<0){const nz=1+(((hx(x,y,z)&255)/255)-.5)*2*noise;r=((c>>16)&255)/255*nz;g=((c>>8)&255)/255*nz;b=(c&255)/255*nz;gl=(c>>24)&1;}
+   for(let k=0;k<4;k++){const du=k===1||k===2?1:0,dv=k>1?1:0,su=du?1:-1,sv=dv?1:-1;co[k*3]=x;co[k*3+1]=y;co[k*3+2]=z;co[k*3+ax]+=s;co[k*3+u]+=du;co[k*3+vv]+=dv;let s1,s2,s3;
+    if(inn){const a=j+su*ST[u],b2=sv*ST[vv];s1=A[a]?1:0;s2=A[j+b2]?1:0;s3=A[a+b2]?1:0;}
+    else{q[0]=x;q[1]=y;q[2]=z;q[ax]+=sg;q[u]+=su;s1=get(v,q[0],q[1],q[2])?1:0;q[vv]+=sv;s3=get(v,q[0],q[1],q[2])?1:0;q[u]-=su;s2=get(v,q[0],q[1],q[2])?1:0;}
+    ao[k]=AOF[s1&&s2?0:3-(s1+s2+s3)];}
+   if(n+66>buf.length){const nb=new Float32Array(buf.length*2);nb.set(buf);buf=nb;}
+   const flip=ao[0]+ao[2]<ao[1]+ao[3],nx=ax===0?sg:0,ny=ax===1?sg:0,nz2=ax===2?sg:0;
+   for(let e=0;e<6;e++){const k=flip?ORDB[e]:ORDA[e];buf[n++]=co[k*3];buf[n++]=co[k*3+1];buf[n++]=co[k*3+2];buf[n++]=nx;buf[n++]=ny;buf[n++]=nz2;buf[n++]=r;buf[n++]=g;buf[n++]=b;buf[n++]=ao[k];buf[n++]=gl;}}}}
+  if((z-lz0)%3===2)yield;}
+ return buf.slice(0,n);}
+const ORDA=[0,1,2,0,2,3],ORDB=[1,2,3,1,3,0];
+function runG(g){let r;do r=g.next();while(!r.done);return r.value;}
+function mesh(v,noise=.08,soft,lim,noDown){return soft?meshSoft(v,noise,soft,lim,noDown):runG(meshG(v,noise,lim,noDown?8:0));}
+function meshSoft(v,noise=.08,soft,lim,noDown){const out=[];const A=v.a,{w,h}=v;
  for(let z=v.z0;z<=v.z1;z++)for(let y=v.y0;y<=v.y1;y++)for(let x=v.x0;x<=v.x1;x++){const c=A[(x-v.x0)+(y-v.y0)*w+(z-v.z0)*w*h];if(!c)continue;if(lim&&(x<lim[0]||x>lim[1]||z<lim[2]||z>lim[3]))continue;
   const nz=1+(((hx(x,y,z)&255)/255)-.5)*2*noise,r=((c>>16)&255)/255*nz,g=((c>>8)&255)/255*nz,b=(c&255)/255*nz,gl=(c>>24)&1;
   for(let f=0;f<6;f++){const n=DIRS[f];if(noDown&&n[1]<0)continue;if(get(v,x+n[0],y+n[1],z+n[2]))continue;const ax=f>>1,s=n[ax]>0?1:0,u=(ax+1)%3,vv=(ax+2)%3;const cs=[],ao=[];
@@ -1096,7 +1117,7 @@ const gi=(x,y,z)=>(x<0||y<0||z<0||x>=LW||y>=LH||z>=LL)?-1:x+y*LW+z*LW*LH;
 const fl=(x,z)=>(x<0||z<0||x>=LW||z>=LL)?0:FALL[z*LW+x];
 const gget=(x,y,z)=>{const i=gi(x,y,z);if(i>=0)return GR[i];if(!OUTON||y<0||y>=LH)return 0;return outT(x,y,z);},gset=(x,y,z,t)=>{const i=gi(x,y,z);if(i>=0)GR[i]=t;};
 // 1 grass 2 dirt 3 stone 4 path 5 plank 7 brick 8 hedge 9 water 10 mossy stone 11 wood slab 12 log 13 mine floor 14 cave rock
-const SH=t=>(!t||t===6||t===9||t===15)?0:t===11||t===38?3:t===17?5:6,SOLID=t=>SH(t)>0,KIND={2:'dirt',3:'stone',7:'brick'};
+const SH=t=>(!t||t===6||t===9||t===15||t===48)?0:t===11||t===38?3:t===17?5:6,SOLID=t=>SH(t)>0,KIND={2:'dirt',3:'stone',7:'brick'};
 const ROUTE1=[[30,9,4,9,'town'],[30,22,4,5,''],[21,31,4,4,''],[12,44,5,4,'stairs'],[16,58,5,6,'clear'],[29,65,5,3,'bridge'],[43,71,5,4,''],[48,85,7,4,'stairs'],[40,97,7,7,'clear'],
  [26,104,7,4,''],[13,113,7,3,'bridge'],[10,127,6,4,'stairs'],[21,137,6,8,'lake'],[37,142,6,8,'lake'],[48,154,6,4,''],[45,167,8,4,'stairs'],[31,174,8,3,'bridge'],[22,184,8,5,''],[12,196,9,4,'stairs'],[18,210,9,7,'clear'],[33,214,9,3,'bridge'],[48,222,9,4,''],[45,236,10,4,'stairs'],[30,247,10,11,'arena']];
 const ROUTE2=[[30,9,6,8,'town'],[30,22,6,4,''],[18,30,6,4,''],[10,44,6,3,'rail'],[16,60,6,3,'trestle'],[30,66,6,3,'rail'],[42,73,6,7,'clear'],[48,87,7,4,'stairs'],[40,99,7,4,''],
@@ -1403,8 +1424,12 @@ function blockVox(v,bx,by,bz,t){const x0=bx*BS,y0=by*BS,z0=bz*BS;if(t===30)retur
  if(t===20){box(v,x0+1,y0,z0+1,x0+4,y0+5,z0+4,(X,Y,Z)=>hx(X,Y,Z)%5?'#e8dcc8':'#d0c4ae');return;}
  if(t===12){box(v,x0+1,y0,z0+1,x0+4,y0+5,z0+4,(x,y,z)=>{const top=!gget(bx,by+1,bz)&&y===y0+5;return top?((x-x0-2.5)**2+(z-z0-2.5)**2<2?'#c8904a':'#a8743f'):hx(x,y,z)%3?'#6a4226':'#5a3a1a';});return;}
  if(t===8){box(v,x0,y0,z0,x0+5,y0+5,z0+5,(x,y,z)=>{const h=hx(x,y,z)%100;return h<4?'#ff9ec4':h<30?'#3f8a3a':h<45?'#6fd05a':'#4fa844';});return;}
- if(KIND[t])return block(v,x0,y0,z0,KIND[t],TH0);}
+ if(KIND[t])return block(v,x0,y0,z0,KIND[t],TH0);
+ if(t>=40&&window.TOUR_BLOCK)TOUR_BLOCK(v,bx,by,bz,t,x0,y0,z0,TENV);}
+// helpers for the blocks and plants of the world tour (js/tour.js)
+const TENV={put,box,ball,hx,sn,gget,water:()=>WATER};
 function treeVox(v,x,y,z,k){
+ if(k<=-50){if(window.TOUR_TREE)TOUR_TREE(v,x,y,z,k,TENV);return;}
  if(k<=-40&&k>=-44){frostTree(v,x,y,z,k);return;}
  if(k<=-30&&k>=-33){
   if(k===-30){const H=10+hx(x,z,1)%8,rib=(dx,dz)=>(dx+dz+40)%2?'#3e8a3a':'#58a84a';for(let q=0;q<H;q++)for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(Math.abs(dx)+Math.abs(dz)>1)continue;put(v,x+dx,y+q,z+dz,q===H-1&&!dx&&!dz?'#ff7aa8':rib(dx,dz));if((q+dx)%4===0&&(dx||dz))put(v,x+dx*2,y+q,z+dz*2,'#f4f0d8');}
@@ -1456,7 +1481,7 @@ const L=AU?[['#ffb84a','#ff8a3c','#e0602a'],['#e0603a','#c8402a','#a8302a'],['#f
 let CHUNKS=[],CHQ=[];const CB=10;
 // ===== natural rock: break up flat faces and straight edges so walls, pits and mazes do not look built =====
 // Visual only (voxels inside the chunk mesh); collision stays on the block grid. Never in Petal Meadow / the glade.
-const ROCKT=new Set([2,3,10,13,14,16,19,21,22,24,25,26,31,33,34]);
+const ROCKT=new Set([2,3,10,13,14,16,19,21,22,24,25,26,31,33,34,40,41,42,43]);
 const rnz=(a,b,c,s)=>{const A=a/s,B=b/s,fa=Math.floor(A),fb=Math.floor(B),ta=A-fa,tb=B-fb,h=(i,j)=>(hx(i,j,c)%1000)/1000,l=(p,q,t)=>p+(q-p)*(t*t*(3-2*t));
  return l(l(h(fa,fb),h(fa+1,fb),ta),l(h(fa,fb+1),h(fa+1,fb+1),ta),tb);};
 function roughChunk(v,bx0,bz0,bx1,bz1){if(THEME==='meadow')return;
@@ -1515,12 +1540,19 @@ function roughTerrain(){if(THEME==='meadow'||!CELL)return;const {keep,k}=natKeep
   const n=rnz(x,z,77,2.6),add=(hx(x,z,91)%41===0?3:0)+(n>.7?2:n>.5?1:0);if(!add)continue;const body=gget(x,top-1,z)||tt;
   for(let a=1;a<=add&&top+a<LH;a++){gset(x,top+a-1,z,body);gset(x,top+a,z,tt);}}}
 function initChunks(){CHUNKS=[];CHQ=[];for(let bz=-EXT;bz<LL+EXT;bz+=CB)for(let bx=-EXT;bx<LW+EXT;bx+=CB)CHQ.push({bx,bz,cx:(bx+CB/2)*BS,cz:(bz+CB/2)*BS,built:false});}
-function upMesh(v,lim,noDown){const nz=noDown&&GQ==='low'?0:.1;if(SOFT){const q=mesh(v,nz,1,lim,noDown);return {q,nq:q.length/21};}const d=mesh(v,nz,0,lim,noDown);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return {b,n:d.length/11};}
-function buildChunk(c){const bx0=c.bx,bz0=c.bz,bx1=Math.min(LW+EXT,bx0+CB)-1,bz1=Math.min(LL+EXT,bz0+CB)-1,P=10,mine=THEME==='mine';
- const bounds=[bx0*BS-P,-46,bz0*BS-P,(bx1+1)*BS+P,LH*BS+24,(bz1+1)*BS+P],v=V(...bounds);let hasW=false;
- WATER=[V(...bounds),V(...bounds),V(...bounds)];
- for(let z=bz0-2;z<=bz1+2;z++)for(let y=0;y<LH;y++)for(let x=bx0-2;x<=bx1+2;x++){const t=gget(x,y,z);if(t){blockVox(v,x,y,z,t);if(t===9||t===15)hasW=true;}}
- roughChunk(v,bx0-2,bz0-2,bx1+2,bz1+2);
+function* upMeshG(v,lim,noDown,mask=0){const nz=noDown&&GQ==='low'?0:.1;if(SOFT){const q=meshSoft(v,nz,1,lim,noDown);return {q,nq:q.length/21};}const d=yield* meshG(v,nz,lim,mask|(noDown?8:0));const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return {b,n:d.length/11};}
+function upMesh(v,lim,noDown){return runG(upMeshG(v,lim,noDown));}
+// blocks two or more deep inside solid ground: nothing of them can ever show, so they are filled plainly instead of voxel by voxel
+const FULLT=new Set([1,2,3,10,13,14,16,19,21,22,25,26,33,34,40,41,43,45]),D6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const encl=(x,y,z)=>{for(const [a,b,c] of D6)if(!FULLT.has(gget(x+a,y+b,z+c)))return false;return true;},buried=(x,y,z)=>{if(x<-EXT||z<-EXT||x>=LW+EXT||z>=LL+EXT||!encl(x,y,z))return false;for(const [a,b,c] of D6)if(!encl(x+a,y+b,z+c))return false;return true;};
+function fillB(v,x0,y0,z0){for(let z=z0;z<z0+BS;z++)for(let y=y0;y<y0+BS;y++)for(let x=x0;x<x0+BS;x++){const i=ix(v,x,y,z);if(i>=0)v.a[i]=33554432;}}
+// one chunk of the world, in small steps (yield) so it can be spread over several frames; mask = face directions to leave out
+function* buildChunkG(c,mask=0){const bx0=c.bx,bz0=c.bz,bx1=Math.min(LW+EXT,bx0+CB)-1,bz1=Math.min(LL+EXT,bz0+CB)-1,P=10,mine=THEME==='mine';
+ const bounds=[bx0*BS-P,EXT?-46:-2,bz0*BS-P,(bx1+1)*BS+P,LH*BS+24,(bz1+1)*BS+P],v=V(...bounds);let hasW=false,wet=!!((G.spouts&&G.spouts.length)||(G.lspouts&&G.lspouts.length));
+ for(let z=bz0-2;z<=bz1+2&&!wet;z++)for(let y=0;y<LH&&!wet;y++)for(let x=bx0-2;x<=bx1+2;x++){const t=gget(x,y,z);if(t===9||t===15||t===17||t===48){wet=true;break;}}
+ yield;WATER=[0,1,2].map(()=>wet?V(...bounds):V(0,0,0,0,0,0));yield;
+ for(let z=bz0-2;z<=bz1+2;z++){for(let y=0;y<LH;y++)for(let x=bx0-2;x<=bx1+2;x++){const t=gget(x,y,z);if(!t)continue;if(FULLT.has(t)&&buried(x,y,z)){fillB(v,x*BS,y*BS,z*BS);continue;}blockVox(v,x,y,z,t);if(t===9||t===15||t===48)hasW=true;}yield;}
+ roughChunk(v,bx0-2,bz0-2,bx1+2,bz1+2);yield;
  for(let z=bz0;z<=bz1;z++)for(let x=bx0;x<=bx1;x++){
   for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(!t)continue;const top=y*BS+(t===11?3:6),x0=x*BS,z0=z*BS;
    if((t===1)&&!gget(x,y+1,z)){
@@ -1550,6 +1582,7 @@ function buildChunk(c){const bx0=c.bx,bz0=c.bz,bx1=Math.min(LW+EXT,bx0+CB)-1,bz1
   if(SOLID(gget(x,0,z))&&!fl(x,z)){let edge=false;for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]])if(!SOLID(gget(x+dx,0,z+dz))&&!fl(x+dx,(z+dz)))edge=true;
    if(edge){const L=4+hx(x,z,11)%10,cx=x*BS+2.5,cz=z*BS+2.5;for(let k=0;k<L;k++){const w=Math.max(0,Math.round((1-k/L)*3));box(v,cx-w,-1-k,cz-w,cx+w-1+(w?0:1),-1-k,cz+w-1+(w?0:1),k>L*.6?'#6e6878':hx(x,k,z)%4?'#8a8496':'#7a4426');}
     const rl=4+hx(z,x,3)%14;for(let k=0;k<rl;k++)put(v,x*BS+hx(x,z,13)%6,-1-k,z*BS+hx(z,x,14)%6,hx(x,z,15)%2?'#5a3a1a':'#4fa844');}}}
+ yield;
  for(const [tx,ty,tz,k] of TREES)if(tx>=bx0*BS-16&&tx<=(bx1+1)*BS+16&&tz>=bz0*BS-16&&tz<=(bz1+1)*BS+16)treeVox(v,tx,ty,tz,k);
  for(const [rx,ry,rz,c] of RAILS)if(rx>=bounds[0]&&rx<=bounds[3]&&rz>=bounds[2]&&rz<=bounds[5])put(v,rx,ry,rz,c);
  for(const [ax,az,bx,bz,by] of BEAMS){const mx=(ax+bx)/2,mz=(az+bz)/2;if(mx>=bounds[0]&&mx<=bounds[3]&&mz>=bounds[2]&&mz<=bounds[5]){for(let k=1;k<=3;k++)put(v,mx,by-k,mz,'#3a3446');box(v,mx-1,by-6,mz-1,mx+1,by-4,mz+1,(X,Y,Z)=>Y===by-4||Y===by-6?'#2a2430':'#ffc05a',1);}
@@ -1559,10 +1592,11 @@ function buildChunk(c){const bx0=c.bx,bz0=c.bz,bx1=Math.min(LW+EXT,bx0+CB)-1,bz1
  for(const [sx,sz] of G.lspouts||[]){if(THEME!=='mine'||sx<bx0-1||sx>bx1+1||sz<bz0-1||sz>bz1+1)continue;let top=0;for(let y=LH-1;y>=0;y--)if(SOLID(gget(sx,y,sz))){top=(y+1)*BS;break;}hasW=true;
   for(let f=0;f<3;f++)for(let y=top;y>=10;y--)for(let k=0;k<4;k++)for(let j=0;j<4;j++){if(k&&k<3&&j&&j<3)continue;const h=hx(y+f*3,k,j)%100;put(WATER[f],sx*BS+1+k,y,sz*BS+1+j,h<15?'#fff3a0':h<55?'#ffa030':'#ff5a14',1);}}
  const lim=[bx0===-EXT?bx0*BS-P:bx0*BS,bx1===LW+EXT-1?(bx1+1)*BS+P:(bx1+1)*BS-1,bz0===-EXT?bz0*BS-P:bz0*BS,bz1===LL+EXT-1?(bz1+1)*BS+P:(bz1+1)*BS-1];
- const mh=upMesh(v,lim);c.built=true;const I={m:{parts:[{n:'c',mesh:mh,alt:null,piv:[0,0,0],par:-1}],kind:'chunk',h:0,lights:[],id:'chunk'},x:0,y:0,z:0,ry:0,anim:'',t:0,s:1,stat:1,cx:c.cx,cz:c.cz};
+ yield;const mh=yield* upMeshG(v,lim,false,mask);c.built=true;const I={m:{parts:[{n:'c',mesh:mh,alt:null,piv:[0,0,0],par:-1}],kind:'chunk',h:0,lights:[],id:'chunk'},x:0,y:0,z:0,ry:0,anim:'',t:0,s:1,stat:1,cx:c.cx,cz:c.cz};
  c.I=I;c.W=null;CHUNKS.push(I);if(G.insts)G.insts.unshift(I);
- if(hasW){const wf=WATER.map(w=>upMesh(w,lim,true));const W={m:{parts:[{n:'w',mesh:wf[0],alt:null,piv:[0,0,0],par:-1}],kind:'chunk',h:0,lights:[],id:'water'},x:0,y:0,z:0,ry:0,anim:'',t:0,s:1,stat:1,cx:c.cx,cz:c.cz,wf};c.W=W;CHUNKS.push(W);if(G.insts)G.insts.unshift(W);}
+ if(hasW){const wf=[];for(const w of WATER){wf.push(yield* upMeshG(w,lim,true,mask));yield;}const W={m:{parts:[{n:'w',mesh:wf[0],alt:null,piv:[0,0,0],par:-1}],kind:'chunk',h:0,lights:[],id:'water'},x:0,y:0,z:0,ry:0,anim:'',t:0,s:1,stat:1,cx:c.cx,cz:c.cz,wf};c.W=W;CHUNKS.push(W);if(G.insts)G.insts.unshift(W);}
  WATER=null;return I;}
+function buildChunk(c){return runG(buildChunkG(c));}
 function rebuildAt(x0,z0,x1,z1){for(const c of CHQ){if(!c.built||c.bx>x1+2||c.bx+CB<x0-2||c.bz>z1+2||c.bz+CB<z0-2)continue;const old=[c.I,c.W].filter(Boolean);CHUNKS=CHUNKS.filter(I=>!old.includes(I));G.insts=G.insts.filter(I=>!old.includes(I));c.built=false;buildChunk(c);}insts=G.insts;}
 function buildNear(x,z,R,max){const list=CHQ.filter(c=>!c.built&&Math.hypot(c.cx-x,c.cz-z)<R).sort((a,b)=>Math.hypot(a.cx-x,a.cz-z)-Math.hypot(b.cx-x,b.cz-z));for(let i=0;i<Math.min(max,list.length);i++)buildChunk(list[i]);}
 function waterTop(x,z){const bx=Math.floor(x/BS),bz=Math.floor(z/BS);for(let by=LH-1;by>=0;by--){const t=gget(bx,by,bz);if(t===9)return by*BS+5;if(t)return null;}return null;}
@@ -4930,33 +4964,39 @@ const BOOT=(()=>{
   shown+=(prog-shown)*Math.min(1,dt*8);$('bfill').style.width=(shown*100).toFixed(1)+'%';$('boot').classList.toggle('t3',!!(window.TOUR&&TOUR.on));stage.classList.toggle('booting',on&&!closing);requestAnimationFrame(loop);}
  const el=()=>$('boot');
  let t0=0;function show(m,lvl){t0=performance.now();mode=m;on=true;closing=false;ready=false;prog=0;shown=0;last=0;const b=el();b.className='on'+(m==='world'?' world':'')+(window.TOUR&&TOUR.on?' t3':'');
-  if(window.TOUR){TOUR.lock=m==='world'?lvl-1:-1;if(m==='world')TOUR.t=2.2;}
+  if(window.TOUR&&TOUR.go)TOUR.go(m==='world'?lvl-1:-1);
   $('bsub').textContent=m==='world'?'World '+lvl+' · '+WD[lvl-1].n:'A voxel adventure';$('bfill').style.width='0%';tipI=Math.floor(Math.random()*TIPS.length);$('btip').textContent=TIPS[tipI];requestAnimationFrame(loop);}
  function setProg(p,msg){prog=Math.max(prog,Math.min(1,p));if(msg)$('bmsg').textContent=msg;}
- function hide(){const b=el();closing=true;stage.classList.remove('booting');if(window.TOUR)TOUR.lock=-1;b.classList.add('out');setTimeout(()=>{on=false;closing=false;b.className='';},650);}
- function done(then){prog=1;if(mode==='boot'&&!(navigator.webdriver&&!window.__bootTest)){ready=true;setTimeout(()=>el().classList.add('ready'),250);cb=then;}else{setTimeout(()=>{hide();then&&then();},mode==='world'?Math.max(350,1800-(performance.now()-t0)):0);}}
+ function hide(){const b=el();closing=true;stage.classList.remove('booting');b.classList.add('out');setTimeout(()=>{on=false;closing=false;b.className='';},650);}
+ function done(then){prog=1;if(mode==='boot'&&!(navigator.webdriver&&!window.__bootTest)){ready=true;setTimeout(()=>el().classList.add('ready'),250);cb=then;}else{setTimeout(()=>{hide();then&&then();},mode==='world'?Math.max(350,1800-(performance.now()-Math.max(t0,window.TOUR&&TOUR.bornAt||0))):0);}}
  const go=e=>{if(!on||!ready)return;e.preventDefault();e.stopPropagation();ready=false;try{sfx('fanfare');}catch(_){}hide();const f=cb;cb=null;f&&f();};
  addEventListener('keydown',go,true);addEventListener('pointerdown',go,true);
  return {show,setProg,done,hide,WD,get on(){return on;},get active(){return on&&!closing;}};})();
-// the 3D world tour runs behind the loading screen and the start card
-function tourTick(dt){if(!TOUR.on){TOUR.on=1;TOUR.prevLight=light;stage.classList.add('tour');}const R=TOUR.step(dt,cam,G);if(!R)return;LIGHT.tour=R.light;light='tour';
+// the 3D world tour runs behind the loading screen and the start card. Its world is built by the levels' own chunk builder: within() lends the
+// builder the tour's block grid for one step and then hands the level's state back, so both can be built side by side.
+const TW={OUTON:false,EXT:0,AR:null,CELL:null,SHAFT:null,BEAMS:[],CHUNKS:[],WATER:null};
+function within(ST,theme,f){const o=[LW,LL,LH,EXT,OUTON,GR,FALL,THEME,TREES,RAILS,BEAMS,LILY,AR,CELL,SHAFT,CHUNKS,WATER,G.insts,G.spouts,G.lspouts];
+ LW=ST.W;LL=ST.LEN;LH=ST.LH;EXT=0;OUTON=false;GR=ST.GR;FALL=ST.FALL;THEME=theme;TREES=ST.TREES;RAILS=ST.RAILS;BEAMS=TW.BEAMS;LILY=ST.LILY;AR=null;CELL=null;SHAFT=null;CHUNKS=[];WATER=TW.WATER;G.insts=null;G.spouts=null;G.lspouts=null;
+ try{f();}finally{TW.WATER=WATER;[LW,LL,LH,EXT,OUTON,GR,FALL,THEME,TREES,RAILS,BEAMS,LILY,AR,CELL,SHAFT,CHUNKS,WATER,G.insts,G.spouts,G.lspouts]=o;}}
+function freeChunk(c){for(const m of [c.I&&c.I.m.parts[0].mesh,...(c.W?c.W.wf:[])])if(m&&m.b&&gl)gl.deleteBuffer(m.b);}
+function tourTick(dt){if(!TOUR.on){TOUR.on=1;TOUR.prevLight=light;stage.classList.add('tour');}const R=TOUR.step(dt,cam,G,BOOT.active?40:24);if(!R)return;LIGHT.tour=R.light;light='tour';
  if(TOUR.bg!==R.bg){TOUR.bg=R.bg;stage.style.background=R.bg;}const tf=$('tourfade');if(tf)tf.style.opacity=R.fade.toFixed(2);
  const tn=$('tourname');if(tn&&TOUR.nm!==R.name){TOUR.nm=R.name;tn.innerHTML=(R.future?'<i>Coming soon</i>':'<i>World tour</i>')+R.name;tn.classList.remove('in');void tn.offsetWidth;tn.classList.add('in');}
  stepFx(dt);}
-function tourOff(){TOUR.on=0;stage.classList.remove('tour');stage.style.background='';TOUR.bg=null;TOUR.nm=null;if(light==='tour')light=TOUR.prevLight||'sun';const tf=$('tourfade');if(tf)tf.style.opacity=0;const tn=$('tourname');if(tn)tn.classList.remove('in');G.pt=[];
+function tourOff(){TOUR.on=0;TOUR.free();stage.classList.remove('tour');stage.style.background='';TOUR.bg=null;TOUR.nm=null;if(light==='tour')light=TOUR.prevLight||'sun';const tf=$('tourfade');if(tf)tf.style.opacity=0;const tn=$('tourname');if(tn)tn.classList.remove('in');G.pt=[];
  cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=170;if(G.p)cam.tgt=[G.p.x,G.p.y+8,G.p.z];}
 window.__vox.BOOT=BOOT;window.__vox.fly=()=>G.fly;
 // run a list of build steps in small time slices so the loading screen keeps animating; generator steps report progress per yield
 function runSteps(steps,onP,done){const tot=steps.reduce((a,s)=>a+s.w,0);let i=0,it=null,k=0,acc=0;
- const tick=()=>{const t0=performance.now();try{while(i<steps.length&&performance.now()-t0<34){const s=steps[i];
+ let end=performance.now();const tick=()=>{const t0=performance.now(),slice=Math.max(34,Math.min(300,t0-end));try{while(i<steps.length&&performance.now()-t0<slice){const s=steps[i];
    if(s.gen){if(!it){it=s.f();k=0;}const r=it.next();k++;if(r.done){it=null;acc+=s.w;i++;}else onP((acc+s.w*Math.min(.98,k/(s.n||20)))/tot,s.msg);}
    else{s.f();acc+=s.w;i++;}onP(acc/tot,steps[i]&&steps[i].msg);}}catch(err){console.error(err);$('bmsg').textContent='Something went wrong: '+err;return;}
-  if(i<steps.length)setTimeout(tick,0);else done();};setTimeout(tick,0);}
+  end=performance.now();if(i<steps.length)setTimeout(tick,0);else done();};setTimeout(tick,0);}
 function levelSteps(n){return [{f:()=>{LVL=n;ROUTE=[ROUTE0,ROUTE1,ROUTE2,ROUTE3,ROUTE4,ROUTE5,ROUTE6][n];THEME=['meadow','meadow','mine','thorn','crystal','dunes','frost'][n];LL=[112,292,300,290,480,312,354][n];LW=n===5?92:n===2?96:n===6?82:60;OUTON=false;OUTH=new Map();GR=new Uint8Array(LW*LH*LL);FALL=new Uint8Array(LW*LL);},w:.2,msg:'Unrolling the map…'},
  {f:buildLevel,w:2,msg:'Raising the terrain…'},{f:()=>{if(LF)LF.build();},w:1,msg:'Hiding doors and treasure…'},{f:roughTerrain,w:1,msg:'Weathering the rock…'},{f:erodeEdges,w:1.5,msg:'Eroding the cliffs…'},{f:initChunks,w:.2,msg:'Waking the monsters…'}];}
 // load a world behind the loading screen (that world's panorama), then run `then`
 function loadWorld(lvl,then){if(!(lvl>0)||(navigator.webdriver&&!window.__bootTest)){then();return;}BOOT.show('world',lvl);
- runSteps([...levelSteps(lvl),{f:()=>{LF.dirty=0;then();},w:3,msg:'Waking the monsters…'}],p=>BOOT.setProg(p),()=>BOOT.done(()=>startFly()));
+ runSteps([...(window.TOUR&&TOUR.tilesReady?[{f:()=>TOUR.primeG(),gen:1,n:90,w:1.5,msg:'Unrolling the map…'}]:[]),...levelSteps(lvl),{f:()=>{LF.dirty=0;then();},w:3,msg:'Waking the monsters…'}],p=>BOOT.setProg(p),()=>BOOT.done(()=>startFly()));
  BOOT.setProg(0,'Unrolling the map…');}
 // ===== World flyover: the camera sweeps along the route from the village to the boss arena, with the world's title card =====
 const FLYTAG=['','Where the journey begins','Deep under the mountain','Mind the bog wyrm','Everything glitters, nothing is safe','The sand never sleeps','Climb to the summit'];
@@ -4984,9 +5024,9 @@ addEventListener('keydown',e=>{if(G.state==='fly'&&G.fly&&e.key!=='Escape'){G.fl
 addEventListener('pointerdown',e=>{if(G.state==='fly'&&G.fly)G.fly.skip=1;},true);
 requestAnimationFrame(frame);
 BOOT.show('boot');BOOT.setProg(0,'Stacking blocks…');
-const TAPI={V,put,get,box,part,model,reg,MODELS,ball,xtalV},TTER=APP==='game'&&!(navigator.webdriver&&!window.__bootTest);
-runSteps([{f:()=>window.buildTourG?buildTourG(TAPI,{terrain:TTER}):[][Symbol.iterator](),gen:1,n:120,w:1.4,msg:'Mapping the realm…'},
- {f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},
+const TAPI={V,put,get,box,part,model,reg,MODELS,ball,xtalV,chunkG:buildChunkG,within,freeChunk},TTER=APP==='game'&&!(navigator.webdriver&&!window.__bootTest);
+runSteps([...(TTER?[{f:()=>buildTourG(TAPI),gen:1,n:2,w:.3,msg:'Mapping the realm…'},{f:()=>TOUR.primeG(),gen:1,n:90,w:1,msg:'Stacking blocks…'}]:[]),
+ {f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},{f:()=>window.tourModelsG?tourModelsG(TAPI):[][Symbol.iterator](),gen:1,n:11,w:.3,msg:'Dreaming of new worlds…'},
  {f:()=>{if(window.TOUR&&TOUR.finish)TOUR.finish();},w:.2,msg:'Placing the landmarks…'},{f:()=>setMode(APP==='viewer'?'diorama':'play'),w:.4,msg:'Planting the meadow…'}],
  (p,msg)=>BOOT.setProg(p,msg),()=>{window.__vox.ready=1;BOOT.setProg(1,APP==='viewer'?'Ready':'Ready!');BOOT.done(()=>{});});
 }
