@@ -173,6 +173,12 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   bosses `boss1..6` (three layers by phase/health) and mini bosses `mini2/4/5/6`. Songs are written as scale degrees; `u`=2 steps per token, `bar` 16 or 12.
   A song's sections must be as long as their `prog`. `hot` drums play while foes are near, villages play without drums. `LOUD` balances the songs.
 - `AMB`: wind plus random events per place. `F`: effects; `LEVEL` sets the volume per kind (step, swing, hit, die, roar, amb).
+- Instruments: `ks` = plucked strings (Karplus-Strong, cached per note), the rest oscillators. `open()` gives a song its stage: one bus per part (`STAGE` pan), chorus for pads,
+  ping-pong echo. `step()` varies each round: harmony voice, bass runs, fills in the last bar of a section, swells, small timing/loudness changes; `o.ult` adds the ultimate layer,
+  boss phase 3 is two semitones higher (`T.tr`, also used by `scale`). Master: limiter → soft ceiling → `mood()` filter (pause, last heart) → `duck()` (big effects push the music back).
+- **Never make a plain beep.** The game's `tone()` goes through `cue()`, which turns it into a designed voice (triangle = bell in the song's key, sawtooth = growl, square = click or crack, sine = blob).
+  Important events get their own entry in `F`. `sndAt(x,z)` places the next sounds on the screen (set for every enemy in `stepEnemies`; call `sndAt()` to reset). `VOICE` = idle noises of creatures.
+- `tools/sound_live.py` plays the real game with sound and measures the output.
 - `sndTick` (every frame) picks song, ambience and echo from the place (`sndPlace`) and boss (`sndBoss`), and derives steps, jumps, landings, swings,
   chests, checkpoints and falls from changes in the player's state. Ground → `SURF` (block type), enemy → `EHIT`/`EDIE`, boss voice → `EROAR`.
   **New enemy, boss, ground block or world: add it to these tables.** No compressor on effects: Chrome's eats short sounds.
