@@ -205,6 +205,10 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - `BK.tick`: retry point where the player stood before the fight, short intro on a retry (`BK.seen`), hearts at 66 % and 33 %, meter in the HUD.
   `BK.finish`: slow motion, gems by rank (S = no hit, A ≤ 2, B ≤ 4, C) and the result card; bests in `SAVE.best`. `BK.respawn` resets every boss.
 - Moves added: Queen Gloop `bounce`/`spit`/`slide` and three phases (`stepQueen` in the kit), Mossjaw `arc`, Matriarch `swoop`, Prismarch `whirl`/`clap` and drifting, Sirocco `rush`.
+- Ultimates (`ULT`, helpers `UL`): one named attack per boss that fills the arena, from ~36 % health (mini bosses 42 %), again every 24 s; `f(e,u,d,S)` runs
+  each frame, `h` is the hint in the banner `#ultb`, afterwards the boss is worn out (stunned). Other foes freeze meanwhile. **A new boss needs an `ULT` entry**, and
+  `tools/ult_fair.py` (a bot that dodges by walking and jumping only) should take 0–1 hits, 2 at most.
+- Perfect dodge (`BK.dodge`/`BK.danger`): a roll started just before a hit = slow motion and +28 % break meter. The camera keeps boss and hero in view.
 - `tools/boss_fights.py` simulates every fight including a knock-out and the retry.
 
 ### Bosses (selection)
