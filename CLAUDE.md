@@ -62,14 +62,25 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Nothing should look built unless it is a building: keep new walls, mazes and pits natural.
 
 ### Frostbite Peaks (world 6, THEME `frost`)
-- `ROUTE6`/`BRANCHES[6]`: village Snowhollow → pines → switchbacks → frozen lake (`icelake`) → gorge → ranger camp hub → key door `camp`
-  → rope bridges → ice chute (`chute`) → glacier → switchbacks → Frost Gate → summit arena. Terrain is `frostCell` (called from `buildLevel`).
+- Everything specific to the level sits in one block of `js/momo.js` between `===== FROSTBITE PEAKS =====` and `===== end of Frostbite Peaks =====`
+  (`ROUTE6`, `BR6`, `frostCell`, and the object `FR`, also `window.FR`). The level is 96×476 and uses `LH`=34 (all other levels 22).
+- Journey: Snowhollow → pine ridge → sled run (`sled`, crevasses `FR.GAPS`) → frozen lake (beacon 1 to the west) → frozen falls (zigzag cascades) →
+  ice cave (`icecave`, `cavern`; east room `FR.R1` sliding blocks opens gate `g_cave`; west room `FR.R2` light beam opens `g_bea` → beacon 2) →
+  Nils behind a melting wall → Howling Den lock-in (door key) → Frosthold (`FR.FORT`, key door `camp`, yard with frost jets, hot spring to the rampart →
+  beacon 3, melting wall into the hall, Jarl Brumtusk, seal `g_jarl`) → avalanche slope (`aval`, shelter rocks `FR.rocks`) → Frost Gate → arena [46,449].
+- `FR.stamp` (end of `buildLevel`) builds falls, puzzle rooms, fortress and rocks; `FR.keep` rects keep erosion away from them. The camera is fixed and looks
+  towards +x/+z: walls on the −x/−z side must stay low (≤4), walls on the far side may be tall.
+- `FR.def` = `LF.defs[6]`; `FR.setup` (props, sled, puzzles, in `newGame`), `FR.late` (collision boxes, after `LF.spawn`), `FR.post(d,struck)` per frame
+  (cave light mix, fire on the weapon, sled prompt, puzzles, icicles, jets, avalanche), `FR.ride` sled, `FR.snap/load` puzzle state in the run save (save version 2 for world 6).
+- Fire: strike a brazier or press E → `G.fr.fire` 12 s; Ember Fang and Comet bow always melt. Melting walls are `cracks` with `melt:1` (block 56).
+- Blocks 51 ice brick, 52 slabs, 53 falls ice, 54 deep cave ice, 55/60 cave floor, 56 melting ice, 57 avalanche snow, 58 sled track, 59 frost jet grate (`FR.block`).
+- Enemies: `wolf` (`FR.wolf`: circle, one leaps at a time via `G.fr.wolfT`), `fmage` (`FR.mage`: lances, spike ring, vanish). Mini boss `jarl` (`FR.jarl`:
+  sweep, anchor throw, belly slide → dizzy, flop wave, horn calls wolves). Poses in `FR_POSE`, models in `FR.modelsG`.
 - Blocks: 33 snow over rock, 34 frost rock, 35 glacier ice (slippery), 36 packed-snow trail, 37 thin lake ice (cracks), 38 snow step (`frostBlock`).
   Trees -40 snowy pine, -41 frost boulder, -42 ice spire, -43 frozen dead tree, -44 snowdrift (`frostTree`).
 - Mechanics (`frostStep`, `G.frost`): frost meter (`coldAdd`, warmth from `G.warm` braziers, lit beacons and the village; at full cold you lose
   a heart every ~3 s), blizzards (calm → warn → bliz; wind pushes you unless a block is upwind = shelter), thin ice 37 cracks after ~1.25 s
-  standing still and refreezes after 10 s, icy water chills fast. Ice (35/37) makes `p.ice` → low acceleration; on `chute`/`slide` cells you are
-  pushed downhill along the route (`s.tx/s.tz/s.th` per sample). Full Rimeguard set (`rime`) = no cold.
+  standing still and refreezes after 10 s, icy water chills fast. Ice (35/37) makes `p.ice` → low acceleration. Full Rimeguard set (`rime`) = no cold.
 - Frost Gate (door kind `frost`, model `frostgate`) melts when all three `beacons` (LF `S.beacons`, strike or E) are lit; saved in `RUN`.
 - Enemies: `yeti` (`stepYeti`: snowball orbs `m:'snowball'`, ground slam), ice bat = `spawnEnemy('ibat')` → bat with `e.ice` (drops icicle haz `ice`).
   Yeti model: hunched ape (hump with ice crystals, knuckled fists, tusked `jaw` part child of head); pose kind `yeti` knuckle-walks, chest-beats in Idle.
@@ -81,7 +92,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   Attacks: Glacier Rush (marked line, spike trail `rimeSpike`, chains 1/2/3 charges per phase `e.ck`), Frost Breath (inhale `I.inh`, cone fx `fbreath`,
   phase 2+ the swept line `e.bl` erupts), Glacier Quake (jumpable frost waves `rimeWave` → `G.rings` model `fwave`, one per phase, + spike lines),
   Tail Mace (reach ring, `farc` sweep, mace slam), Blizzard Wings (pulsed push + `snowball` shard fans), Avalanche Roar (phases 2–3: icicle spiral arms + wave),
-  air: frost bombs (haz `fbomb`, arcs from the mouth), strafe with marked line + spike line, swoop dive with impact spikes; landing impact `I.impT`. Ice cracks use `fcrack`. Phases at 66%/33%. Arena r22 at [36,327] (LL 354) with interior
+  air: frost bombs (haz `fbomb`, arcs from the mouth), strafe with marked line + spike line, swoop dive with impact spikes; landing impact `I.impT`. Ice cracks use `fcrack`. Phases at 66%/33%. Arena r22 at [46,449] with interior
   ice pillars `A.ip` (cover from breath, `rimeBlocked`; destroyed by `rimeSmash`). Blueprint set: Rimeguard armour + Rimefang Blade (freezes foes).
 
 ### Weapons (each one plays differently)
@@ -215,6 +226,9 @@ Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's b
 - `tools/reach_all.py` – doors open, mazes lowered: Momo can still reach every chest, key, lever, plate, cage, heart,
   checkpoint and the arena (`BASE=` to only fail on things that were reachable before).
 - `tools/fence_check.py` – Rook cannot get onto maze walls or fenced walls (and can without fences); no object inside a fence.
+- `tools/frost_play.py` – plays the special parts of Frostbite Peaks with real input (sled, puzzles, fire, den → key → door, Jarl, avalanche, wolves; `ONLY=name`).
+- `tools/key_sources.py` – every key door's level contains a real door key (`keydoors_walk.py` hands itself a key, so it cannot notice a missing one).
+- `tools/map_png.py` – top-down map of a level as PNG (`LVL=6`).
 - `tools/run_save.py` – save mid-world, reload, Continue: position, boss health, doors, chests… come back.
 - `tools/model_shots.py out.png "id:Anim:t1,t2:yaw:pitch:zoom" …` – grid of viewer renders at fixed animation times (`window.__TT`).
 - `tools/mossjaw_fight.py`, `tools/settings_box.py`, `tools/loadout_stability.py`, `tools/water_load.py`,
