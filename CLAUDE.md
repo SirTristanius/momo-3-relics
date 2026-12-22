@@ -198,8 +198,17 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Doors, mazes and cracks set `LF.dirty`; `newGame` then reloads the level so replays start from clean terrain.
 - When adding new per-level state, add it to `RUN.snap` and `RUN.apply`, then run `tools/run_save.py` (`LVL=1..5`).
 
+### Boss kit (`BK`, every boss and mini boss)
+- `BOSSN` lists them. Break meter: `BK.hit` (from `damage`) fills it, `BK.hold` stuns the boss for 3.4 s (double damage) once it is in one of its
+  `BK.SAFE` states; Mossjaw and Rimefang use their own `stuck`/`dazed`. **A new boss needs an entry in `BOSSN` and `BK.SAFE`.**
+- `BK.pick(e,list)` chooses the next attack (never one of the last two). `BK.line` draws the warning line of a dash; keep at least 0.5 s of warning.
+- `BK.tick`: retry point where the player stood before the fight, short intro on a retry (`BK.seen`), hearts at 66 % and 33 %, meter in the HUD.
+  `BK.finish`: slow motion, gems by rank (S = no hit, A ≤ 2, B ≤ 4, C) and the result card; bests in `SAVE.best`. `BK.respawn` resets every boss.
+- Moves added: Queen Gloop `bounce`/`spit`/`slide` and three phases (`stepQueen` in the kit), Mossjaw `arc`, Matriarch `swoop`, Prismarch `whirl`/`clap` and drifting, Sirocco `rush`.
+- `tools/boss_fights.py` simulates every fight including a knock-out and the retry.
+
 ### Bosses (selection)
-- Mossjaw the Bog Wyrm (Thornwood): 60 HP, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
+- Mossjaw the Bog Wyrm (Thornwood): 72 HP, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
   Fangs are searched onto the jaw surface (never place teeth at fixed coordinates). Tail `wtail` = five segments + club (kind `wtail`, `inst.rx` curls it).
 - Gloomwing: hangs upside down from a stalactite perch (`perch` part, shown only while `hang` is 1) with the wings wrapped round the
   front; it peeks one wing open now and then.
