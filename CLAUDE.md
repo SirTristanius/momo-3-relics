@@ -24,6 +24,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - `js/momo.js` – the whole game and viewer code (models, levels, renderer, audio, UI). `APP` is `'game'` or `'viewer'`;
   the viewer builds the floor and diorama, the game skips them. Header elements (`#views`, `#lights`, `#gfx`) exist on
   only one page, so guard them.
+- `js/sound.js` – all music, ambience and effects (WebAudio synthesis, no files), loaded before momo.js.
 - `js/layout.js` – no-scroll layout / pixel scrollbars / panel fitting.
 - After every edit, syntax-check the scripts:
   ```bash
@@ -166,6 +167,16 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - While the loading overlay is up or `G.state==='start'`, frame() calls `tourTick` → `TOUR.step` and draws `TOUR.list` instead of `insts`; the stage
   gets class `tour`. Leaving restores light, background and camera.
 - `tools/tour_shots.py` – a screenshot of each biome (`BI=0,3`, `POS=.35`).
+
+### Sound (`js/sound.js`, wired up in momo.js by `sndTick`)
+- `TRACKS`: one theme per world (`meadow`, `mine`, `thorn`, `crystal`, `dunes`, `frost`), places of world 6 (`sled`, `icecave`, `hold`), `title`,
+  bosses `boss1..6` (three layers by phase/health) and mini bosses `mini2/4/5/6`. Songs are written as scale degrees; `u`=2 steps per token, `bar` 16 or 12.
+  A song's sections must be as long as their `prog`. `hot` drums play while foes are near, villages play without drums. `LOUD` balances the songs.
+- `AMB`: wind plus random events per place. `F`: effects; `LEVEL` sets the volume per kind (step, swing, hit, die, roar, amb).
+- `sndTick` (every frame) picks song, ambience and echo from the place (`sndPlace`) and boss (`sndBoss`), and derives steps, jumps, landings, swings,
+  chests, checkpoints and falls from changes in the player's state. Ground → `SURF` (block type), enemy → `EHIT`/`EDIE`, boss voice → `EROAR`.
+  **New enemy, boss, ground block or world: add it to these tables.** No compressor on effects: Chrome's eats short sounds.
+- `tools/sound_check.py` renders every song and effect offline (loudness, clipping, WAVs in `shots/snd`).
 
 ### Rendering & settings
 - WebGL renderer with a software fallback (`SOFT`). `meshG` is the GL mesher and `buildChunkG` the chunk builder; both are generators (use `mesh`/`buildChunk`
