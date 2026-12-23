@@ -131,6 +131,10 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   `beetle_crystal` Geode scarab (gold, two antler jaws, `Fuse` uses `inst.charge`). `xt` = crystal with clean faces; each has its own branch in `VAR_POSE`.
 - In the game they **replace** the normal ones in world 4: `CRYS` (size, colour) and `spawnEnemy` (`e.cry`). Slimes come only in its ambush, the burr was added to the spawn pattern. `kill` leaves the light model `shat_<id>` flying apart (anim `Shatter`; in the viewer the shards are parts `x0..x13`).
   A new world needs its own table like `CRYS`. `tools/crystal_foes.py` checks which version lives where, movement and the burst.
+- **The other worlds: `js/variants2.js`, NOT approved yet**: loaded by `models.html` only, never by `index.html` until the owner says so. His answers: one colour per world, a fitting burst per world (`bits`), models first.
+  Glowroot Mine = overgrown by glowing fungus, blue (`bat_fungus`, `burr_fungus`, `beetle_fungus`); Thornwood = strangled by thorns, crimson (`slime_thorn`, `bat_thorn`, `burr_thorn`);
+  Windy Dunes = cursed temple statue (`burr_statue`, three drums that turn against each other); Frostbite Peaks = furry snow beasts (`slime_fur`, `burr_fur`, `beetle_fur`; the ice bat stays).
+  `W` = middle part, `T` = a pair (`nR`, `nL`), both from one half; poses in `VAR_POSE2` (`T2` moves a pair). After approval: script tag in `index.html`, tables like `CRYS` for worlds 2, 3, 5, 6, slime/burr/beetle added to the spawns of world 6, sounds.
 - The slime's hop runs on `I.t`, which only frame() advances: in tests with `gameStep` alone add to `e.I.t` yourself.
 
 ### Weapons (each one plays differently)

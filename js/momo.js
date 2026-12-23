@@ -1024,7 +1024,7 @@ function stepMomo(dt){const P=momoPath;if(!P||mode!=='diorama')return;const I=P.
  const x=a[0]+(b[0]-a[0])*P.u,z=a[1]+(b[1]-a[1])*P.u;I.ry=Math.atan2(b[0]-a[0],b[1]-a[1]);I.x=x;I.z=z;
  const jumping=P.seg===1&&P.u>.25&&P.u<.75;if(jumping&&I.anim!=='Jump'){I.anim='Jump';I.t=.0;}if(!jumping&&I.anim==='Jump')I.anim='Run';}
 
-function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:225,ry:0,anim:'',t:0,s:1,sc:[11.5,1,16.6],stat:1});
+function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:300,ry:0,anim:'',t:0,s:1,sc:[11.5,1,18.6],stat:1});
  const rows=[
   ['Bosses',-176,['queen','matri','bramble','wyrm','titan1','djinn1'],[40,56,72,42,60,56]],
   ['Mini bosses & town',-116,['gloom','shardback','scorpk','jarl','t_house1','t_smithy','t_tree','tent'],[70,40,44,72,34,34,28,28]],
@@ -1043,12 +1043,15 @@ function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:225,ry:
   ['Sled run, puzzles & avalanche',402,['f_sign','f_sledge','f_sramp','f_slog','f_srock','f_cube','f_socket','f_bell','f_lens','f_mirror','f_prism','f_wave','f_anchor','f_slab'],[22,24,26,50,26,16,16,18,20,18,18,46,44,22]],
   ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[150,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]],
   ['Crystal Hollows: overgrown',745,['slime','slime_crystal','bat','bat_crystal','burr','burr_crystal','beetle','beetle_crystal'],[34,48,40,84,34,48,36,54]],
+  ['Glowroot Mine: fungus · Windy Dunes: statue',805,['bat_fungus','burr_fungus','beetle_fungus','burr_statue'],[70,56,62,56]],
+  ['Thornwood: strangled by thorns',865,['slime_thorn','bat_thorn','burr_thorn'],[54,92,60]],
+  ['Frostbite Peaks: furry beasts',925,['slime_fur','icebat','burr_fur','beetle_fur'],[52,80,52,60]],
   ['Forge & sky (future)',520,['tr_anvil','tr_colossus','tr_forge','tr_imp','tr_temple','tr_griffin','tr_airship','tr_ray'],[84,76,56,30,72,130,56,64]],
   ['Reef & grove (future)',660,['tr_galleon','tr_angler','tr_ruin','tr_coral','tr_jelly','tr_face','tr_banshee','tr_ghost','tr_wisp','tr_grave'],[104,66,58,38,32,100,50,34,26,28]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
  for(const [name,z,ids,sp] of rows){const sps=Array.isArray(sp)?sp:ids.map(()=>sp),tot=sps.reduce((a,b)=>a+b,0);let x=-tot/2;
   ids.forEach((id,i)=>{x+=sps[i]/2;const m=MODELS[id];const an=m.kind==='hero'?'Idle':m.kind==='weapon'?'Spin':m.kind==='block'?'Still':m.kind==='bat'?'Idle':m.kind==='chest'?'Open':(m.anims||['Idle'])[0];
    const I=inst(id,x,m.kind==='weapon'?3:0,z,0,an);if(m.kind==='hero'){I.wtype='blade';I.cycle=1;}if(id==='p_gem'||id==='p_heart')I.anim='Spin';labels.push({I,txt:m.name,id});x+=sps[i]/2;});
-  labels.push({x:-tot/2-14,y:2,z,txt:name,row:1});}
+  labels.push({x:-tot/2-14-(z>=745?name.length*3.6:0),y:2,z,txt:name,row:1});}
  for(const [x,z] of [[-120,-130],[120,-130],[-120,-40],[120,-40],[-120,40],[120,40],[-60,-190],[60,-190]])inst('p_torch',x,0,z,0,'Still');}
 
 let cur='momo',curW='twig',curMut=0;
@@ -5295,7 +5298,7 @@ function makeLabels(){labBox.innerHTML='';for(const L of labels){const b=documen
 function setMode(m){if(mode==='play'&&m!=='play'&&G.state==='play'){G.state='paused';}mode=m;sceneVer++;hud(m==='play');$('hint').style.display=m==='play'?'none':'';for(const b of $('views')?$('views').children:[])b.setAttribute('aria-pressed',b.dataset.v===m);fx=[];cam.auto=true;
  if(m==='play'){if(!G.p){const l=SAVE.last;RUN.skip=1;newGame('momo');if(l!=null){SAVE.last=l;saveGear();}G.state='start';}insts=G.insts;labels=[];ov(G.state==='start'?'start':G.state==='paused'?'pause':G.state==='won'?'won':null);cam.auto=false;$('panel').classList.remove('on');makeLabels();return;}else ov(null);
  if(m==='diorama'){sceneDiorama();Object.assign(cam,{yaw:.7,pitch:.6,dist:Math.min(230,190*Math.max(1,1.1*H/W)),tgt:[0,12,0]});}
- if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.8,dist:W<600?1500:1120,tgt:[0,0,455]});cam.auto=false;}
+ if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.82,dist:W<600?1590:1290,tgt:[0,0,545]});cam.auto=false;}
  if(m==='model'){sceneModel();cam.yaw=.5;}
  $('panel').classList.toggle('on',m==='model');makeLabels();if(m==='model')panel();}
 const GCATS=['Heroes','Relics','Enemies','Enemy variants','Critters','Mini bosses','Bosses','Villagers','Town','Props','Portals','Chests & keys','Doors','Platforms','Items','Blocks'];let GDONE=false;
