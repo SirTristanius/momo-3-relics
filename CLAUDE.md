@@ -159,8 +159,11 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   tour's landmarks and creatures. frame() calls `tourTick`/`tourOff` and draws the tour even before `built`.
 - `loadWorld(lvl,then)`: the overlay with the tour locked to that world's biome (`TOUR.lock`), shown at least ~1.8 s, while `levelSteps(lvl)`
   (what `loadLevel` runs) build the level in slices, then `then()`. Used by `playFrom` and `startTravel` (which snapshots the old world first).
-  Afterwards `startFly()`: state `fly`, the camera sweeps along `SAMP` from the village to the arena with the world's title card (`#cine`);
-  any key or tap skips (`stepFly`/`endFly`).
+  Afterwards `startFly()`: state `fly`, the camera races along `SAMP` from the arena back to the village with the world's title card (`#cine`), circles the hero and
+  becomes the game camera; any key or tap skips (`stepFly`/`endFly`). `#hud` gets class `fly` (everything but the title is hidden). Terrain is built in slices (`flyBuild`); the flight waits for it.
+- **Both flights use `Firefly` (js/tour.js)**: a small flight model that darts, hovers (looking at a creature or building from `spots()`), loops, leans into turns (`cam.roll`), has a wide lens (`cam.fov`) and stays
+  above `floor(x,z)` and above things in the way. `rate` = how fast the caller moves the anchor on. `tame()` calms it (start card), `prefers-reduced-motion` too.
+  `tools/firefly_film.py` films it frame by frame (`WHAT=tour BI=0,3` or `WHAT=fly LV=1..6`): no jumps, turns under ~170°/s, never inside the ground.
 - Under Playwright (`navigator.webdriver`) the overlay, tour terrain, world loader and flyover are skipped so tests stay synchronous;
   set `window.__bootTest=1` in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
 

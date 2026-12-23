@@ -1123,7 +1123,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window.__
  cycleT+=dt;if(mode==='lineup'&&cycleT>3.2){cycleT=0;const an=['Idle','Run','Jump','Attack','Victory'];for(const I of insts)if(I.cycle){I.anim=an[(an.indexOf(I.anim)+1)%an.length];I.t=0;}}
  for(const f of fx){f.t+=dt;f.x+=f.vel[0]*dt;f.y+=f.vel[1]*dt;f.z+=f.vel[2]*dt;}fx=fx.filter(f=>f.t<f.life);
  const sh=mode==='play'&&cam.sh?cam.sh:[0,0,0],ct=[cam.tgt[0]+sh[0],cam.tgt[1]+sh[1],cam.tgt[2]+sh[2]],asp=W/H,eye=[ct[0]+Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist,ct[1]+Math.sin(cam.pitch)*cam.dist,ct[2]+Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist];
- const VPm=M.mul(M.persp(.55,asp,2,3000),M.look(eye,ct,[0,1,0]));CAMR={eye,ct,asp};FOG=(mode==='play'||(window.TOUR&&TOUR.on))?(SOFT?[cam.dist+30,cam.dist+80]:[cam.dist+GQS[GQ].fog[0],cam.dist+GQS[GQ].fog[1]]):[1e5,2e5];FEYE=eye;
+ const VPm=M.mul(M.persp(cam.fov||.55,asp,2,3000),M.look(eye,ct,cam.roll?[Math.cos(cam.yaw)*Math.sin(cam.roll),Math.cos(cam.roll),-Math.sin(cam.yaw)*Math.sin(cam.roll)]:[0,1,0]));CAMR={eye,ct,asp};FOG=(mode==='play'||(window.TOUR&&TOUR.on))?(SOFT?[cam.dist+30,cam.dist+80]:[cam.dist+GQS[GQ].fog[0],cam.dist+GQS[GQ].fog[1]]):[1e5,2e5];FEYE=eye;
  const Lc=LIGHT[light],sdn=Lc.sd.map(x=>x/Math.hypot(...Lc.sd)),SZ=Math.max(60,cam.dist*.75),lc=cam.tgt,LV=M.mul(M.ortho(-SZ,SZ,-SZ,SZ,1,900),M.look([lc[0]+sdn[0]*400,lc[1]+sdn[1]*400,lc[2]+sdn[2]*400],lc,[0,1,0]));
  // collect draw list
  const draws=[],lights=[];
@@ -5623,7 +5623,7 @@ function tourTick(dt){if(!TOUR.on){TOUR.on=1;TOUR.prevLight=light;stage.classLis
  const tn=$('tourname');if(tn&&TOUR.nm!==R.name){TOUR.nm=R.name;tn.innerHTML=(R.future?'<i>Coming soon</i>':'<i>World tour</i>')+R.name;tn.classList.remove('in');void tn.offsetWidth;tn.classList.add('in');}
  stepFx(dt);}
 function tourOff(){TOUR.on=0;TOUR.free();stage.classList.remove('tour');stage.style.background='';TOUR.bg=null;TOUR.nm=null;if(light==='tour')light=TOUR.prevLight||'sun';const tf=$('tourfade');if(tf)tf.style.opacity=0;const tn=$('tourname');if(tn)tn.classList.remove('in');G.pt=[];
- cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=170;if(G.p)cam.tgt=[G.p.x,G.p.y+8,G.p.z];}
+ cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=170;cam.roll=0;cam.fov=0;TOUR.ff=null;if(G.p)cam.tgt=[G.p.x,G.p.y+8,G.p.z];}
 window.__vox.BOOT=BOOT;window.__vox.fly=()=>G.fly;
 // run a list of build steps in small time slices so the loading screen keeps animating; generator steps report progress per yield
 function runSteps(steps,onP,done){const tot=steps.reduce((a,s)=>a+s.w,0);let i=0,it=null,k=0,acc=0;
@@ -5637,27 +5637,39 @@ function levelSteps(n){return [{f:()=>{LVL=n;ROUTE=[ROUTE0,ROUTE1,ROUTE2,ROUTE3,
 function loadWorld(lvl,then){if(!(lvl>0)||(navigator.webdriver&&!window.__bootTest)){then();return;}BOOT.show('world',lvl);
  runSteps([...(window.TOUR&&TOUR.tilesReady?[{f:()=>TOUR.primeG(),gen:1,n:90,w:1.5,msg:'Unrolling the map…'}]:[]),...levelSteps(lvl),{f:()=>{LF.dirty=0;then();},w:3,msg:'Waking the monsters…'}],p=>BOOT.setProg(p),()=>BOOT.done(()=>startFly()));
  BOOT.setProg(0,'Unrolling the map…');}
-// ===== World flyover: the camera sweeps along the route from the village to the boss arena, with the world's title card =====
+// ===== World flyover: a firefly (js/tour.js) races along the route from the boss arena back to the village, circles the hero and becomes the game camera =====
 const FLYTAG=['','Where the journey begins','Deep under the mountain','Mind the bog wyrm','Everything glitters, nothing is safe','The sand never sleeps','Climb to the summit'];
+// terrain for the flight in small slices (ms per frame), nearest to (x,z) first; `front` = everything within r is there
+let FJOB=null;function flyBuild(x,z,R,r,ms){const t0=performance.now();let ok=true;do{if(!FJOB){let b=null,bd=1e9;for(const c of CHQ)if(!c.built){const d=Math.hypot(c.cx-x,c.cz-z);if(d<bd&&d<R){bd=d;b=c;}}if(!b)break;FJOB={c:b,g:buildChunkG(b)};}if(FJOB.g.next().done)FJOB=null;}while(performance.now()-t0<ms);for(const c of CHQ)if(!c.built&&Math.hypot(c.cx-x,c.cz-z)<r)ok=false;return ok;}
+function flyBuildEnd(){if(FJOB){while(!FJOB.g.next().done);FJOB=null;}}
 function startFly(){const L=G.lvl;if(!(L>0)||!SAMP.length||G.state!=='play'||(navigator.webdriver&&!window.__bootTest))return;
  const pts=[];for(let i=0;i<SAMP.length;i+=3){const s=SAMP[i];pts.push([(s.x+.5)*BS,s.h*BS,(s.z+.5)*BS]);}const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][2]-pts[i-1][2]));
  const tot=cum[cum.length-1];G.fly={t:0,T:clamp(tot/250,7,11),pts,cum,tot,cam0:{yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist},yaw:null,stage:0};G.state='fly';const p=G.p;p.vx=p.vz=0;p.atk=null;
+ {const F=G.fly;F.T=clamp(tot/215,9,14);F.d=0;F.hd=null;F.slow=1;const at=[];for(const e of G.en)if(!e.dead)at.push([e.x,e.y+(e.eh||10)*.5,e.z,BOSSN[e.t]?26:8]);for(const n of G.npcs||[])at.push([n.x,(n.y||groundAt(n.x,n.z,LH*BS))+8,n.z,8]);
+  F.ff=new Firefly({wide:16,vel:()=>F.vel||[0,0,0],spots:()=>at,floor:(x,z)=>{let h=0;for(const [i,j] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])h=Math.max(h,groundAt(x+i*7,z+j*7,LH*BS));return h;}});}
  const w=BOOT.WD[L-1],cn=$('cine');cn.style.setProperty('--c1',w.acc);cn.style.setProperty('--c2',w.side);cn.style.setProperty('--ink','#fff');
  $('cname').innerHTML=[...LVN[L]].map((ch,i)=>`<span style="animation-delay:${(i*.045).toFixed(3)}s">${ch===' '?'&nbsp;':ch}</span>`).join('');$('csub').textContent='World '+L+' · '+FLYTAG[L];
  cn.querySelector('.cskip').textContent='Any key / tap to skip';cn.classList.add('on');requestAnimationFrame(()=>cn.classList.add('bars'));$('prompt').classList.remove('on');
- const P=pts[0];buildNear(P[0],P[2],320,99);}
+ const P=pts[pts.length-1],P2=flyAt(G.fly,Math.max(0,tot-150));buildNear(P[0],P[2],180,99);buildNear(P2[0],P2[2],170,99);$('hud').classList.add('fly');}
 function flyAt(F,d){const c=F.cum;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m;}const a=F.pts[lo],b=F.pts[hi],t=c[hi]>c[lo]?(d-c[lo])/(c[hi]-c[lo]):0;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
-function stepFly(dt){const F=G.fly,p=G.p;F.t+=dt;if(F.skip&&F.t<F.T){F.t=F.T;F.skip=0;}const T=F.T;
- if(F.t<T){const k=F.t/T,s=k*k*k*(k*(k*6-15)+10),d=s*F.tot,P=flyAt(F,d),A=flyAt(F,Math.min(F.tot,d+260)),dx=A[0]-P[0],dz=A[2]-P[2];
-  const yt=Math.hypot(dx,dz)>1?Math.atan2(-dx,-dz):(F.yaw??cam.yaw);F.yaw=F.yaw==null?yt:F.yaw+wrapA(yt-F.yaw)*Math.min(1,dt*1.6);
-  const tg=[(P[0]+A[0])/2,Math.max(P[1],A[1])+12,(P[2]+A[2])/2],kk=F.t<.05?1:Math.min(1,dt*4);for(let i=0;i<3;i++)cam.tgt[i]+=(tg[i]-cam.tgt[i])*kk;
-  cam.yaw=F.yaw+Math.sin(F.t*.5)*.25;cam.pitch=.58+Math.sin(F.t*.37)*.08;cam.dist=200+Math.sin(F.t*.6)*20;
-  buildNear(A[0],A[2],300,4);buildNear(P[0],P[2],300,2);
+function stepFly(dt){const F=G.fly,p=G.p;F.t+=dt;if(F.skip&&!F.end){F.d=F.tot;F.skip=0;}const T=F.T;
+ const near=(x,z)=>Math.hypot(x-p.x,z-p.z);
+ if(F.d<F.tot-60){
+  // average pace: what is left of the way in what is left of the time; the firefly's own rate makes it hover and dart
+  const v=clamp((F.tot-F.d)/Math.max(1.6,T-F.t)*F.ff.rate,40,480)*Math.min(1,F.t*1.2+.15)*F.slow;F.d=Math.min(F.tot,F.d+v*dt);
+  const P=flyAt(F,F.tot-F.d),A=flyAt(F,Math.max(0,F.tot-F.d-60)),q=Math.hypot(A[0]-P[0],A[2]-P[2]);if(q>1){const h=Math.atan2(A[0]-P[0],A[2]-P[2]);F.hd=F.hd==null?h:F.hd+wrapA(h-F.hd)*Math.min(1,dt*3);}
+  F.vel=[Math.sin(F.hd)*v,0,Math.cos(F.hd)*v];F.y=F.y==null?P[1]:F.y+(P[1]-F.y)*Math.min(1,dt*5);F.ff.step(dt,{x:P[0],y:F.y,z:P[2],dx:Math.sin(F.hd),dz:Math.cos(F.hd)});F.ff.view(cam);
+  const e=F.ff.p,W=flyAt(F,Math.max(0,F.tot-F.d-110)),rd=flyBuild(W[0],W[2],235,90,F.slow<.9?16:11);F.slow+=((rd?1:.3)-F.slow)*Math.min(1,dt*(rd?5:9));F.e=[...e];F.c=[...cam.tgt];
   if(F.stage===0&&F.t>.5){F.stage=1;$('cine').classList.add('tcard');sfx('fanfare');}if(F.stage===1&&F.t>Math.min(T-2,4.8)){F.stage=2;$('cine').classList.remove('tcard');}}
- else{const q=Math.min(1,(F.t-T)/1.5),k=1-Math.exp(-5*dt),tg=[p.x,p.y+8,p.z];if(F.stage<2){F.stage=2;$('cine').classList.remove('tcard');}
-  for(let i=0;i<3;i++)cam.tgt[i]+=(tg[i]-cam.tgt[i])*(q>=1?1:k);cam.yaw+=wrapA(F.cam0.yaw-cam.yaw)*k;cam.pitch+=(F.cam0.pitch-cam.pitch)*k;cam.dist+=(F.cam0.dist-cam.dist)*k;buildNear(p.x,p.z,300,6);
+ else{// one turn around the hero, sinking and slowing down, then it hands over to the game camera
+  if(F.stage<2){F.stage=2;$('cine').classList.remove('tcard');}const E=F.cam0,ch=[p.x,p.y+8,p.z],ey=[ch[0]+Math.sin(E.yaw)*Math.cos(E.pitch)*E.dist,ch[1]+Math.sin(E.pitch)*E.dist,ch[2]+Math.cos(E.yaw)*Math.cos(E.pitch)*E.dist];
+  if(!F.end){if(!F.e||near(F.e[0],F.e[2])>420){F.e=[ey[0]*.5+ch[0]*.5+60,ey[1]+30,ey[2]*.5+ch[2]*.5-60];F.c=[...ch];flyBuildEnd();buildNear(p.x,p.z,190,99);}F.end={t:0,a:Math.atan2(F.e[0]-p.x,F.e[2]-p.z),r:Math.max(30,near(F.e[0],F.e[2])),h:F.e[1]-p.y,c:F.c,roll:cam.roll||0,fov:cam.fov||.95};F.end.to=F.end.a+wrapA(E.yaw-F.end.a);if(Math.abs(F.end.to-F.end.a)<1.2)F.end.to+=F.end.to>=F.end.a?6.283:-6.283;}
+  const N=F.end,D=2.7;N.t+=dt;const q=Math.min(1,N.t/D),s=q*q*(3-2*q),a=N.a+(N.to-N.a)*s,m=clamp((q-.35)/.65,0,1),z=m*m*(3-2*m),r0=N.r+(46-N.r)*Math.min(1,q*2.6)**.7,rad=r0+(Math.cos(E.pitch)*E.dist-r0)*z;
+  const h0=N.h+(30-N.h)*Math.min(1,q*2.6),e=[p.x+Math.sin(a)*rad,p.y+h0+(ey[1]-p.y-h0)*z+Math.sin(N.t*9)*1.2*(1-z),p.z+Math.cos(a)*rad];e[1]=Math.max(e[1],groundAt(e[0],e[2],LH*BS)+7);
+  const lk=Math.min(1,q*2.4),l2=lk*lk*(3-2*lk),c=[0,1,2].map(i=>N.c[i]+(ch[i]-N.c[i])*l2),dx=e[0]-c[0],dy=e[1]-c[1],dz=e[2]-c[2],dd=Math.hypot(dx,dy,dz)||1;
+  cam.tgt=c;cam.dist=dd;cam.pitch=Math.asin(dy/dd);cam.yaw=Math.atan2(dx,dz);cam.fov=N.fov+(.55-N.fov)*s;cam.roll=(N.roll*(1-lk)+Math.sign(N.to-N.a)*-.16*Math.sin(Math.min(1,q*1.5)*PI))*(1-z);flyBuild(p.x,p.z,300,0,9);
   if(q>=1)endFly();}}
-function endFly(){const F=G.fly;G.fly=null;if(F){cam.yaw=F.cam0.yaw;cam.pitch=F.cam0.pitch;cam.dist=F.cam0.dist;}const cn=$('cine');cn.classList.remove('bars','tcard');setTimeout(()=>{if(G.state!=='cine'){cn.classList.remove('on');cn.querySelector('.cskip').textContent='E / tap to skip';}},500);
+function endFly(){const F=G.fly;G.fly=null;flyBuildEnd();$('hud').classList.remove('fly');if(F){cam.yaw=F.cam0.yaw;cam.pitch=F.cam0.pitch;cam.dist=F.cam0.dist;cam.roll=cam.fov=0;}const cn=$('cine');cn.classList.remove('bars','tcard');setTimeout(()=>{if(G.state!=='cine'){cn.classList.remove('on');cn.querySelector('.cskip').textContent='E / tap to skip';}},500);
  if(G.state==='fly')G.state='play';PREV={jump:true,atk:true,talk:true};}
 addEventListener('keydown',e=>{if(G.state==='fly'&&G.fly&&e.key!=='Escape'){G.fly.skip=1;e.preventDefault();e.stopPropagation();}},true);
 addEventListener('pointerdown',e=>{if(G.state==='fly'&&G.fly)G.fly.skip=1;},true);
