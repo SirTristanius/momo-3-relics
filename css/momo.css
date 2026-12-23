@@ -382,3 +382,7 @@ a.lnk:hover,a.lnk:focus-visible{background:#2a2634;color:#fff3a0}
 
 /* the zoom is locked in the game: no pinch or double-tap zoom, scrolling still works */
 html[data-app=game]{touch-action:pan-x pan-y}
+
+/* cursed hearts, the shadow's health bar (no armour bar) and its mark on the journey bar */
+.ht.cu{fill:#4b2a6e;opacity:.95}.ht.cu path{stroke:#c9a2ff;stroke-width:.7;fill:none}#boss.noar #bbrk{display:none}
+#rgh{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:#0c0a11;border:2px solid #ff2a3a;transform:rotate(45deg);z-index:2}

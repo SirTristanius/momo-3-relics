@@ -222,6 +222,16 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   fireflies, single-colour water). Settings object `SET` (music, volumes, shake, panels) saved in localStorage
   (`momo3d-set`, `momo3d-gfx`). Esc opens the pause/settings box. There is no lighting setting in the game; each level picks sun or torch.
 
+### Dying (`GH`, block "dying" before the run save)
+- Owner's choice, the same on every difficulty (not in the tutorial): `GH.die(msg)` is called by every knock-out, right before `respawn()`.
+  1. Ordinary enemies beaten since the last checkpoint come back (`GH.log` = spawn indexes, `e.s0` = start state taken in `RUN.enter`); doors, puzzles, bosses, ambushes stay done.
+  2. Curse `G.curse`: one maximum heart less per death, never below 3 (`baseHP()` = without the curse, `maxHP()` = with it); lifted by a new checkpoint or a beaten boss (`GH.lift`).
+  3. **Shadow** (enemy type `shade`, `GH.cur`): black copy of the hero you died with (`shadeParts`, red eyes, smoke part `wisp`), holds all gems you carried. Die again before beating it: its old gems are lost, it takes
+     the new ones and **stays where it is**. It waits kneeling at the last safe spot outside arenas (`GH.hist`/`spot`), sleeps during boss fights and lock-ins, heals if you run away. About 45 s to beat (`GH.HP`, `bud` caps fast weapons).
+- It has its own fake player `e.q`; `GH.as(e,f)` lends it to the hero poses (`posePlayer`, `hookDraw`). Fights by weapon type (`GH.attack`), rolls away from your swings, and has one hero move (`GH.special`: Momo glide dive, Rook flip, Rusty hook).
+  **A new hero needs a branch in `special`, a new weapon type one in `attack`.** Saved in `RUN` as `gh`. Models `sh_momo/rook/rusty`.
+- `tools/shade_fight.py` (rules in all worlds, bot fights), `tools/shade_film.py` (pictures of its moves). `const`s are reachable for tests as `GH.max()` and `GH.wep()`.
+
 ### Run save (progress inside a world)
 - `RUN` (also `window.RUN`) keeps one snapshot per world in localStorage `momo3d-run`: position, hearts, gems, keys,
   checkpoint, killed enemies and boss health, picked-up gems, opened chests, doors, levers, mazes, solved plate
