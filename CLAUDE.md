@@ -121,6 +121,12 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - **All ice looks like clear glacier ice** (owner's choice, like Rimefang's armour): build the shape from the placeholder colour `ICEV` (`shardV` = pointed crystal), then call `glaze(v,{cell,snow,cut,tone,dark})`: big cut facets, dark blue depth,
   bright edges, snow on top; `dark(x,y,z)` paints something frozen deep inside. Palette `ICET`. All ice props and ice attacks are in `iceModelsG` (runs last in `frostModelsG`); never go back to blue noise.
 
+### World variants of the universal enemies (`js/variants.js`)
+- Owner's idea: slime, bat, spiky burr, spark beetle, shardling and frost warlock get a "reskin" for each world they suit (not for all): **new anatomy, never just new colours**, with the same behaviour, size and timing. Petal Meadow keeps the originals.
+- Models `<base>_<world>` (kind `mobv`, category "Enemy variants", two Lineup rows) are built by `variantModelsG`, animated by `VAR_POSE` (root movement keeps the original timing; burrs roll round [0,7,0]).
+- Status: slime (mine, thorn, crystal, dunes, frost), bat (mine, thorn, crystal, dunes; world 6 has `icebat`) and burr (mine, thorn, dunes) are built as a first impression. **They are only in `models.html`**; `index.html` does not load the file and nothing spawns them
+  until the owner approves. Then: script tag in `index.html`, `mid` in `spawnEnemy` by world, run-save ids, and beetle, shardling, warlock next.
+
 ### Weapons (each one plays differently)
 - Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;
   Sunscorch Scimitar (`scimStep`) = 1 Sun Cut (wide golden `sunarc`, blinds), 2 Dune Dash (dash-slash through a line of foes, invulnerable),

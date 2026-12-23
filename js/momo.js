@@ -740,6 +740,7 @@ function pose0(inst){if(inst.player)return posePlayer(inst);if(inst.shade)return
   S('ft',[.35*Math.sin(ph-1.4)*.5+.3+.6*fold,0,0]);}
  else if(m.kind==='frost'||m.kind==='sledge'||m.kind==='wave'||m.kind==='cube'||m.kind==='prism'||m.kind==='bell'||m.kind==='mirror'||m.kind==='wolf'||m.kind==='fmage'||m.kind==='jarl')FR_POSE(inst,S,t,a,m);
  else if(m.kind==='tour'){if(window.TOUR_POSE)TOUR_POSE(inst,S,t,a,m);}
+ else if(m.kind==='mobv'){if(window.VAR_POSE)VAR_POSE(inst,S,t,a,m);}
  else if(m.kind==='brazier'){const tt=performance.now()/1000+(inst.x||0)*.1;S('f',[Math.sin(tt*7)*.05,tt*2,Math.cos(tt*6)*.05],[0,0,0],[1+Math.sin(tt*11)*.08,1+Math.sin(tt*9)*.15,1+Math.cos(tt*10)*.08]);}
  else if(m.kind==='beacon'){const tt=performance.now()/1000+(inst.x||0)*.1,lit=inst.lit??(a==='Lit'?1:0),k=lit*(1+Math.sin(tt*9)*.07);S('f',[Math.sin(tt*5)*.04,tt*1.6,Math.cos(tt*4)*.04],[0,0,0],[k*(1+Math.sin(tt*12)*.06),k*(1+Math.sin(tt*8)*.14),k*(1+Math.cos(tt*11)*.06)]);inst.lk=.12+.88*lit;}
  else if(m.kind==='bat'){const fl=a==='Attack'?20:a==='Move'?16:13,w=sn(t*fl);let tr=[0,10+sn(t*3)*1.5,0],r=[0,0,0];
@@ -1023,7 +1024,7 @@ function stepMomo(dt){const P=momoPath;if(!P||mode!=='diorama')return;const I=P.
  const x=a[0]+(b[0]-a[0])*P.u,z=a[1]+(b[1]-a[1])*P.u;I.ry=Math.atan2(b[0]-a[0],b[1]-a[1]);I.x=x;I.z=z;
  const jumping=P.seg===1&&P.u>.25&&P.u<.75;if(jumping&&I.anim!=='Jump'){I.anim='Jump';I.t=.0;}if(!jumping&&I.anim==='Jump')I.anim='Run';}
 
-function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:190,ry:0,anim:'',t:0,s:1,sc:[11.5,1,14.9],stat:1});
+function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:225,ry:0,anim:'',t:0,s:1,sc:[11.5,1,16.6],stat:1});
  const rows=[
   ['Bosses',-176,['queen','matri','bramble','wyrm','titan1','djinn1'],[40,56,72,42,60,56]],
   ['Mini bosses & town',-116,['gloom','shardback','scorpk','jarl','t_house1','t_smithy','t_tree','tent'],[70,40,44,72,34,34,28,28]],
@@ -1041,6 +1042,8 @@ function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:190,ry:
   ['Frosthold & the glacier',350,['fmage','wolf','f_throne','f_statue','f_banner','f_mammoth','f_fish','f_arch','f_igloo'],[48,38,34,24,20,48,38,68,36]],
   ['Sled run, puzzles & avalanche',402,['f_sign','f_sledge','f_sramp','f_slog','f_srock','f_cube','f_socket','f_bell','f_lens','f_mirror','f_prism','f_wave','f_anchor','f_slab'],[22,24,26,50,26,16,16,18,20,18,18,46,44,22]],
   ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[150,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]],
+  ['Slime & bat variants',745,['slime','slime_mine','slime_thorn','slime_crystal','slime_dunes','slime_frost','bat','bat_mine','bat_thorn','bat_crystal','bat_dunes','icebat'],[34,34,38,36,36,34,46,64,64,64,64,60]],
+  ['Spiky burr variants',790,['burr','burr_mine','burr_thorn','burr_dunes'],[38,38,38,40]],
   ['Forge & sky (future)',520,['tr_anvil','tr_colossus','tr_forge','tr_imp','tr_temple','tr_griffin','tr_airship','tr_ray'],[84,76,56,30,72,130,56,64]],
   ['Reef & grove (future)',660,['tr_galleon','tr_angler','tr_ruin','tr_coral','tr_jelly','tr_face','tr_banshee','tr_ghost','tr_wisp','tr_grave'],[104,66,58,38,32,100,50,34,26,28]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
  for(const [name,z,ids,sp] of rows){const sps=Array.isArray(sp)?sp:ids.map(()=>sp),tot=sps.reduce((a,b)=>a+b,0);let x=-tot/2;
@@ -1066,12 +1069,12 @@ const ptrs=new Map();let pinch0=0,dist0=0;
 let tap0=null;cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&SET.aim&&mode==='play'&&G.state==='play'){AIM.mb=true;AIM.sx=e.clientX;AIM.sy=e.clientY;AIM.mouse=true;}tap0=[e.clientX,e.clientY,performance.now()];if(mode==='play')G.camManual=1.5;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);cam.auto=false;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);dist0=cam.dist;}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);
  if(ptrs.size===1&&mode!=='play'){cam.yaw-=(e.clientX-p[0])*.008;cam.pitch=Math.min(mode==='play'?1.1:1.45,Math.max(mode==='play'?.12:.05,cam.pitch+(e.clientY-p[1])*.006));}
- ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2&&APP!=='game'){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.dist=Math.min(700,Math.max(25,dist0*pinch0/d));}});
+ ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2&&APP!=='game'){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.dist=Math.min(1600,Math.max(25,dist0*pinch0/d));}});
 const up_=e=>{ptrs.delete(e.pointerId);const wasMB=AIM.mb&&e.pointerType==='mouse';if(wasMB)AIM.mb=false;if(mode==='play'&&!wasMB&&tap0&&e.type==='pointerup'&&Math.hypot(e.clientX-tap0[0],e.clientY-tap0[1])<7&&performance.now()-tap0[2]<300&&(G.state==='play'||G.state==='talk')){IN.atkTap=true;AIM.sx=e.clientX;AIM.sy=e.clientY;AIM.tap=performance.now();}if(mode==='play')G.camManual=1.5;};cv.addEventListener('pointerup',up_);cv.addEventListener('pointercancel',up_);
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){AIM.sx=e.clientX;AIM.sy=e.clientY;AIM.mouse=true;}});
 // the zoom is locked in the game (owner's choice): only the viewer zooms with the wheel or a pinch
 if(APP==='game'){addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});addEventListener('gesturestart',e=>e.preventDefault());}
-cv.addEventListener('wheel',e=>{e.preventDefault();if(APP!=='game')cam.dist=Math.min(700,Math.max(25,cam.dist*Math.exp(e.deltaY*.001)));},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(APP!=='game')cam.dist=Math.min(1600,Math.max(25,cam.dist*Math.exp(e.deltaY*.001)));},{passive:false});
 cv.addEventListener('dblclick',()=>setMode(mode));
 
 /* ================= render ================= */
@@ -1139,7 +1142,7 @@ function softFrame(draws,all,VPm,Lc,sdn,L8){if(!SC)softInit();softSize();const {
  const key=VPm.map(v=>v.toFixed(5)).join(',')+light+mode+sceneVer+SC.RW;
  if(key===SC.key){cb.set(SC.scb);zb.set(SC.szb);}
  else{cb.fill(0);zb.fill(Infinity);for(const d of draws)if(d[4])sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);SC.scb.set(cb);SC.szb.set(zb);SC.key=key;}
- for(const I of all)if(!I.stat&&!I.fxc&&I.anim!=='Still'&&!(mode==='lineup'&&I.m.kind!=='hero')&&['hero','villager','puppet','slime','bat','burr','owl','matri','bramble'].includes(I.m.kind))sblob(VPm,I.x,I.y+.15,I.z,I.m.kind==='bramble'?30:I.m.kind==='king'?16*I.s:6*I.s);
+ for(const I of all)if(!I.stat&&!I.fxc&&I.anim!=='Still'&&!(mode==='lineup'&&I.m.kind!=='hero')&&['hero','villager','puppet','slime','bat','burr','owl','matri','bramble','mobv'].includes(I.m.kind))sblob(VPm,I.x,I.y+.15,I.z,I.m.kind==='bramble'?30:I.m.kind==='king'?16*I.s:6*I.s);
  const isP=d=>mode==='play'&&d[5]&&d[5].player;for(const d of draws)if(!d[4]&&!isP(d))sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);
  if(mode==='play'){SIL=1;for(const d of draws)if(isP(d))sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);SIL=0;for(const d of draws)if(isP(d))sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);}
  SC.oc.putImageData(SC.img,0,0);const c2=SC.c2;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,cv.width,cv.height);c2.imageSmoothingEnabled=false;c2.drawImage(SC.off,0,0,cv.width,cv.height);}
@@ -5291,10 +5294,10 @@ function makeLabels(){labBox.innerHTML='';for(const L of labels){const b=documen
 function setMode(m){if(mode==='play'&&m!=='play'&&G.state==='play'){G.state='paused';}mode=m;sceneVer++;hud(m==='play');$('hint').style.display=m==='play'?'none':'';for(const b of $('views')?$('views').children:[])b.setAttribute('aria-pressed',b.dataset.v===m);fx=[];cam.auto=true;
  if(m==='play'){if(!G.p){const l=SAVE.last;RUN.skip=1;newGame('momo');if(l!=null){SAVE.last=l;saveGear();}G.state='start';}insts=G.insts;labels=[];ov(G.state==='start'?'start':G.state==='paused'?'pause':G.state==='won'?'won':null);cam.auto=false;$('panel').classList.remove('on');makeLabels();return;}else ov(null);
  if(m==='diorama'){sceneDiorama();Object.assign(cam,{yaw:.7,pitch:.6,dist:Math.min(230,190*Math.max(1,1.1*H/W)),tgt:[0,12,0]});}
- if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.82,dist:W<600?1040:780,tgt:[0,0,44]});cam.auto=false;}
+ if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.8,dist:W<600?1500:1120,tgt:[0,0,455]});cam.auto=false;}
  if(m==='model'){sceneModel();cam.yaw=.5;}
  $('panel').classList.toggle('on',m==='model');makeLabels();if(m==='model')panel();}
-const GCATS=['Heroes','Relics','Enemies','Critters','Mini bosses','Bosses','Villagers','Town','Props','Portals','Chests & keys','Doors','Platforms','Items','Blocks'];let GDONE=false;
+const GCATS=['Heroes','Relics','Enemies','Enemy variants','Critters','Mini bosses','Bosses','Villagers','Town','Props','Portals','Chests & keys','Doors','Platforms','Items','Blocks'];let GDONE=false;
 function galleryMeta(){GDONE=true;const set=(id,cat,info,anims,name)=>{const m=MODELS[id];if(!m)return;m.cat=cat;if(info)m.info=info;if(anims)m.anims=anims;if(name)m.name=name;};
  set('queen','Bosses','Boss of Petal Meadow',['Idle','Hop']);set('matri','Bosses','Boss of Glowroot Mine · a great horned owl sorceress · glows purple at 66%, red at 33% · orb volley, moon nova, feather storm, hex-eye beam, summon, talon dive',['Idle','Move','Volley','Nova','Feathers','Beam','Summon','Dive','Hurt']);
  set('wyrm','Bosses','Boss of Thornwood Hollow · breath, tail whip, root eruptions',['Idle','Bite','Roar','Breath']);set('wtail','Bosses','Mossjaw\'s tail club',['Idle'],'Mossjaw tail');set('wseg','Bosses','Mossjaw body segment',['Idle'],'Mossjaw body');set('titan1','Bosses','Boss of Crystal Hollows · living crystal armour, three phases',['Idle','Charge','Roar','Gravity','Armour off'],'Prismarch');for(const k of ['titan2','titan3'])set(k,'Bosses',null,['Idle','Charge','Roar','Gravity','Armour off']);
@@ -6301,7 +6304,7 @@ requestAnimationFrame(frame);
 BOOT.show('boot');BOOT.setProg(0,'Stacking blocks…');
 const TAPI={V,put,get,box,part,model,reg,MODELS,ball,xtalV,chunkG:buildChunkG,within,freeChunk},TTER=APP==='game'&&!(navigator.webdriver&&!window.__bootTest);
 runSteps([...(TTER?[{f:()=>buildTourG(TAPI),gen:1,n:2,w:.3,msg:'Mapping the realm…'},{f:()=>TOUR.primeG(),gen:1,n:90,w:1,msg:'Stacking blocks…'}]:[]),
- {f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},{f:()=>window.tourModelsG?tourModelsG(TAPI):[][Symbol.iterator](),gen:1,n:18,w:.8,msg:'Dreaming of new worlds…'},
+ {f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},{f:()=>window.tourModelsG?tourModelsG(TAPI):[][Symbol.iterator](),gen:1,n:18,w:.8,msg:'Dreaming of new worlds…'},...(window.variantModelsG?[{f:()=>variantModelsG(TAPI),gen:1,n:12,w:.4,msg:'Dressing the monsters…'}]:[]),
  {f:()=>{if(window.TOUR&&TOUR.finish)TOUR.finish();},w:.2,msg:'Placing the landmarks…'},{f:()=>setMode(APP==='viewer'?'diorama':'play'),w:.4,msg:'Planting the meadow…'}],
  (p,msg)=>BOOT.setProg(p,msg),()=>{window.__vox.ready=1;BOOT.setProg(1,APP==='viewer'?'Ready':'Ready!');BOOT.done(()=>{});});
 }
