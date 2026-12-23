@@ -1059,10 +1059,12 @@ const ptrs=new Map();let pinch0=0,dist0=0;
 let tap0=null;cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&SET.aim&&mode==='play'&&G.state==='play'){AIM.mb=true;AIM.sx=e.clientX;AIM.sy=e.clientY;AIM.mouse=true;}tap0=[e.clientX,e.clientY,performance.now()];if(mode==='play')G.camManual=1.5;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);cam.auto=false;if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);dist0=cam.dist;}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);
  if(ptrs.size===1&&mode!=='play'){cam.yaw-=(e.clientX-p[0])*.008;cam.pitch=Math.min(mode==='play'?1.1:1.45,Math.max(mode==='play'?.12:.05,cam.pitch+(e.clientY-p[1])*.006));}
- ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.dist=Math.min(700,Math.max(25,dist0*pinch0/d));}});
+ ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2&&APP!=='game'){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);cam.dist=Math.min(700,Math.max(25,dist0*pinch0/d));}});
 const up_=e=>{ptrs.delete(e.pointerId);const wasMB=AIM.mb&&e.pointerType==='mouse';if(wasMB)AIM.mb=false;if(mode==='play'&&!wasMB&&tap0&&e.type==='pointerup'&&Math.hypot(e.clientX-tap0[0],e.clientY-tap0[1])<7&&performance.now()-tap0[2]<300&&(G.state==='play'||G.state==='talk')){IN.atkTap=true;AIM.sx=e.clientX;AIM.sy=e.clientY;AIM.tap=performance.now();}if(mode==='play')G.camManual=1.5;};cv.addEventListener('pointerup',up_);cv.addEventListener('pointercancel',up_);
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){AIM.sx=e.clientX;AIM.sy=e.clientY;AIM.mouse=true;}});
-cv.addEventListener('wheel',e=>{e.preventDefault();cam.dist=Math.min(700,Math.max(25,cam.dist*Math.exp(e.deltaY*.001)));},{passive:false});
+// the zoom is locked in the game (owner's choice): only the viewer zooms with the wheel or a pinch
+if(APP==='game'){addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});addEventListener('gesturestart',e=>e.preventDefault());}
+cv.addEventListener('wheel',e=>{e.preventDefault();if(APP!=='game')cam.dist=Math.min(700,Math.max(25,cam.dist*Math.exp(e.deltaY*.001)));},{passive:false});
 cv.addEventListener('dblclick',()=>setMode(mode));
 
 /* ================= render ================= */
@@ -5011,7 +5013,7 @@ function camFollow(d,idle){const p=G.p;if(!p)return;
  if(idle){cam.yaw+=d*.12;}else{cam.yaw+=wrapA(PI*1.25-cam.yaw)*Math.min(1,3*d);cam.pitch+=(.9-cam.pitch)*Math.min(1,3*d);}
  const lm=G.ride&&G.ride.sled?46:14,lx=clamp(p.vx*(lm>14?.5:.35),-lm,lm),lz=clamp(p.vz*(lm>14?.5:.35),-lm,lm);G.lead=G.lead||[0,0];G.lead[0]+=(lx-G.lead[0])*Math.min(1,2.5*d);G.lead[1]+=(lz-G.lead[1])*Math.min(1,2.5*d);
  const k=1-Math.exp(-6*d),ky=1-Math.exp(-3*d),B=G.rime&&G.lockC&&!G.rime.dead&&G.rime.state!=='wait'?G.rime:null,bw=B?clamp(.32-Math.hypot(B.x-p.x,B.z-p.z)/1200,.12,.3):0,tx=p.x+G.lead[0]+(B?(B.x-p.x)*bw:0),tz=p.z+G.lead[1]+(B?(B.z-p.z)*bw:0);cam.tgt[0]+=(tx-cam.tgt[0])*k;cam.tgt[2]+=(tz-cam.tgt[2])*k;cam.tgt[1]+=(Math.max(p.y,0)+6+(B?Math.min(14,B.alt*.2):0)-cam.tgt[1])*ky;
- if(B){const want=clamp(160+Math.hypot(B.x-p.x,B.z-p.z)*.4+B.alt*.5,170,290);cam.dist+=(want-cam.dist)*Math.min(1,2*d);}if(!B&&BK.f&&G.lockC&&G.state==='play'&&!BK.f.e.dead){const e=BK.f.e,D=Math.hypot(e.x-p.x,e.z-p.z),k2=Math.min(1,2*d),w=clamp(158+D*.35+(e.ult?22:0),165,218);cam.dist+=(w-cam.dist)*k2;const m=clamp(.26-D/900,.1,.24)*Math.min(1,6*d);cam.tgt[0]+=(e.x-cam.tgt[0])*m;cam.tgt[2]+=(e.z-cam.tgt[2])*m;}cam.dist=clamp(cam.dist,100,B?300:220);if(window.__camHook)window.__camHook(cam);const a=G.shake;cam.sh=[(Math.random()-.5)*a*2,(Math.random()-.5)*a*2,(Math.random()-.5)*a*2];}
+ if(B){const want=clamp(160+Math.hypot(B.x-p.x,B.z-p.z)*.4+B.alt*.5,170,290);cam.dist+=(want-cam.dist)*Math.min(1,2*d);}if(!B&&BK.f&&G.lockC&&G.state==='play'&&!BK.f.e.dead){const e=BK.f.e,D=Math.hypot(e.x-p.x,e.z-p.z),k2=Math.min(1,2*d),w=clamp(158+D*.35+(e.ult?22:0),165,218);cam.dist+=(w-cam.dist)*k2;const m=clamp(.26-D/900,.1,.24)*Math.min(1,6*d);cam.tgt[0]+=(e.x-cam.tgt[0])*m;cam.tgt[2]+=(e.z-cam.tgt[2])*m;}else if(!B)cam.dist+=(150-cam.dist)*Math.min(1,1.5*d);cam.dist=clamp(cam.dist,100,B?300:220);if(window.__camHook)window.__camHook(cam);const a=G.shake;cam.sh=[(Math.random()-.5)*a*2,(Math.random()-.5)*a*2,(Math.random()-.5)*a*2];}
 // all particles go into one shared buffer and are drawn with a single call
 const PTB={b:null,a:new Float32Array(240*36*11),I:[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]};
 const PTF=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];

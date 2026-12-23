@@ -217,6 +217,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   to run them in one go). Blocks buried two or more deep (`buried`) are filled plainly. Particles are drawn in one batch (`ptBatch`).
 - **Chunk seams**: everything a chunk draws near its border (blocks, rough rock, tufts, drips, mushrooms, trees) must also be put into the neighbour's grid (`bx0-2..bx1+2`, trees within 30 voxels),
   or the face behind it is left out and the block is see-through there. `tools/seam_check.py` counts such holes in all worlds: must be 0. No faces are masked out in the tour, because the firefly camera turns around.
+- **The zoom is locked in the game** (owner's choice): wheel and pinch do nothing, `camFollow` eases `cam.dist` back to 150; only boss fights, cutscenes and flights move it. The viewer still zooms.
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,
   fireflies, single-colour water). Settings object `SET` (music, volumes, shake, panels) saved in localStorage
   (`momo3d-set`, `momo3d-gfx`). Esc opens the pause/settings box. There is no lighting setting in the game; each level picks sun or torch.
