@@ -118,6 +118,9 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   air: frost bombs (haz `fbomb`, arcs from the mouth), strafe with marked line + spike line, swoop dive with impact spikes; landing impact `I.impT`. Ice cracks use `fcrack`. Phases at 66%/33%. Arena r22 at [46,449] with interior
   ice pillars `A.ip` (cover from breath, `rimeBlocked`; destroyed by `rimeSmash`). Blueprint set: Rimeguard armour + Rimefang Blade (freezes foes).
 
+- **All ice looks like clear glacier ice** (owner's choice, like Rimefang's armour): build the shape from the placeholder colour `ICEV` (`shardV` = pointed crystal), then call `glaze(v,{cell,snow,cut,tone,dark})`: big cut facets, dark blue depth,
+  bright edges, snow on top; `dark(x,y,z)` paints something frozen deep inside. Palette `ICET`. All ice props and ice attacks are in `iceModelsG` (runs last in `frostModelsG`); never go back to blue noise.
+
 ### Weapons (each one plays differently)
 - Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;
   Sunscorch Scimitar (`scimStep`) = 1 Sun Cut (wide golden `sunarc`, blinds), 2 Dune Dash (dash-slash through a line of foes, invulnerable),
@@ -186,12 +189,15 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   Sunken Reef, Haunted Grove), 50×500 blocks, 50 per biome. It is a **real block world drawn by the levels' own code**: `buildWorld` fills a
   block grid (`CEL` surface per biome, path at height `PH`), and `buildChunkG` / `blockVox` / `treeVox` / `roughChunk` draw it.
   `within(ST,theme,f)` (momo.js) lends the builder the tour's grid and theme for one step and then restores the level's globals.
-- Future-world blocks 40–50 are in `TOUR_BLOCK` (40 basalt, 41 cracked basalt, 42 reef sand, 43 reef rock, 44/45 grove grass/soil, 46 cloud, 47 ash path,
-  48 waterfall, 49 grove cobbles, 50 flowing lava), their plants (kinds -50…-55) in `TOUR_TREE`. Landmark/creature positions are in `layout()`.
+- Each future world has its own mood (owner's choice): **Forge brutal, sky bright, reef mysterious, grove creepy**.
+- Future-world blocks are in `TOUR_BLOCK`: 40 basalt columns, 41 glowing basalt, 42 reef sand, 43 reef rock, 44/45 grove grass/soil, 46 cloud, 47 forge road, 48 waterfall, 49 grove cobbles, 50 flowing lava, 61/62/63 sky grass/soil/marble
+  (51–60 belong to Frostbite Peaks). Plants are in `TOUR_TREE`: -50 dead tree, -51 coral, -52 kelp, -53 obsidian claw, -54 mushrooms, -55 lava cone, -56 burnt ribs, -57 cloud blossom, -58 sky crystals, -59 bushes/pinwheel, -60 coal lamp,
+  -61 anemone, -62 jar/ship's wheel, -63 lantern post with crow, -64 skulls. Landmark/creature positions are in `layout()`.
 - Chunks are big (~100k vertices), so only those around the camera exist: `T.stream` builds nearest first in small time slices, frees the ones behind;
   the camera slows down if terrain is not ready; `T.primeG` builds the first stretch as a loading step; `T.free` drops everything when the tour ends.
   `TOUR.go(lock)` restarts the flight for one biome (0–9) or all (-1).
-- Future-world models (`tr_*`, kind `tour`, animated by `TOUR_POSE`, Lineup row "Future worlds") are built by `tourModelsG`.
+- Future-world models (`tr_*`, kind `tour`, animated by `TOUR_POSE`, two Lineup rows) are built by `futureModels`: per world a landmark (`tr_anvil`, `tr_temple`, `tr_galleon`, `tr_face`), a guardian (`tr_colossus`, `tr_griffin`, `tr_angler`,
+  `tr_banshee`), a creature or two (`tr_imp`, `tr_ray`, `tr_jelly`, `tr_ghost`, `tr_wisp`) and props. Helpers there: `el`, `seg`, `horn` (curved), `chain`, materials `CRK` (lava cracks), `IRON`, `MAR`, `STO`, `BRK`. `tools/big_shots.py` takes large pictures of single models.
 - While the loading overlay is up or `G.state==='start'`, frame() calls `tourTick` → `TOUR.step` and draws `TOUR.list` instead of `insts`; the stage
   gets class `tour`. Leaving restores light, background and camera.
 - `tools/tour_shots.py` – a screenshot of each biome (`BI=0,3`, `POS=.35`).
