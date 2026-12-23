@@ -236,10 +236,10 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - `BOSSN` lists them. Break meter: `BK.hit` (from `damage`) fills it, `BK.hold` stuns the boss for 3.4 s (double damage) once it is in one of its
   `BK.SAFE` states; Mossjaw and Rimefang use their own `stuck`/`dazed`. **A new boss needs an entry in `BOSSN` and `BK.SAFE`.**
 - `BK.pick(e,list)` chooses the next attack (never one of the last two). `BK.line` draws the warning line of a dash; keep at least 0.5 s of warning.
-- `BK.tick`: retry point where the player stood before the fight, short intro on a retry (`BK.seen`), hearts at 66 % and 33 %, meter in the HUD.
-  `BK.finish`: slow motion, gems by rank (S = no hit, A ≤ 2, B ≤ 4, C) and the result card; bests in `SAVE.best`. `BK.respawn` resets every boss.
+- `BK.tick`: retry point where the player stood before the fight, short intro on a retry (`BK.seen`), meter in the HUD.
+  `BK.finish`: slow motion, gems by rank (S = no hit, A ≤ 4, B ≤ 9, C; mini bosses 2/5) and the result card; bests in `SAVE.best`. `BK.respawn` resets every boss.
 - Moves added: Queen Gloop `bounce`/`spit`/`slide` and three phases (`stepQueen` in the kit), Mossjaw `arc`, Matriarch `swoop`, Prismarch `whirl`/`clap` and drifting, Sirocco `rush`.
-- Ultimates (`ULT`, helpers `UL`): one named attack per boss that fills the arena, from ~36 % health (mini bosses 42 %), again every 24 s; `f(e,u,d,S)` runs
+- Ultimates (`ULT`, helpers `UL`): one named attack per boss that fills the arena, from ~36 % health (mini bosses 42 %), again every 36 s (mini bosses 26 s); `f(e,u,d,S)` runs
   each frame, `h` is the hint in the banner `#ultb`, afterwards the boss is worn out (stunned). Other foes freeze meanwhile. **A new boss needs an `ULT` entry**, and
   `tools/ult_fair.py` (a bot that dodges by walking and jumping only) should take 0–1 hits, 2 at most.
 - Perfect dodge (`BK.dodge`/`BK.danger`): a roll started just before a hit = slow motion and +28 % break meter. The camera keeps boss and hero in view.
@@ -252,7 +252,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Anything that changes arena blocks must set `LF.dirty=1`, or a replay starts in the broken arena.
 
 ### Bosses (selection)
-- Mossjaw the Bog Wyrm (Thornwood): 72 HP, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
+- Mossjaw the Bog Wyrm (Thornwood): health in `BK.HP`, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
   Fangs are searched onto the jaw surface (never place teeth at fixed coordinates). Tail `wtail` = five segments + club (kind `wtail`, `inst.rx` curls it).
 - Gloomwing: hangs upside down from a stalactite perch (`perch` part, shown only while `hang` is 1) with the wings wrapped round the
   front; it peeks one wing open now and then.
