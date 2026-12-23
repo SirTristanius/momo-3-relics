@@ -1310,7 +1310,9 @@ FR.def=()=>({
   {id:'f_rescue',giver:'sven',type:'rescue',title:'Find Nils',short:'Rescue Nils',need:1,gems:40,
    offer:['My apprentice Nils went to look for the old beacons and never came back.','He knows the ice cave under the glacier. If the ice has closed behind him, only fire will help. Strike a brazier and your weapon burns for a while!'],
    mid:['Nils is somewhere past the ice cave, behind a wall of ice. Set your weapon on fire and melt it!'],done:['Nils is home and thawing out by the fire! Take this blueprint, hero.'],after:['Nils swears he will never go up alone again.']}]});
-FR.fires=[[37,197],[52,214],[37,228],[54,231],[40,298],[64,300],[40,322],[64,332],[53,346],[48,400],[38,410],[50,410]];
+// how long the weapon burns
+FR.FT=18;
+FR.fires=[[66,262],[37,197],[52,214],[37,228],[54,231],[40,298],[64,300],[40,322],[64,332],[53,346],[48,400],[38,410],[50,410]];
 FR.chests=[[57,31.5],[84,46],[57,127,'rare'],[53,184],[34,208],[57,216],[66,265,'rare'],[31,291],[68,311,'rare'],[37,337],[41,373],[47,404]];
 FR.waves=[[56,124,5],[42,404,4]];
 FR.pat=['wolf','ibat','yeti','ibat'];
@@ -1364,8 +1366,8 @@ FR.post=(d,struck)=>{const F=G.fr,p=G.p;if(!F||!p)return null;F.t+=d;let out=nul
  const inR=q=>bx>=q.x0-2&&bx<=q.x1+2&&bz>=q.z0-2&&bz<=q.z1+2;F.cave=(FR.CAVE.has(k)||inR(FR.R1)||inR(FR.R2))&&p.y<20*BS;F.hall=bz>315&&bz<340&&bx>34&&bx<71&&p.y<24*BS;
  const want=F.cave?1:F.hall?.55:0;F.dim+=(want-F.dim)*Math.min(1,d*1.6);{const A=LIGHT.sun,B=LIGHT.icecave,q=F.dim,m=(a,b)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*q):a+(b-a)*q,o={};for(const n in A)o[n]=m(A[n],B[n]);LIGHT.frostmix=o;light='frostmix';}
  // fire: strike a brazier (or press E) and the weapon burns for a while
- F.fire=Math.max(0,F.fire-d);if(F.fire>0){if(G.pt.length<225&&Math.random()<d*45){const w=G._wm?M.xf(G._wm,[4,5,6+Math.random()*5]):[p.x+Math.sin(p.ry)*5,p.y+8,p.z+Math.cos(p.ry)*5];G.pt.push({x:w[0]+(Math.random()-.5)*2,y:w[1],z:w[2]+(Math.random()-.5)*2,vx:0,vy:16+Math.random()*12,vz:0,life:.4,max:.4,c:[1,.85,.4],c2:[1,.25,.03],s:1.7,g:-25});}if(G.frost)G.frost.cold=Math.max(0,G.frost.cold-d*.25);if(F.fire<3&&!F.fw){F.fw=1;toast('Your flame is dying down!',1.2);}}
- for(const w of G.warm){if(Math.hypot(w[0]-p.x,w[1]-p.z)>13||Math.abs(w[2]-p.y)>12)continue;const go=()=>{if(F.fire<11.5){F.fire=12;F.fw=0;tone(240,0,.4,'sawtooth',.03,1.8);burst(w[0],w[2]+12,w[1],[1,.6,.2],20,45,1.5,0);if(!F.tipF){F.tipF=1;toast('Your weapon burns! Melt an ice wall, quick!',2.6);}}};if(struck(w[0],w[1],w[2]))go();else if(F.fire<9)out={t:'Set your weapon on fire',f:go};break;}
+ F.fire=Math.max(0,F.fire-d);{const w=$('firew');if(w){w.hidden=!(F.fire>0);if(F.fire>0){$('firef').style.width=Math.round(F.fire/FR.FT*100)+'%';w.classList.toggle('low',F.fire<4);}}}if(F.fire>0){if(G.pt.length<225&&Math.random()<d*45){const w=G._wm?M.xf(G._wm,[4,5,6+Math.random()*5]):[p.x+Math.sin(p.ry)*5,p.y+8,p.z+Math.cos(p.ry)*5];G.pt.push({x:w[0]+(Math.random()-.5)*2,y:w[1],z:w[2]+(Math.random()-.5)*2,vx:0,vy:16+Math.random()*12,vz:0,life:.4,max:.4,c:[1,.85,.4],c2:[1,.25,.03],s:1.7,g:-25});}if(G.frost)G.frost.cold=Math.max(0,G.frost.cold-d*.25);if(F.fire<3&&!F.fw){F.fw=1;toast('Your flame is dying down!',1.2);}}
+ for(const w of G.warm){if(Math.hypot(w[0]-p.x,w[1]-p.z)>13||Math.abs(w[2]-p.y)>12)continue;const go=()=>{if(F.fire<FR.FT-.5){F.fire=FR.FT;F.fw=0;tone(240,0,.4,'sawtooth',.03,1.8);burst(w[0],w[2]+12,w[1],[1,.6,.2],20,45,1.5,0);if(!F.tipF){F.tipF=1;toast('Your weapon burns! Melt an ice wall, quick!',2.6);}}};if(struck(w[0],w[1],w[2]))go();else if(F.fire<FR.FT-5)out={t:'Set your weapon on fire',f:go};break;}
  // sled
  if(!G.ride){const c=F.sl;if(c.ret>0){c.ret-=d;if(c.ret<=0){const s0=SAMP[c.a];Object.assign(c,{x:s0.x*BS,z:s0.z*BS,y:s0.h*BS});Object.assign(c.I,{x:c.x,y:c.y,z:c.z,ry:c.ry,tilt:0,roll:0,ride:0});}}
   else if(Math.hypot(p.x-c.x,p.z-c.z)<13&&Math.abs(p.y-c.y)<9)out={t:'Ride the sled',f:()=>{G.ride={sled:1,i:c.a,off:0,vo:0,y:c.y,vy:0,v:20,t:0,hits:0,gem0:G.gems,air:0};for(const o of F.ob){o.i=o.i0;o.hitAt=0;o.I.s=o.k==='man'?.7:1;}p.atk=null;p.swim=false;toast('Steer, and jump over logs and crevasses!',2.6);tone(330,0,.15,'square',.04);tone(494,.14,.25,'square',.04);}};}
@@ -3301,7 +3303,7 @@ function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(lvl>0){SAVE.last=lvl;saveGear();
  G.p={x:sx,y:gy(sx,sz),z:sz,vx:0,vy:0,vz:0,ry:0,ground:true,coyote:0,buf:0,jumps:0,glide:false,roll:0,rollCd:0,rd:[0,1],inv:0,hp:maxHP(),atk:null,phase:0,hs:0,turn:0,land:0,flip:0,cut:false,fallV:0};
  G.pI=add({player:1,m:heroModel(),x:sx,y:0,z:sz,ry:0,anim:'Play',t:0,s:.6});
  buildNear(sx,sz,240,99);G.insts=[...CHUNKS,...G.insts.filter(I=>I.m.kind!=='chunk')];
- setLight(mine||crys?'torch':thorn?'dusk':'sun');stage.classList.toggle('dunes',dunes);if(dunes)MUS.layer=1;if(LF)LF.spawn();if(G.fr)FR.late();stage.classList.toggle('mine',mine);stage.classList.toggle('thorn',thorn);stage.classList.toggle('crystal',crys);if(crys)MUS.layer=1;stage.classList.toggle('frost',frost);$('coldw').hidden=!frost;
+ setLight(mine||crys?'torch':thorn?'dusk':'sun');stage.classList.toggle('dunes',dunes);if(dunes)MUS.layer=1;if(LF)LF.spawn();if($('firew'))$('firew').hidden=true;if(G.fr)FR.late();stage.classList.toggle('mine',mine);stage.classList.toggle('thorn',thorn);stage.classList.toggle('crystal',crys);if(crys)MUS.layer=1;stage.classList.toggle('frost',frost);$('coldw').hidden=!frost;
  {const [rx,rz]=tut?bw(30,95):bw(30,8);G.rune={x:rx,z:rz,I:add(mkInst('rune',rx,gy(rx,rz),rz,0,'Still',{s:.55}))};}
  cam.yaw=PI*1.25;cam.pitch=.9;cam.dist=150;cam.tgt=[sx,G.p.y+8,sz];cam.auto=false;insts=G.insts;G.tut=null;hud(true);if(tut)tutSetup();if(LF)LF.fence();RUN.enter(lvl);for(const e of G.en)if(!e.dead)eSafe(e);}
 // ===== tutorial: the Starting Glade =====
@@ -5110,7 +5112,7 @@ const RUN={K:'momo3d-run',t:0,wantPos:false,off:false,
     m.rows.forEach((row,j)=>{for(let k=0;k<row.length;k++){const ch=row[k];if(ch!=='A'&&ch!=='B')continue;const up=(ch==='A')!==(m.s===1);for(let y=m.y;y<m.y+LF.mzh(m,k,j);y++)gset(m.x0+k,y,m.z0+j,up?31:0);}});
     rebuildAt(m.x0,m.z0,m.x0+m.rows[0].length,m.z0+m.rows.length);});
    for(const g in F.seqs||{}){const order=L.plates.filter(q=>q.group==g);L.seqs[g]={prog:order.length,demo:0,solved:1};for(const q of order){q.lock=1;q.I.press=1;}}
-   L.cracks.forEach((k,i)=>{if(!F.cracks[i]||k.broken)return;k.broken=true;LF.dirty=1;for(const [cx,cz] of k.cells)for(let y=k.y;y<k.y+3;y++)gset(cx,y,cz,0);
+   L.cracks.forEach((k,i)=>{if(!F.cracks[i]||k.broken)return;k.broken=true;LF.dirty=1;for(const [cx,cz] of k.cells)for(let y=k.by;y<k.by+3;y++)gset(cx,y,cz,0);
     rebuildAt(Math.min(...k.cells.map(c=>c[0])),Math.min(...k.cells.map(c=>c[1])),Math.max(...k.cells.map(c=>c[0])),Math.max(...k.cells.map(c=>c[1])));});
    if(s.fr)FR.load(s.fr);L.secrets=F.secrets|0;Object.assign(L.inv,F.inv||{});
    if(M.items===N.items)F.items.forEach((r,i)=>{const it=L.items[i];if(i<N.items){if(it&&r===1){it.got=true;gone.add(it.I);}}});
@@ -5162,6 +5164,11 @@ const coarse=()=>stage.classList.toggle('coarse',matchMedia('(pointer:coarse)').
  for(const [id,k] of [['bj','jump'],['ba','atk'],['br','roll'],['bq','rel'],['tk','talk'],['bp','pause']]){const b=$(id);b.addEventListener('pointerdown',e=>{TS[k]=1;b.setPointerCapture(e.pointerId);e.preventDefault();});const u=()=>{TS[k]=0;};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('contextmenu',e=>e.preventDefault());}}
 // ===== Level features runtime: doors, levers, plates, shifting mazes, platforms, crumbling floors, pads, lock-in battles, secrets, quests, blueprints, forge, tracker =====
 var LF={defs:{},spec:null,lastAtk:null};
+// a melting wall (fire on ice): the blocks go in five waves from the top down, with steam rising and water dripping
+LF.meltGo=k=>{k.mt=0;k.mn=0;k.ml=[];for(const [x,z] of k.cells)for(let y=0;y<3;y++)k.ml.push([x,k.by+y,z,(2-y)+Math.random()*.9]);k.ml.sort((a,b)=>a[3]-b[3]);};
+LF.meltStep=(k,d)=>{const T=1.5,W=5,tot=k.cells.length*3;k.mt+=d;const want=Math.min(W,1+Math.floor(k.mt/T*W));if(want>k.mn){k.mn=want;const keep=Math.round(tot*(1-want/W)),xs=[],zs=[];while(k.ml.length>keep){const [x,y,z]=k.ml.shift();gset(x,y,z,0);xs.push(x);zs.push(z);burst(x*BS+3,y*BS+3,z*BS+3,[.75,.93,1],5,24,1.4,110);}if(xs.length)rebuildAt(Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs));}
+ for(let i=0;i<4&&G.pt.length<228;i++){const c=k.ml.length?k.ml[Math.random()*k.ml.length|0]:null;if(!c)break;const x=(c[0]+Math.random())*BS,z=(c[2]+Math.random())*BS,y=c[1]*BS+6;if(i%2)G.pt.push({x,y,z,vx:(Math.random()-.5)*6,vy:16+Math.random()*12,vz:(Math.random()-.5)*6,life:1,max:1,c:[.95,.98,1],c2:[.7,.8,.9],s:2.2,g:-8});else G.pt.push({x,y:y-3,z,vx:(Math.random()-.5)*10,vy:4,vz:(Math.random()-.5)*10,life:.55,max:.55,c:Math.random()<.3?[1,.75,.35]:[.5,.8,1],s:1.1,g:130});}
+ if(k.mn>=W){k.mt=null;k.ml=null;LF.unstick();}};
 LF.th=()=>['crystal','mine','thorn','frost'].includes(THEME)?THEME:'dunes';
 LF.base=()=>({dunes:26,crystal:21,mine:14,thorn:3,frost:34}[LF.th()]);LF.wall=()=>({dunes:26,crystal:21,mine:14,thorn:16,frost:33}[LF.th()]);LF.floor=()=>({dunes:25,crystal:22,mine:13,thorn:19,frost:36}[LF.th()]);
 // ===== invisible fences: spots Rook can double-jump onto but Momo cannot reach get a player-only wall =====
@@ -5173,7 +5180,7 @@ LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;FLO=new Uint16Array(N);FHI=new Uint1
  // treat doors as open, cracks as broken and maze walls as lowered: all of them open up eventually
  const open=new Set(),ok=(x,y,z)=>x+','+y+','+z;
  for(const m of Lf?Lf.mazes:[])m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='A'||row[i]==='B')for(let y=m.y;y<m.y+LF.mzh(m,i,j);y++)open.add(ok(m.x0+i,y,m.z0+j));});
- for(const k of Lf?Lf.cracks:[])for(const [x,z] of k.cells)for(let y=k.y;y<k.y+3;y++)open.add(ok(x,y,z));
+ for(const k of Lf?Lf.cracks:[])for(const [x,z] of k.cells)for(let y=k.by;y<k.by+3;y++)open.add(ok(x,y,z));
  let CLOSED=false;const T=(x,y,z)=>{if(y<0)return 3;if(y>=LH)return 0;const t=gget(x,y,z);if(CLOSED)return t;return !t||t===30||(open.size&&open.has(ok(x,y,z)))?0:t;};
  const solid=(x,y,z)=>{const t=T(x,y,z);return t&&t!==9&&SH(t)>0;},air=(x,y,z)=>{const t=T(x,y,z);return !t||t===9&&false||!SH(t)&&t!==9;};
  // extra floors: moving platforms and crumbling tiles
@@ -5307,7 +5314,7 @@ LF.spawn=()=>{G.dyn=[];const S=LF.spec;G.lf=null;if(!S)return;const th=LF.th(),A
  L.beacons=[];for(const b of S.beacons||[]){const [x,z]=LF.c2w(...b),y=LF.top(...b)*BS;L.beacons.push({x,z,y,I:A(mkInst('beacon',x,y,z,0,'Idle',{lit:0,s:.8})),lit:false});}
  for(const li of S.lockins||[]){const [x,z]=LF.c2w(...li.c);L.lockins.push({...li,x,z,R:li.R*BS,state:'idle',wave:-1,list:[],t:0});}
  L.hearts=[];for(const h of S.hearts||[]){const [x,z]=LF.c2w(...h.c),y=LF.top(...h.c)*BS;L.hearts.push({x,z,y,I:A(mkInst('heartpod',x,y,z,0,'Idle',{s:1,hit:0})),hp:3,dead:false});}
- for(const k of S.cracks||[]){const pts=k.cells.map(([a,b])=>LF.c2w(a,b));L.cracks.push({...k,x:pts.reduce((s,q)=>s+q[0],0)/pts.length,z:pts.reduce((s,q)=>s+q[1],0)/pts.length,y:k.y*BS,broken:false});}
+ for(const k of S.cracks||[]){const pts=k.cells.map(([a,b])=>LF.c2w(a,b));L.cracks.push({...k,x:pts.reduce((s,q)=>s+q[0],0)/pts.length,z:pts.reduce((s,q)=>s+q[1],0)/pts.length,y:k.y*BS,by:k.y,broken:false});}
  for(const it of S.items||[])LF.addItem(it.kind,...LF.c2w(...it.c),it.y!=null?it.y*BS:null,it);
  for(const c of S.chests||[]){const [x,z]=LF.c2w(...c.c),y=LF.top(...c.c)*BS,id=c.tier==='common'?'chest':c.tier==='rare'?'chest_rare':c.tier==='epic'?'chest_epic_'+(c.hide||'sand'):'chest_boss';
   const I=A(mkInst(id,x,y,z,c.ry??0,'Still',{s:.75,open:0}));G.chests.push({x,z,y,I,open:false,tier:c.tier,hide:c.hide,bp:c.bp,lfItem:c.item});}
@@ -5410,9 +5417,9 @@ LF.post=d=>{const L=G.lf;if(!L||G.state!=='play')return;const p=G.p,th=LF.th();l
      burst(x,e.y+3,z,th==='dunes'?[.95,.8,.5]:[.7,.6,1],22,60,1.6,60);G.fxs.push({id:'ring',x,y:e.y+.5,z,ry:0,t:0,life:.4,s:.6,grow:2});return e;});tone(200,0,.3,'sawtooth',.04,.5);li.t=1.4;}}}}}
  for(const dr of L.drops||[]){if(dr.I.y>dr.y){dr.I.y=Math.max(dr.y,dr.I.y-d*90);if(dr.I.y===dr.y){shake(.6);burst(dr.I.x,dr.y+2,dr.I.z,[1,.85,.4],20,50,1.4,40);}}}
  // secret cracks
- for(const k of L.cracks){if(k.broken)continue;{const dd=Math.hypot(p.x-k.x,p.z-k.z);if(k.melt&&dd<26&&Math.abs(p.y-k.y*BS)<14&&!FR.hot()&&!(k.hintT>G.time)){k.hintT=G.time+9;LF.say('Solid ice. Light your weapon at a brazier first!',2.6);}}
-  if(k.melt&&!FR.hot()?false:struck(k.x,k.z,k.y)||k.melt&&k.cells.some(c=>struck(...LF.c2w(...c),k.y*BS))){k.broken=true;LF.dirty=1;for(const [cx,cz] of k.cells)for(let y=k.y;y<k.y+3;y++)gset(cx,y,cz,0);rebuildAt(Math.min(...k.cells.map(c=>c[0])),Math.min(...k.cells.map(c=>c[1])),Math.max(...k.cells.map(c=>c[0])),Math.max(...k.cells.map(c=>c[1])));
-  for(let i=0;i<4;i++)burst(k.x,k.y+4+i*3,k.z,th==='dunes'?[.85,.65,.4]:[.5,.5,.7],16,60,1.8,90);if(k.melt){for(const [a,b] of k.cells){const [x,z]=LF.c2w(a,b);for(let i=0;i<3;i++)burst(x,k.y*BS+3+i*6,z,i%2?[1,.7,.3]:[.75,.93,1],8,45,1.5,60);}}shake(.8);sfx('thud');if(k.melt)LF.say(k.say||'The ice melts away!',2.4);else{L.secrets++;LF.say('A secret passage! ('+L.secrets+'/'+L.secretN+' secrets)',2.4);}tone(523,0,.15,'triangle',.05);tone(659,.12,.15,'triangle',.05);tone(784,.24,.3,'triangle',.05);LF.trk(true);}}
+ for(const k of L.cracks){if(k.mt!=null)LF.meltStep(k,d);if(k.broken)continue;{const dd=k.melt?Math.min(...k.cells.map(c=>{const [x,z]=LF.c2w(...c);return Math.hypot(p.x-x,p.z-z);})):99;if(k.melt&&dd<20&&Math.abs(p.y-k.y)<14&&!FR.hot()&&!(k.hintT>G.time)){k.hintT=G.time+9;LF.say('Solid ice. Hit a brazier so your weapon burns, then hit the ice!',2.6);}}
+  if((!k.melt||FR.hot())&&k.cells.some(c=>struck(...LF.c2w(...c),k.y))){k.broken=true;LF.dirty=1;if(k.melt)LF.meltGo(k);else{for(const [cx,cz] of k.cells)for(let y=k.by;y<k.by+3;y++)gset(cx,y,cz,0);rebuildAt(Math.min(...k.cells.map(c=>c[0])),Math.min(...k.cells.map(c=>c[1])),Math.max(...k.cells.map(c=>c[0])),Math.max(...k.cells.map(c=>c[1])));}
+  if(!k.melt)for(let i=0;i<4;i++)burst(k.x,k.y+4+i*3,k.z,th==='dunes'?[.85,.65,.4]:[.5,.5,.7],16,60,1.8,90);shake(k.melt?.3:.8);sfx(k.melt?'melt':'thud');if(k.melt)LF.say(k.say||'The ice melts away!',2.4);else{L.secrets++;LF.say('A secret passage! ('+L.secrets+'/'+L.secretN+' secrets)',2.4);}tone(523,0,.15,'triangle',.05);tone(659,.12,.15,'triangle',.05);tone(784,.24,.3,'triangle',.05);LF.trk(true);}}
  // pickups
  for(const it of L.items){if(it.got)continue;if(Math.hypot(p.x-it.x,p.z-it.z)<8&&Math.abs(p.y-it.y)<14){it.got=true;G.insts=G.insts.filter(I=>I!==it.I);insts=G.insts;burst(it.x,it.y+8,it.z,it.kind==='seal'?[1,.85,.3]:it.kind==='gkey'?[.5,.9,1]:[1,.9,.6],24,50,1.5,20);tone(660,0,.12,'triangle',.05);tone(880,.1,.12,'triangle',.05);tone(1320,.2,.3,'triangle',.05);
   if(it.kind==='seal'){L.inv.seal++;LF.say('Sun seal '+L.inv.seal+'/3! Bring them to the Sun Gate.',2.6);shake(.6);}

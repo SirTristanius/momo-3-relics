@@ -377,3 +377,5 @@ a.lnk:hover,a.lnk:focus-visible{background:#2a2634;color:#fff3a0}
 #hsw2{margin:8px 0 10px}#hsw2 small{display:none}#hsw2 button{padding:5px 9px}
 /* nothing in the way during the flight over a world */
 .hud>*{transition:opacity .5s}.hud.fly>:not(#cine){opacity:0!important;pointer-events:none!important}
+.firew .cbar b{background:linear-gradient(90deg,#ff6a1a,#ffd34e)}.firew.low .cbar b{animation:coldp .35s infinite}
+.firew:not([hidden])+.coldw{display:none}

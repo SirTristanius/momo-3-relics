@@ -84,7 +84,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   towards +x/+z: walls on the −x/−z side must stay low (≤4), walls on the far side may be tall.
 - `FR.def` = `LF.defs[6]`; `FR.setup` (props, sled, puzzles, in `newGame`), `FR.late` (collision boxes, after `LF.spawn`), `FR.post(d,struck)` per frame
   (cave light mix, fire on the weapon, sled prompt, puzzles, icicles, jets, avalanche), `FR.ride` sled, `FR.snap/load` puzzle state in the run save (save version 2 for world 6).
-- Fire: strike a brazier or press E → `G.fr.fire` 12 s; Ember Fang and Comet bow always melt. Melting walls are `cracks` with `melt:1` (block 56).
+- Fire: strike a brazier or press E → `G.fr.fire` `FR.FT` = 18 s, shown as the flame bar `#firew` (in place of the frost meter); Ember Fang and Comet bow always melt. Melting walls are `cracks` with `melt:1` (block 56). `LF.meltGo/meltStep` take the blocks away in five waves. Keep a brazier near every ice wall.
+- `L.cracks`: `k.y` = world height, `k.by` = block row. Mixing them up once left every cracked and ice wall standing although the message said it was open: test the blocks (`tools/cracks_open.py`), not the flag.
 - Blocks 51 ice brick, 52 slabs, 53 falls ice, 54 deep cave ice, 55/60 cave floor, 56 melting ice, 57 avalanche snow, 58 sled track, 59 frost jet grate (`FR.block`).
 - Enemies: `wolf` (`FR.wolf`: circle, one leaps at a time via `G.fr.wolfT`), `fmage` (`FR.mage`: lances, spike ring, vanish). Mini boss `jarl` (`FR.jarl`:
   sweep, anchor throw, belly slide → dizzy, flop wave, horn calls wolves). Poses in `FR_POSE`, models in `FR.modelsG`.
@@ -273,6 +274,7 @@ Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's b
   checkpoint and the arena (`BASE=` to only fail on things that were reachable before).
 - `tools/fence_check.py` – Rook cannot get onto maze walls or fenced walls (and can without fences); no object inside a fence.
 - `tools/frost_play.py` – plays the special parts of Frostbite Peaks with real input (sled, puzzles, fire, den → key → door, Jarl, avalanche, wolves; `ONLY=name`).
+- `tools/cracks_open.py` – hits every secret wall and ice wall in all worlds with each weapon type, walks through, reloads (`LV=6`, `W=twig`).
 - `tools/key_sources.py` – every key door's level contains a real door key (`keydoors_walk.py` hands itself a key, so it cannot notice a missing one).
 - `tools/map_png.py` – top-down map of a level as PNG (`LVL=6`).
 - `tools/run_save.py` – save mid-world, reload, Continue: position, boss health, doors, chests… come back.
