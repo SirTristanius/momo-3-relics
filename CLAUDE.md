@@ -82,7 +82,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Journey: Snowhollow → pine ridge → sled run (`sled`, crevasses `FR.GAPS`) → frozen lake (beacon 1 to the west) → frozen falls (zigzag cascades) →
   ice cave (`icecave`, `cavern`; east room `FR.R1` sliding blocks opens gate `g_cave`; west room `FR.R2` light beam opens `g_bea` → beacon 2) →
   Nils behind a melting wall → Howling Den lock-in (door key) → Frosthold (`FR.FORT`, key door `camp`, yard with frost jets, hot spring to the rampart →
-  beacon 3, melting wall into the hall, Jarl Brumtusk, seal `g_jarl`) → avalanche slope (`aval`, shelter rocks `FR.rocks`) → Frost Gate → arena [46,449].
+  beacon 3, melting wall into the hall, Tuskbreaker, seal `g_jarl`) → avalanche slope (`aval`, shelter rocks `FR.rocks`) → Frost Gate → arena [46,449].
 - `FR.stamp` (end of `buildLevel`) builds falls, puzzle rooms, fortress and rocks; `FR.keep` rects keep erosion away from them. The camera is fixed and looks
   towards +x/+z: walls on the −x/−z side must stay low (≤4), walls on the far side may be tall.
 - `FR.def` = `LF.defs[6]`; `FR.setup` (props, sled, puzzles, in `newGame`), `FR.late` (collision boxes, after `LF.spawn`), `FR.post(d,struck)` per frame
@@ -93,8 +93,11 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - `L.cracks`: `k.y` = world height, `k.by` = block row. Mixing them up once left every cracked and ice wall standing although the message said it was open: test the blocks (`tools/cracks_open.py`), not the flag.
 - Blocks 51 ice brick, 52 slabs, 53 falls ice, 54 deep cave ice, 55/60 cave floor, 56 melting ice, 57 avalanche snow, 58 sled track, 59 frost jet grate (`FR.block`).
 - Enemies: `wolf` (`FR.wolf`: circle, one leaps at a time via `G.fr.wolfT`; jointed legs, spine `hip`, `neck`, two-part tail; `I.wp` = gallop phase, `I.bank`, `I.look`; the jaw carries a throat so it never floats),
-  `fmage` = the **Frost warlock** (`FR.mage`: armoured, floats, slow heavy pulls `I.mt`; Slam = spikes racing along the ground, three lines below half health; Shards = his six floating shards; Ring; no teleport). Mini boss `jarl` (`FR.jarl`:
-  sweep, anchor throw, belly slide → dizzy, flop wave, horn calls wolves). Poses in `FR_POSE`, models in `FR.modelsG`.
+  `fmage` = the **Frost warlock** (`FR.mage`: armoured, floats, slow heavy pulls `I.mt`; Slam = spikes racing along the ground, three lines below half health; Shards = his six floating shards; Ring; no teleport). Poses in `FR_POSE`, models in `FR.modelsG`.
+- Mini boss **Tuskbreaker** (id `jarl` in code and saves; replaced the walrus Jarl Brumtusk, whom the owner rejected): a half-frozen frost giant raider with a ship's anchor. Owner's choice: heavy first, wild below half health.
+  AI `FR.jarl` (idle, sweep, throw, slide → dizzy, flop = leap and slam, rip = anchor in the floor → `slab` hazards, `burst` = the change at 50 %: armour parts `a0..a5` vanish (`I.bare`), `f_plate` pieces fly, glowing cracks (`alt` meshes),
+  `FR.hallBreak` topples the four pillars and cracks the floor, icicles fall, **five** wolves). In fury he gallops on all fours (`Run`) dragging the anchor. `FR.hallFix` undoes it all for a retry. The ultimate waits until `e.raged`.
+  Poses `FR.tbPose` from key poses in `TB.F` (`TB.R0` heavy base, `TB.W0` wild base, `TB.kf` blends); the chain is `FR.tbChain`. `tools/tusk_film.py` films every attack (`RAGE=1`, `ST=rip`).
 - Blocks: 33 snow over rock, 34 frost rock, 35 glacier ice (slippery), 36 packed-snow trail, 37 thin lake ice (cracks), 38 snow step (`frostBlock`).
   Trees -40 snowy pine, -41 frost boulder, -42 ice spire, -43 frozen dead tree, -44 snowdrift (`frostTree`).
 - Mechanics (`frostStep`, `G.frost`): frost meter (`coldAdd`, warmth from `G.warm` braziers, lit beacons and the village; at full cold you lose
@@ -280,7 +283,7 @@ Set `CHROME=/path/to/chrome` to use a specific browser, otherwise Playwright's b
 - `tools/reach_all.py` – doors open, mazes lowered: Momo can still reach every chest, key, lever, plate, cage, heart,
   checkpoint and the arena (`BASE=` to only fail on things that were reachable before).
 - `tools/fence_check.py` – Rook cannot get onto maze walls or fenced walls (and can without fences); no object inside a fence.
-- `tools/frost_play.py` – plays the special parts of Frostbite Peaks with real input (sled, puzzles, fire, den → key → door, Jarl, avalanche, wolves; `ONLY=name`).
+- `tools/frost_play.py` – plays the special parts of Frostbite Peaks with real input (sled, puzzles, fire, den → key → door, Tuskbreaker, avalanche, wolves; `ONLY=name`).
 - `tools/cracks_open.py` – hits every secret wall and ice wall in all worlds with each weapon type, walks through, reloads (`LV=6`, `W=twig`).
 - `tools/key_sources.py` – every key door's level contains a real door key (`keydoors_walk.py` hands itself a key, so it cannot notice a missing one).
 - `tools/map_png.py` – top-down map of a level as PNG (`LVL=6`).

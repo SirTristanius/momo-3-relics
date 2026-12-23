@@ -1,5 +1,5 @@
 """Plays the special parts of Frostbite Peaks with real input: sled run (with and without jumping), sliding-block puzzle (pushing),
-mirrors, melting ice with fire, avalanche (in the open and behind a rock), Jarl Brumtusk, wolves and mages, saving."""
+mirrors, melting ice with fire, avalanche (in the open and behind a rock), Tuskbreaker, wolves and mages, saving."""
 import os, asyncio, json
 from playwright.async_api import async_playwright
 HERO = os.environ.get('HERO', 'momo')
