@@ -1042,8 +1042,7 @@ function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:225,ry:
   ['Frosthold & the glacier',350,['fmage','wolf','f_throne','f_statue','f_banner','f_mammoth','f_fish','f_arch','f_igloo'],[48,38,34,24,20,48,38,68,36]],
   ['Sled run, puzzles & avalanche',402,['f_sign','f_sledge','f_sramp','f_slog','f_srock','f_cube','f_socket','f_bell','f_lens','f_mirror','f_prism','f_wave','f_anchor','f_slab'],[22,24,26,50,26,16,16,18,20,18,18,46,44,22]],
   ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[150,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]],
-  ['Slime & bat variants',745,['slime','slime_mine','slime_thorn','slime_crystal','slime_dunes','slime_frost','bat','bat_mine','bat_thorn','bat_crystal','bat_dunes','icebat'],[34,34,38,36,38,36,42,62,62,62,62,62]],
-  ['Spiky burr variants',790,['burr','burr_mine','burr_thorn','burr_dunes'],[36,36,38,38]],
+  ['Crystal Hollows: overgrown',745,['slime','slime_crystal','bat','bat_crystal','burr','burr_crystal','beetle','beetle_crystal'],[34,48,40,84,34,48,36,54]],
   ['Forge & sky (future)',520,['tr_anvil','tr_colossus','tr_forge','tr_imp','tr_temple','tr_griffin','tr_airship','tr_ray'],[84,76,56,30,72,130,56,64]],
   ['Reef & grove (future)',660,['tr_galleon','tr_angler','tr_ruin','tr_coral','tr_jelly','tr_face','tr_banshee','tr_ghost','tr_wisp','tr_grave'],[104,66,58,38,32,100,50,34,26,28]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
  for(const [name,z,ids,sp] of rows){const sps=Array.isArray(sp)?sp:ids.map(()=>sp),tot=sps.reduce((a,b)=>a+b,0);let x=-tot/2;
@@ -6304,7 +6303,7 @@ requestAnimationFrame(frame);
 BOOT.show('boot');BOOT.setProg(0,'Stacking blocks…');
 const TAPI={V,put,get,box,part,model,reg,MODELS,ball,xtalV,chunkG:buildChunkG,within,freeChunk},TTER=APP==='game'&&!(navigator.webdriver&&!window.__bootTest);
 runSteps([...(TTER?[{f:()=>buildTourG(TAPI),gen:1,n:2,w:.3,msg:'Mapping the realm…'},{f:()=>TOUR.primeG(),gen:1,n:90,w:1,msg:'Stacking blocks…'}]:[]),
- {f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},{f:()=>window.tourModelsG?tourModelsG(TAPI):[][Symbol.iterator](),gen:1,n:18,w:.8,msg:'Dreaming of new worlds…'},...(window.variantModelsG?[{f:()=>variantModelsG(TAPI),gen:1,n:12,w:.4,msg:'Dressing the monsters…'}]:[]),
+ {f:buildAllG,gen:1,n:21,w:.5,msg:'Carving the heroes…'},...(APP==='viewer'?[{f:()=>{floor=buildFloor(30,37);diorama=buildDiorama();},w:.4,msg:'Building the diorama…'}]:[]),{f:extraModelsG,gen:1,n:39,w:1.2,msg:'Waking the monsters…'},{f:frostModelsG,gen:1,n:22,w:.3,msg:'Freezing the peaks…'},{f:()=>window.tourModelsG?tourModelsG(TAPI):[][Symbol.iterator](),gen:1,n:18,w:.8,msg:'Dreaming of new worlds…'},...(window.variantModelsG?[{f:()=>variantModelsG(TAPI),gen:1,n:4,w:.4,msg:'Dressing the monsters…'}]:[]),
  {f:()=>{if(window.TOUR&&TOUR.finish)TOUR.finish();},w:.2,msg:'Placing the landmarks…'},{f:()=>setMode(APP==='viewer'?'diorama':'play'),w:.4,msg:'Planting the meadow…'}],
  (p,msg)=>BOOT.setProg(p,msg),()=>{window.__vox.ready=1;BOOT.setProg(1,APP==='viewer'?'Ready':'Ready!');BOOT.done(()=>{});});
 }

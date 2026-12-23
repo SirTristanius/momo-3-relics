@@ -121,13 +121,14 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - **All ice looks like clear glacier ice** (owner's choice, like Rimefang's armour): build the shape from the placeholder colour `ICEV` (`shardV` = pointed crystal), then call `glaze(v,{cell,snow,cut,tone,dark})`: big cut facets, dark blue depth,
   bright edges, snow on top; `dark(x,y,z)` paints something frozen deep inside. Palette `ICET`. All ice props and ice attacks are in `iceModelsG` (runs last in `frostModelsG`); never go back to blue noise.
 
-### World variants of the universal enemies (`js/variants.js`)
-- Owner's idea: slime, bat, spiky burr, spark beetle, shardling and frost warlock get a version for each world they suit (not for all). Petal Meadow keeps the originals.
-- **The benchmark is the ice bat.** Try 1 (toads, mushrooms, hermit crabs, one-eyed clams) = "completely new mobs"; try 2 (original voxels repainted plus a hat) = "too equal and the slimes look bad. Look at the ice bat."
-  So: the animal stays what it is and keeps its size, timing and behaviour, but it is **sculpted anew for its world**: own silhouette, skin, collar or crest, wings, thorns, small stories (a fish in the ice, an urn in the sand).
-- `js/variants.js`: models `<base>_<world>`, category "Enemy variants", two Lineup rows. Slimes = `blob` (radius by height and angle) + `face` (flat front plane, `EYE` sprite, fangs) + a lagging part `top`; bats = the ice bat's joints and kind `ibat`
-  with `wing({inn,out,T,mem,bone,tip,more})`; burrs = ball, `jaw`, `feet`, roll round [0,7,0]. Slimes and burrs have kind `mobv`, posed by `VAR_POSE`. A material function may return `[colour,1]` for glow: draw it with `pt`, not `put`.
-- Status: slime (mine, thorn, crystal, dunes, frost), bat (mine, thorn, crystal, dunes; world 6 has `icebat`) and burr (mine, thorn, dunes). **They are only in `models.html`** until the owner approves. Then: script tag in `index.html`, `mid` in `spawnEnemy` by world, run save, and beetle, shardling, warlock next.
+### Special enemies of a world (`js/variants.js`)
+- Owner's idea: the universal enemies (slime, bat, spiky burr, spark beetle, later shardling and frost warlock) get a special version in a world they suit. **Do one world at a time and ask first.** Petal Meadow keeps the originals.
+- **Rules he set after three rejected tries** (new species; repainted originals; one template per species with other decoration = "they are just copies"): start every creature **from absolute scratch** ("that is why ice bat is so good"),
+  "different shape but still the same feeling", a bat is still a bat. Never share a body, a face or a pose between two of them. In the game they behave like the original.
+- **Crystal Hollows** (his answers): living flesh overgrown by crystals, sharp and spiky, dark stone with one bright colour, bursts into shards when beaten (looks only).
+  `slime_crystal` Speared slime (green, merged balls `flesh`, one swollen eye), `bat_crystal` Bladewing bat (crimson, flies flat, wings lie in the x/z plane, one leather and one of blades), `burr_crystal` Splithusk burr (orange, five spike legs),
+  `beetle_crystal` Geode scarab (gold, antler jaw, `Fuse` uses `inst.charge`). `xt` = crystal with clean faces; parts `x0..x13` = shards of the anim `Shatter`; each has its own branch in `VAR_POSE`.
+- Status: only in `models.html` (Models > Enemy variants, Lineup row "Crystal Hollows: overgrown") until the owner approves. Then: script tag in `index.html`, `mid` in `spawnEnemy` for world 4, shards on `kill`, run save, sounds.
 
 ### Weapons (each one plays differently)
 - Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;
