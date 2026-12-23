@@ -215,6 +215,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 ### Rendering & settings
 - WebGL renderer with a software fallback (`SOFT`). `meshG` is the GL mesher and `buildChunkG` the chunk builder; both are generators (use `mesh`/`buildChunk`
   to run them in one go). Blocks buried two or more deep (`buried`) are filled plainly. Particles are drawn in one batch (`ptBatch`).
+- **Chunk seams**: everything a chunk draws near its border (blocks, rough rock, tufts, drips, mushrooms, trees) must also be put into the neighbour's grid (`bx0-2..bx1+2`, trees within 30 voxels),
+  or the face behind it is left out and the block is see-through there. `tools/seam_check.py` counts such holes in all worlds: must be 0. No faces are masked out in the tour, because the firefly camera turns around.
 - Graphics quality `GQ` = high/med/low via `GQS` (resolution, lights, halos, shadows, view distance, particles,
   fireflies, single-colour water). Settings object `SET` (music, volumes, shake, panels) saved in localStorage
   (`momo3d-set`, `momo3d-gfx`). Esc opens the pause/settings box. There is no lighting setting in the game; each level picks sun or torch.

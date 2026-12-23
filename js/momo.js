@@ -2246,7 +2246,8 @@ function* buildChunkG(c,mask=0){const bx0=c.bx,bz0=c.bz,bx1=Math.min(LW+EXT,bx0+
  yield;WATER=[0,1,2].map(()=>wet?V(...bounds):V(0,0,0,0,0,0));yield;
  for(let z=bz0-2;z<=bz1+2;z++){for(let y=0;y<LH;y++)for(let x=bx0-2;x<=bx1+2;x++){const t=gget(x,y,z);if(!t)continue;if(FULLT.has(t)&&buried(x,y,z)){fillB(v,x*BS,y*BS,z*BS);continue;}blockVox(v,x,y,z,t);if(t===9||t===15||t===48)hasW=true;}yield;}
  roughChunk(v,bx0-2,bz0-2,bx1+2,bz1+2);yield;
- for(let z=bz0;z<=bz1;z++)for(let x=bx0;x<=bx1;x++){
+ // decorations of the neighbouring blocks too: a tuft or drip that crosses the chunk border must exist in both chunks, or the face behind it is missing (see-through)
+ for(let z=bz0-2;z<=bz1+2;z++)for(let x=bx0-2;x<=bx1+2;x++){
   for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(!t)continue;const top=y*BS+(t===11?3:6),x0=x*BS,z0=z*BS;
    if((t===1)&&!gget(x,y+1,z)){
     for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){if(SOLID(gget(x+dx,y,z+dz)))continue;for(let k=0;k<6;k++){const px=dx?x0+(dx>0?6:-1):x0+k,pz=dz?z0+(dz>0?6:-1):z0+k;const AU=THEME==='thorn';put(v,px,top-1,pz,AU?'#c9963e':'#6fd05a');if(hx(px,pz,2)%3===0)put(v,px,top-2,pz,AU?'#a8722e':'#5cbf4a');if(hx(px,pz,4)%5===0)put(v,px,top-3,pz,AU?'#93702e':'#4fa844');}}
@@ -2276,7 +2277,7 @@ function* buildChunkG(c,mask=0){const bx0=c.bx,bz0=c.bz,bx1=Math.min(LW+EXT,bx0+
    if(edge){const L=4+hx(x,z,11)%10,cx=x*BS+2.5,cz=z*BS+2.5;for(let k=0;k<L;k++){const w=Math.max(0,Math.round((1-k/L)*3));box(v,cx-w,-1-k,cz-w,cx+w-1+(w?0:1),-1-k,cz+w-1+(w?0:1),k>L*.6?'#6e6878':hx(x,k,z)%4?'#8a8496':'#7a4426');}
     const rl=4+hx(z,x,3)%14;for(let k=0;k<rl;k++)put(v,x*BS+hx(x,z,13)%6,-1-k,z*BS+hx(z,x,14)%6,hx(x,z,15)%2?'#5a3a1a':'#4fa844');}}}
  yield;
- for(const [tx,ty,tz,k] of TREES)if(tx>=bx0*BS-16&&tx<=(bx1+1)*BS+16&&tz>=bz0*BS-16&&tz<=(bz1+1)*BS+16)treeVox(v,tx,ty,tz,k);
+ for(const [tx,ty,tz,k] of TREES)if(tx>=bx0*BS-30&&tx<=(bx1+1)*BS+30&&tz>=bz0*BS-30&&tz<=(bz1+1)*BS+30)treeVox(v,tx,ty,tz,k);
  for(const [rx,ry,rz,c] of RAILS)if(rx>=bounds[0]&&rx<=bounds[3]&&rz>=bounds[2]&&rz<=bounds[5])put(v,rx,ry,rz,c);
  for(const [ax,az,bx,bz,by] of BEAMS){const mx=(ax+bx)/2,mz=(az+bz)/2;if(mx>=bounds[0]&&mx<=bounds[3]&&mz>=bounds[2]&&mz<=bounds[5]){for(let k=1;k<=3;k++)put(v,mx,by-k,mz,'#3a3446');box(v,mx-1,by-6,mz-1,mx+1,by-4,mz+1,(X,Y,Z)=>Y===by-4||Y===by-6?'#2a2430':'#ffc05a',1);}
   const n=Math.ceil(Math.hypot(bx-ax,bz-az));for(let i=0;i<=n;i++){const x=ax+(bx-ax)*i/n,z=az+(bz-az)*i/n;if(x<bounds[0]||x>bounds[3]||z<bounds[2]||z>bounds[5])continue;box(v,x,by,z,x+1,by+1,z+1,i%4?'#8a5a2a':'#6a4226');}}

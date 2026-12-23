@@ -194,7 +194,7 @@ const AHEAD=160,BACK=100;
 const want=(c,z)=>c.cz>z-BACK&&c.cz<z+AHEAD,drop=c=>{T.A.freeChunk(c);c.built=false;c.I=c.W=null;};
 // build missing chunks, nearest first, for at most ms milliseconds; returns how far (world z) everything is complete
 T.stream=function(z,ms){const t0=performance.now();for(const c of T.Q)if(c.built&&!want(c,z)&&!(c.cz>z-BACK-70&&c.cz<z+AHEAD+70))drop(c);
- while(performance.now()-t0<ms){if(!T.job){let best=null,bd=1e9;for(const c of T.Q)if(!c.built&&want(c,z)){const d=Math.abs(c.cz-z-20)+Math.abs(c.cx-W*BS/2)*.25;if(d<bd){bd=d;best=c;}}if(!best)break;T.job={c:best,g:T.A.chunkG(best,16)};}
+ while(performance.now()-t0<ms){if(!T.job){let best=null,bd=1e9;for(const c of T.Q)if(!c.built&&want(c,z)){const d=Math.abs(c.cz-z-20)+Math.abs(c.cx-W*BS/2)*.25;if(d<bd){bd=d;best=c;}}if(!best)break;T.job={c:best,g:T.A.chunkG(best)};}
   let r;T.A.within(T.ST,T.job.c.th,()=>{r=T.job.g.next();});if(r.done)T.job=null;}
  let front=1e9;for(const c of T.Q)if(!c.built&&want(c,z))front=Math.min(front,c.cz-CB*BS/2);return front;};
 T.free=function(){T.job=null;if(T.Q)for(const c of T.Q)if(c.built)drop(c);T.primed=false;};
