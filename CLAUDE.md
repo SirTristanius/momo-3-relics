@@ -107,8 +107,9 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Enemies: `yeti` (`stepYeti`: snowball orbs `m:'snowball'`, ground slam), ice bat = `spawnEnemy('ibat')` → bat with `e.ice` (drops icicle haz `ice`).
   Yeti model: hunched ape (hump with ice crystals, knuckled fists, tusked `jaw` part child of head); pose kind `yeti` knuckle-walks, chest-beats in Idle.
   Ice bat model `icebat` has its own kind `ibat` (not the shared `bat` pose): jointed wings `wl`/`wl2`, `wr`/`wr2` (outer folds on the upstroke), feet `ft`.
-- Boss Rimefang (own design, not a wyrm): enemy `rime`, model `rimefang` (kind `rime`: winged ice dragon fused with a glacier titan,
-  glacier plates `pl0..5` break off with health, `inst.plates`). AI `stepRime`: ground (stalk, charge → smashes pillars → dazed, breath sweep
+- Boss Rimefang (own design, not a wyrm; rebuilt because the owner found him a weakling): enemy `rime`, model `rimefang` (kind `rime`): a huge hunting dragon in **glacier armour**, twelve pieces `pl0..pl11` that crack (alt mesh) and break off
+  one by one (`inst.plates`, 12 = whole; the helmet goes last). Jointed: neck > neck2 > head > jaw, `leg??` > `sh??`, wing arm > hand, tail1..4. Pose fields `low` (prowl), `snap` (−1 coiled … 1 strike), `wsl` (−1 wings up … 1 slammed).
+  Extra attacks `snap` (2/3/4 bites in a chain) and `wslam` (both wings crash down, frost waves). `tools/rime_film.py` films him (`ST=snap`, `HP=.5`). AI `stepRime`: ground (stalk, charge → smashes pillars → dazed, breath sweep
   that freezes the floor via `rimeFreeze`/`G.rimeDirty`, stomp spike lines, tail spin, wing gust + blizzard `G.rimeBliz` + icicle rain) and air
   (takeoff, fly, strafe, swoop, land; 12 hits in the air `airHits` = crash).
   Attacks: Glacier Rush (marked line, spike trail `rimeSpike`, chains 1/2/3 charges per phase `e.ck`), Frost Breath (inhale `I.inh`, cone fx `fbreath`,
@@ -243,6 +244,12 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   `tools/ult_fair.py` (a bot that dodges by walking and jumping only) should take 0–1 hits, 2 at most.
 - Perfect dodge (`BK.dodge`/`BK.danger`): a roll started just before a hit = slow motion and +28 % break meter. The camera keeps boss and hero in view.
 - `tools/boss_fights.py` simulates every fight including a knock-out and the retry.
+- **Hard bosses** (owner's choice: mini boss ~2 min, boss ~6 min with good weapons; all worlds, Queen Gloop included). The block "hard bosses" after the kit wraps `BK.hit/hold/tick/respawn`:
+  `BK.HP` health, `BK.AR` armour (= the old break meter, shown as a bar that empties; while it holds, hits do 35 %; broken = 3.4 s stun, then 5–7 s open, then it closes), `BK.shield` (every hit goes through it; also caps very fast weapons),
+  `BK.press` → `e.rp` (thrown off after too many hits up close, ring of marks as warning), `BK.seek` → `e.ev` (sidestep a swing or arrow; Mossjaw and Prismarch block instead), `BK.rate` (chains of 2/3/4 attacks, short pauses in between, one real pause),
+  `BK.arena` (themed hazards `BK.HZ`: rain, line, cross, burning rim, cage; the rim strikes if you linger there), a heart about every 5 % health when you are hurt. `I.ovr` = whole-body lean/squash, applied in `pose()`.
+  **A new boss needs an entry in HP, AR, PAUSE, COL and HZ.** Tune with `tools/boss_dps.py` (a bot that only stands and hits: aim at about 120 s and 360 s with Ember Fang).
+- Anything that changes arena blocks must set `LF.dirty=1`, or a replay starts in the broken arena.
 
 ### Bosses (selection)
 - Mossjaw the Bog Wyrm (Thornwood): 72 HP, hittable whenever his head is up (`wyUp`, `tgtXZ`), double damage while stuck after a lunge.
