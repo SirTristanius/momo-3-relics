@@ -125,10 +125,13 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Owner's idea: the universal enemies (slime, bat, spiky burr, spark beetle, later shardling and frost warlock) get a special version in a world they suit. **Do one world at a time and ask first.** Petal Meadow keeps the originals.
 - **Rules he set after three rejected tries** (new species; repainted originals; one template per species with other decoration = "they are just copies"): start every creature **from absolute scratch** ("that is why ice bat is so good"),
   "different shape but still the same feeling", a bat is still a bat. Never share a body, a face or a pose between two of them. In the game they behave like the original.
+- **Left and right must match and nothing may float** (owner's complaint about the first scarab). Build one half and mirror it (`sides`, `twin`), then run `node tools/loose_parts.js`: 0 loose pieces. Speared slime and Splithusk burr are uneven on purpose (approved).
 - **Crystal Hollows** (his answers): living flesh overgrown by crystals, sharp and spiky, dark stone with one bright colour, bursts into shards when beaten (looks only).
-  `slime_crystal` Speared slime (green, merged balls `flesh`, one swollen eye), `bat_crystal` Bladewing bat (crimson, flies flat, wings lie in the x/z plane, one leather and one of blades), `burr_crystal` Splithusk burr (orange, five spike legs),
-  `beetle_crystal` Geode scarab (gold, antler jaw, `Fuse` uses `inst.charge`). `xt` = crystal with clean faces; parts `x0..x13` = shards of the anim `Shatter`; each has its own branch in `VAR_POSE`.
-- Status: only in `models.html` (Models > Enemy variants, Lineup row "Crystal Hollows: overgrown") until the owner approves. Then: script tag in `index.html`, `mid` in `spawnEnemy` for world 4, shards on `kill`, run save, sounds.
+  `slime_crystal` Speared slime (green, merged balls `flesh`, one swollen eye), `bat_crystal` Bladewing bat (bright violet, both wings are fans of crystal blades), `burr_crystal` Splithusk burr (orange, five spike legs; `Walk` from afar, `Move` = rolls when the hero is near),
+  `beetle_crystal` Geode scarab (gold, two antler jaws, `Fuse` uses `inst.charge`). `xt` = crystal with clean faces; each has its own branch in `VAR_POSE`.
+- In the game they **replace** the normal ones in world 4: `CRYS` (size, colour) and `spawnEnemy` (`e.cry`). Slimes come only in its ambush, the burr was added to the spawn pattern. `kill` leaves the light model `shat_<id>` flying apart (anim `Shatter`; in the viewer the shards are parts `x0..x13`).
+  A new world needs its own table like `CRYS`. `tools/crystal_foes.py` checks which version lives where, movement and the burst.
+- The slime's hop runs on `I.t`, which only frame() advances: in tests with `gameStep` alone add to `e.I.t` yourself.
 
 ### Weapons (each one plays differently)
 - Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;
