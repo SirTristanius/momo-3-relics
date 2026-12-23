@@ -122,9 +122,11 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   bright edges, snow on top; `dark(x,y,z)` paints something frozen deep inside. Palette `ICET`. All ice props and ice attacks are in `iceModelsG` (runs last in `frostModelsG`); never go back to blue noise.
 
 ### World variants of the universal enemies (`js/variants.js`)
-- Owner's idea: slime, bat, spiky burr, spark beetle, shardling and frost warlock get a **reskin** for each world they suit (not for all). Petal Meadow keeps the originals. The first try (12 completely new bodies, commit ba4bef2) was rejected: "These are completely new mobs."
-- **The balance he chose: same body, same size, same movement; made of another material; plus 2-3 small features.** So every variant is painted onto the original's own voxels (`skin(slime(0)…)`, `batOf`, `burrOf`), has the original's kind and poses, and only adds a few voxels (mushrooms, lily pad, cog, collar…).
-- Models `<base>_<world>`, category "Enemy variants", two Lineup rows, built by `variantModelsG`.
+- Owner's idea: slime, bat, spiky burr, spark beetle, shardling and frost warlock get a version for each world they suit (not for all). Petal Meadow keeps the originals.
+- **The benchmark is the ice bat.** Try 1 (toads, mushrooms, hermit crabs, one-eyed clams) = "completely new mobs"; try 2 (original voxels repainted plus a hat) = "too equal and the slimes look bad. Look at the ice bat."
+  So: the animal stays what it is and keeps its size, timing and behaviour, but it is **sculpted anew for its world**: own silhouette, skin, collar or crest, wings, thorns, small stories (a fish in the ice, an urn in the sand).
+- `js/variants.js`: models `<base>_<world>`, category "Enemy variants", two Lineup rows. Slimes = `blob` (radius by height and angle) + `face` (flat front plane, `EYE` sprite, fangs) + a lagging part `top`; bats = the ice bat's joints and kind `ibat`
+  with `wing({inn,out,T,mem,bone,tip,more})`; burrs = ball, `jaw`, `feet`, roll round [0,7,0]. Slimes and burrs have kind `mobv`, posed by `VAR_POSE`. A material function may return `[colour,1]` for glow: draw it with `pt`, not `put`.
 - Status: slime (mine, thorn, crystal, dunes, frost), bat (mine, thorn, crystal, dunes; world 6 has `icebat`) and burr (mine, thorn, dunes). **They are only in `models.html`** until the owner approves. Then: script tag in `index.html`, `mid` in `spawnEnemy` by world, run save, and beetle, shardling, warlock next.
 
 ### Weapons (each one plays differently)
