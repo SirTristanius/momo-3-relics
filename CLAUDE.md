@@ -9,6 +9,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
    also add or update it in the **Models** view and the **Lineup** view.
 2. **Every level map must be unique.** Never copy or reuse the layout of another level.
 3. **Leave Petal Meadow (level 1) alone** unless explicitly asked to change it.
+4. **The owner decides, Claude builds** ("I am the brain, you are the muscle"). Always ask before design decisions: new or changed looks, moves, animations, characters, attacks, level ideas. Bugs are fixed without asking.
 
 ## Files
 
@@ -46,6 +47,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Heroes can be switched any time (`setHero`, start card `#hsw1`, pause box `#hsw2`); progress and gear are shared.
 - Momo glides, Rook double jumps, Rusty throws a chain hook (`hookStep`, `hookAim`, `p.hk` = states out → pull/yank): jump again in the air. Best target in the held direction: a foe (small ones are dragged to him and
   stunned, big ones and bosses pull him in for 3 damage and a bounce), else a ledge up to 9 blocks from the take-off point and at most 2 blocks higher, else a short swing. 1.2 s cooldown, but never over a pit or water.
+- The hook is a **burning chain** (owner's choice, "heavy and brutal"): `p.hk.st` = wind (swings it over his head, 0.24 s) → out → pull (0.08 s braced against the chain, then he speeds up and lands hard) or yank (the foe flies in an arc and is slammed at his boots).
+  Drawn by `hookDraw` from `rhook` + up to 22 `rlink` (kind `chn`, turned with `inst.rx/rz`), poses in `posePlayer`; the viewer anim `Hook` uses the parts `cw` (circling chain) and `cn` (flying chain). `tools/hook_film.py` films it.
 - Rusty's look: hollow rusted armour, one burning eye, one whole and one broken horn, huge left shoulder, fire in the chest cage (part `coal`). `after` draws these over the equipped armour (every new hero should keep
   something visible over armour), `more` adds parts; `pose()` makes him broader. The first idea, Dilla the armadillo, was rejected by the owner as too weird: heroes should be dark or classic fantasy, and clearly different from Rook.
 - No hero may jump higher than Rook or much further (9.4 blocks). `tools/hero_moves.py` measures height, reach and all pits on the main paths, and tests the hook and the hero switch;
@@ -84,10 +87,13 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   towards +x/+z: walls on the −x/−z side must stay low (≤4), walls on the far side may be tall.
 - `FR.def` = `LF.defs[6]`; `FR.setup` (props, sled, puzzles, in `newGame`), `FR.late` (collision boxes, after `LF.spawn`), `FR.post(d,struck)` per frame
   (cave light mix, fire on the weapon, sled prompt, puzzles, icicles, jets, avalanche), `FR.ride` sled, `FR.snap/load` puzzle state in the run save (save version 2 for world 6).
+- Ice and fire (`FR.fireIce`): only ice with **glowing cracks** (block 56) and **loose ice** melts. Loose ice = pillars in the ice cave and ice spires near the path (`FR.findIce`, `F.loose`, melted ids `F.im` in the run save); it drops gems.
+  Old ice (35/51/53/54) only hisses and shows a hint. Glowing walls melt from a hit within 20 units in any direction, or with E. `tools/loose_ice.py` tests it.
 - Fire: strike a brazier or press E → `G.fr.fire` `FR.FT` = 18 s, shown as the flame bar `#firew` (in place of the frost meter); Ember Fang and Comet bow always melt. Melting walls are `cracks` with `melt:1` (block 56). `LF.meltGo/meltStep` take the blocks away in five waves. Keep a brazier near every ice wall.
 - `L.cracks`: `k.y` = world height, `k.by` = block row. Mixing them up once left every cracked and ice wall standing although the message said it was open: test the blocks (`tools/cracks_open.py`), not the flag.
 - Blocks 51 ice brick, 52 slabs, 53 falls ice, 54 deep cave ice, 55/60 cave floor, 56 melting ice, 57 avalanche snow, 58 sled track, 59 frost jet grate (`FR.block`).
-- Enemies: `wolf` (`FR.wolf`: circle, one leaps at a time via `G.fr.wolfT`), `fmage` (`FR.mage`: lances, spike ring, vanish). Mini boss `jarl` (`FR.jarl`:
+- Enemies: `wolf` (`FR.wolf`: circle, one leaps at a time via `G.fr.wolfT`; jointed legs, spine `hip`, `neck`, two-part tail; `I.wp` = gallop phase, `I.bank`, `I.look`; the jaw carries a throat so it never floats),
+  `fmage` = the **Frost warlock** (`FR.mage`: armoured, floats, slow heavy pulls `I.mt`; Slam = spikes racing along the ground, three lines below half health; Shards = his six floating shards; Ring; no teleport). Mini boss `jarl` (`FR.jarl`:
   sweep, anchor throw, belly slide → dizzy, flop wave, horn calls wolves). Poses in `FR_POSE`, models in `FR.modelsG`.
 - Blocks: 33 snow over rock, 34 frost rock, 35 glacier ice (slippery), 36 packed-snow trail, 37 thin lake ice (cracks), 38 snow step (`frostBlock`).
   Trees -40 snowy pine, -41 frost boulder, -42 ice spire, -43 frozen dead tree, -44 snowdrift (`frostTree`).
@@ -144,6 +150,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Gap jumps in the reachability model: up to 6 cells at the same height or lower, up to 4 cells landing 1 higher.
 - Fences hold enemies too (`eBar` in `eMove` and the shared enemy movement; bosses excluded): no enemy walks or flies onto a fenced cell.
   `eSafe` moves an enemy off a fenced cell: for every enemy after `LF.fence()` in `newGame`, and for later spawns (lock-ins, ambushes).
+- `EMK` (built at the end of `LF.fence`) = the spots of the playable area that Momo can stand on. Foes may only stand there (`eBar`), never with their body in a wall (`eClip`). `tools/foe_places.py` checks worlds 2–6 at the start and after a walk through the level.
 - Cells holding an object are never fenced. After changing terrain, doors or features run `tools/fence_check.py`,
   `tools/door_bypass3d.py` and `tools/reach_all.py` (both with `BASE=` an older build's index.html to compare).
 
