@@ -5654,7 +5654,7 @@ function startFly(){const L=G.lvl;if(!(L>0)||!SAMP.length||G.state!=='play'||(na
  cn.querySelector('.cskip').textContent='Any key / tap to skip';cn.classList.add('on');requestAnimationFrame(()=>cn.classList.add('bars'));$('prompt').classList.remove('on');
  const P=pts[pts.length-1],P2=flyAt(G.fly,Math.max(0,tot-150));buildNear(P[0],P[2],180,99);buildNear(P2[0],P2[2],170,99);$('hud').classList.add('fly');const tf=$('tourfade');if(tf)tf.style.opacity=1;}
 function flyAt(F,d){const c=F.cum;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=d)lo=m;else hi=m;}const a=F.pts[lo],b=F.pts[hi],t=c[hi]>c[lo]?(d-c[lo])/(c[hi]-c[lo]):0;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
-function stepFly(dt){const F=G.fly,p=G.p;F.t+=dt;{const tf=$('tourfade');if(tf)tf.style.opacity=Math.max(0,1-F.t/.8).toFixed(2);}if(F.skip&&!F.end){F.d=F.tot;F.skip=0;}const T=F.T;
+function stepFly(dt){const F=G.fly,p=G.p;F.t+=dt;{const tf=$('tourfade');if(tf)tf.style.opacity=Math.max(0,1-F.t/.8,F.cut!=null?1-(F.t-F.cut)/.45:0).toFixed(2);}if(F.skip&&!F.end){F.d=F.tot;F.quick=1;F.skip=0;}const T=F.T;
  const near=(x,z)=>Math.hypot(x-p.x,z-p.z);
  if(!F.end&&F.d<F.tot-60){
   // average pace: what is left of the way in what is left of the time; the firefly's own rate makes it hover and dart
@@ -5665,9 +5665,9 @@ function stepFly(dt){const F=G.fly,p=G.p;F.t+=dt;{const tf=$('tourfade');if(tf)t
   if(F.stage===0&&F.t>.5){F.stage=1;$('cine').classList.add('tcard');sfx('fanfare');}if(F.stage===1&&F.t>Math.min(T-2,4.8)){F.stage=2;$('cine').classList.remove('tcard');}}
  else{// one turn around the hero, sinking and slowing down, then it hands over to the game camera
   if(F.stage<2){F.stage=2;$('cine').classList.remove('tcard');}const E=F.cam0,ch=[p.x,p.y+8,p.z],ey=[ch[0]+Math.sin(E.yaw)*Math.cos(E.pitch)*E.dist,ch[1]+Math.sin(E.pitch)*E.dist,ch[2]+Math.cos(E.yaw)*Math.cos(E.pitch)*E.dist];
-  if(!F.end){if(!F.e||near(F.e[0],F.e[2])>420){F.e=[ey[0]*.5+ch[0]*.5+60,ey[1]+30,ey[2]*.5+ch[2]*.5-60];F.c=[...ch];F.ev=F.cv=null;flyBuildEnd();buildNear(p.x,p.z,190,99);}const dx=F.e[0]-p.x,dz=F.e[2]-p.z,r=Math.max(8,Math.hypot(dx,dz)),ev=F.ev||[0,0,0],cv=F.cv||[0,0,0],a=Math.atan2(dx,dz),w=clamp((ev[0]*dz-ev[2]*dx)/(r*r),-2.6,2.6);
+  if(!F.end){if(!F.e||near(F.e[0],F.e[2])>420){F.e=[ey[0]*.5+ch[0]*.5+60,ey[1]+30,ey[2]*.5+ch[2]*.5-60];F.c=[...ch];F.ev=F.cv=null;F.cut=F.t;flyBuildEnd();buildNear(p.x,p.z,190,99);}const dx=F.e[0]-p.x,dz=F.e[2]-p.z,r=Math.max(8,Math.hypot(dx,dz)),ev=F.ev||[0,0,0],cv=F.cv||[0,0,0],a=Math.atan2(dx,dz),w=clamp((ev[0]*dz-ev[2]*dx)/(r*r),-2.6,2.6);
    // speed at the hand-over: around the hero (av), outwards (rv) and up (hv); the turn goes on the way it was already going
-   const N=F.end={t:0,a,av:w,r,rv:clamp((ev[0]*dx+ev[2]*dz)/r,-330,330),h:F.e[1]-p.y,hv:ev[1],c:F.c,cv:cv.map(q=>clamp(q,-330,330)),roll:cam.roll||0,fov:cam.fov||.95};let to=a+wrapA(E.yaw-a);const dir=Math.abs(w)>.15?Math.sign(w):to>=a?1:-1;if((to-a)*dir<1.1)to+=dir*6.283;N.to=to;N.D=clamp(1.5+Math.abs(to-a)*.42+r*.003,2.8,4.6);}
+   const N=F.end={t:0,a,av:w,r,rv:clamp((ev[0]*dx+ev[2]*dz)/r,-330,330),h:F.e[1]-p.y,hv:ev[1],c:F.c,cv:cv.map(q=>clamp(q,-330,330)),roll:cam.roll||0,fov:cam.fov||.95};let to=a+wrapA(E.yaw-a);const dir=Math.abs(w)>.15?Math.sign(w):to>=a?1:-1;if(F.quick)to=a+wrapA(E.yaw-a);else if((to-a)*dir<1.1)to+=dir*6.283;N.to=to;N.D=F.quick?1.5:clamp(1.5+Math.abs(to-a)*.42+r*.003,2.8,4.6);}
   // all paths are curves that begin with the speed the firefly has and end at rest (quintic Hermite)
   const N=F.end,D=N.D;N.t+=dt;const q=Math.min(1,N.t/D),q3=q*q*q,s=q3*(q*(q*6-15)+10),her=(x0,v0,x1)=>x0+(x1-x0)*s+v0*D*(q-6*q3+8*q3*q-3*q3*q*q);
   const a=her(N.a,N.av,N.to),dip=Math.sin(PI*s)**2,R1=Math.cos(E.pitch)*E.dist,rad=Math.max(8,her(N.r,N.rv,R1)-dip*clamp((N.r+R1)/2-62,0,60)),h=her(N.h,N.hv,ey[1]-p.y)-dip*22;
