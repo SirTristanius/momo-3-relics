@@ -122,10 +122,10 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   bright edges, snow on top; `dark(x,y,z)` paints something frozen deep inside. Palette `ICET`. All ice props and ice attacks are in `iceModelsG` (runs last in `frostModelsG`); never go back to blue noise.
 
 ### World variants of the universal enemies (`js/variants.js`)
-- Owner's idea: slime, bat, spiky burr, spark beetle, shardling and frost warlock get a "reskin" for each world they suit (not for all): **new anatomy, never just new colours**, with the same behaviour, size and timing. Petal Meadow keeps the originals.
-- Models `<base>_<world>` (kind `mobv`, category "Enemy variants", two Lineup rows) are built by `variantModelsG`, animated by `VAR_POSE` (root movement keeps the original timing; burrs roll round [0,7,0]).
-- Status: slime (mine, thorn, crystal, dunes, frost), bat (mine, thorn, crystal, dunes; world 6 has `icebat`) and burr (mine, thorn, dunes) are built as a first impression. **They are only in `models.html`**; `index.html` does not load the file and nothing spawns them
-  until the owner approves. Then: script tag in `index.html`, `mid` in `spawnEnemy` by world, run-save ids, and beetle, shardling, warlock next.
+- Owner's idea: slime, bat, spiky burr, spark beetle, shardling and frost warlock get a **reskin** for each world they suit (not for all). Petal Meadow keeps the originals. The first try (12 completely new bodies, commit ba4bef2) was rejected: "These are completely new mobs."
+- **The balance he chose: same body, same size, same movement; made of another material; plus 2-3 small features.** So every variant is painted onto the original's own voxels (`skin(slime(0)…)`, `batOf`, `burrOf`), has the original's kind and poses, and only adds a few voxels (mushrooms, lily pad, cog, collar…).
+- Models `<base>_<world>`, category "Enemy variants", two Lineup rows, built by `variantModelsG`.
+- Status: slime (mine, thorn, crystal, dunes, frost), bat (mine, thorn, crystal, dunes; world 6 has `icebat`) and burr (mine, thorn, dunes). **They are only in `models.html`** until the owner approves. Then: script tag in `index.html`, `mid` in `spawnEnemy` by world, run save, and beetle, shardling, warlock next.
 
 ### Weapons (each one plays differently)
 - Blades: Twig = fastest combo; Ember Fang = burn (`e.burn`) on every hit, finisher is a full ring of flame; Moonsplitter = big crescent wave;

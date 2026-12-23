@@ -740,7 +740,6 @@ function pose0(inst){if(inst.player)return posePlayer(inst);if(inst.shade)return
   S('ft',[.35*Math.sin(ph-1.4)*.5+.3+.6*fold,0,0]);}
  else if(m.kind==='frost'||m.kind==='sledge'||m.kind==='wave'||m.kind==='cube'||m.kind==='prism'||m.kind==='bell'||m.kind==='mirror'||m.kind==='wolf'||m.kind==='fmage'||m.kind==='jarl')FR_POSE(inst,S,t,a,m);
  else if(m.kind==='tour'){if(window.TOUR_POSE)TOUR_POSE(inst,S,t,a,m);}
- else if(m.kind==='mobv'){if(window.VAR_POSE)VAR_POSE(inst,S,t,a,m);}
  else if(m.kind==='brazier'){const tt=performance.now()/1000+(inst.x||0)*.1;S('f',[Math.sin(tt*7)*.05,tt*2,Math.cos(tt*6)*.05],[0,0,0],[1+Math.sin(tt*11)*.08,1+Math.sin(tt*9)*.15,1+Math.cos(tt*10)*.08]);}
  else if(m.kind==='beacon'){const tt=performance.now()/1000+(inst.x||0)*.1,lit=inst.lit??(a==='Lit'?1:0),k=lit*(1+Math.sin(tt*9)*.07);S('f',[Math.sin(tt*5)*.04,tt*1.6,Math.cos(tt*4)*.04],[0,0,0],[k*(1+Math.sin(tt*12)*.06),k*(1+Math.sin(tt*8)*.14),k*(1+Math.cos(tt*11)*.06)]);inst.lk=.12+.88*lit;}
  else if(m.kind==='bat'){const fl=a==='Attack'?20:a==='Move'?16:13,w=sn(t*fl);let tr=[0,10+sn(t*3)*1.5,0],r=[0,0,0];
@@ -1042,8 +1041,8 @@ function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:225,ry:
   ['Frosthold & the glacier',350,['fmage','wolf','f_throne','f_statue','f_banner','f_mammoth','f_fish','f_arch','f_igloo'],[48,38,34,24,20,48,38,68,36]],
   ['Sled run, puzzles & avalanche',402,['f_sign','f_sledge','f_sramp','f_slog','f_srock','f_cube','f_socket','f_bell','f_lens','f_mirror','f_prism','f_wave','f_anchor','f_slab'],[22,24,26,50,26,16,16,18,20,18,18,46,44,22]],
   ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[150,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]],
-  ['Slime & bat variants',745,['slime','slime_mine','slime_thorn','slime_crystal','slime_dunes','slime_frost','bat','bat_mine','bat_thorn','bat_crystal','bat_dunes','icebat'],[34,34,38,36,36,34,46,64,64,64,64,60]],
-  ['Spiky burr variants',790,['burr','burr_mine','burr_thorn','burr_dunes'],[38,38,38,40]],
+  ['Slime & bat variants',745,['slime','slime_mine','slime_thorn','slime_crystal','slime_dunes','slime_frost','bat','bat_mine','bat_thorn','bat_crystal','bat_dunes','icebat'],[32,32,32,32,32,32,38,38,38,38,38,60]],
+  ['Spiky burr variants',790,['burr','burr_mine','burr_thorn','burr_dunes'],[32,32,32,32]],
   ['Forge & sky (future)',520,['tr_anvil','tr_colossus','tr_forge','tr_imp','tr_temple','tr_griffin','tr_airship','tr_ray'],[84,76,56,30,72,130,56,64]],
   ['Reef & grove (future)',660,['tr_galleon','tr_angler','tr_ruin','tr_coral','tr_jelly','tr_face','tr_banshee','tr_ghost','tr_wisp','tr_grave'],[104,66,58,38,32,100,50,34,26,28]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
  for(const [name,z,ids,sp] of rows){const sps=Array.isArray(sp)?sp:ids.map(()=>sp),tot=sps.reduce((a,b)=>a+b,0);let x=-tot/2;
@@ -1142,7 +1141,7 @@ function softFrame(draws,all,VPm,Lc,sdn,L8){if(!SC)softInit();softSize();const {
  const key=VPm.map(v=>v.toFixed(5)).join(',')+light+mode+sceneVer+SC.RW;
  if(key===SC.key){cb.set(SC.scb);zb.set(SC.szb);}
  else{cb.fill(0);zb.fill(Infinity);for(const d of draws)if(d[4])sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);SC.scb.set(cb);SC.szb.set(zb);SC.key=key;}
- for(const I of all)if(!I.stat&&!I.fxc&&I.anim!=='Still'&&!(mode==='lineup'&&I.m.kind!=='hero')&&['hero','villager','puppet','slime','bat','burr','owl','matri','bramble','mobv'].includes(I.m.kind))sblob(VPm,I.x,I.y+.15,I.z,I.m.kind==='bramble'?30:I.m.kind==='king'?16*I.s:6*I.s);
+ for(const I of all)if(!I.stat&&!I.fxc&&I.anim!=='Still'&&!(mode==='lineup'&&I.m.kind!=='hero')&&['hero','villager','puppet','slime','bat','burr','owl','matri','bramble'].includes(I.m.kind))sblob(VPm,I.x,I.y+.15,I.z,I.m.kind==='bramble'?30:I.m.kind==='king'?16*I.s:6*I.s);
  const isP=d=>mode==='play'&&d[5]&&d[5].player;for(const d of draws)if(!d[4]&&!isP(d))sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);
  if(mode==='play'){SIL=1;for(const d of draws)if(isP(d))sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);SIL=0;for(const d of draws)if(isP(d))sdraw(d[0],d[1],d[2],VPm,Lc,sdn,L8);}
  SC.oc.putImageData(SC.img,0,0);const c2=SC.c2;c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,cv.width,cv.height);c2.imageSmoothingEnabled=false;c2.drawImage(SC.off,0,0,cv.width,cv.height);}
