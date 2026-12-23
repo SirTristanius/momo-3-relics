@@ -33,7 +33,7 @@ const NB=BIO.length;
    and `spots()` (things worth a look, [x,y,z,size]). `rate` tells the caller how fast to move the anchor on: slow while hovering, fast while darting. */
 const calmer=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){return false;}};
 window.Firefly=function(o){const F=this,r=Math.random,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));let side=r()<.5?-1:1,n=0;
- F.p=null;F.v=[0,0,0];F.yaw=null;F.pit=.3;F.vy=F.vp=0;F.roll=0;F.rate=1;F.mode='dart';F.left=0;F.off=[0,34,-30];F.look=[0,.3];F.t=r()*50;F.wild=1;F.seen=[];F.log={dart:0,hover:0,loop:0};
+ F.p=null;F.v=[0,0,0];F.yaw=null;F.pit=.3;F.vy=F.vp=0;F.roll=0;F.rate=1;F.k=5;F.z=.85;F.g=null;F.mode='dart';F.left=0;F.off=[0,34,-30];F.look=[0,.3];F.t=r()*50;F.wild=1;F.seen=[];F.log={dart:0,hover:0,loop:0};
  const next=()=>{n++;const w=F.wild;if(F.mode==='dart'){F.mode='hover';F.left=.22+r()*.5;F.spot=null;
     // hover: look at something nearby, or glance to one side
     const S=(o.spots?o.spots():[]).filter(q=>{const d=Math.hypot(q[0]-F.p[0],q[2]-F.p[2]);return d>28+q[3]&&d<150&&!F.seen.includes(q)&&Math.abs(wrap(Math.atan2(q[0]-F.p[0],q[2]-F.p[2])-F.head))<1.25;});
@@ -49,19 +49,20 @@ window.Firefly=function(o){const F=this,r=Math.random,wrap=a=>Math.atan2(Math.si
    let ox=F.off[0],oy=F.off[1],oz=F.off[2];if(F.mode==='loop'){const a=F.la+F.ld*(1-F.left/1.25)*6.283;ox=F.lc[0]+Math.sin(a)*F.lr;oz=F.lc[2]+Math.cos(a)*F.lr;oy=F.lc[1]+Math.sin((1-F.left/1.25)*6.283)*9;}
    // wings never stand still: a small, quick wobble
    const w=F.wild,q=F.t;ox+=(Math.sin(q*3.1)*1.5+Math.sin(q*7.3)*.45)*w;oy+=(Math.sin(q*4.3+1)*1.3+Math.sin(q*9.1)*.35)*w;
-   let gx=at.x+at.dz*ox+at.dx*oz,gz=at.z-at.dx*ox+at.dz*oz,gy=at.y+oy;if(!F.p){F.p=[gx,gy,gz];F.yaw=F.head;}
-   const k=F.mode==='dart'?7.4:F.mode==='loop'?8:4.6,z=F.mode==='dart'?.62:.8,sp=2*k*z,kk=.45+.55*w;const av=o.vel?o.vel():[0,0,0];
+      // nothing starts or stops at once: the goal glides over to its new place and the pull of the wings changes gradually
+   if(!F.g)F.g=[ox,oy,oz];for(const [i,q] of [[0,ox],[1,oy],[2,oz]])F.g[i]+=(q-F.g[i])*Math.min(1,d*7);
+   F.k+=((F.mode==='dart'?6.4:F.mode==='loop'?6.6:4.2)-F.k)*Math.min(1,d*3.5);F.z+=((F.mode==='dart'?.74:.95)-F.z)*Math.min(1,d*3.5);const k=F.k,z=F.z,sp=2*k*z,kk=.45+.55*w;[ox,oy,oz]=F.g;let gx=at.x+at.dz*ox+at.dx*oz,gz=at.z-at.dx*ox+at.dz*oz,gy=at.y+oy;if(!F.p){F.p=[gx,gy,gz];F.yaw=F.head;}const av=o.vel?o.vel():[0,0,0];
    // keep clear of the ground, looking a moment ahead
-   const f=Math.max(floor(F.p[0],F.p[2]),floor(F.p[0]+F.v[0]*.22,F.p[2]+F.v[2]*.22),floor(F.p[0]+F.v[0]*.45,F.p[2]+F.v[2]*.45));gy=Math.max(gy,f+11);
+   const f=Math.max(floor(F.p[0],F.p[2]),floor(F.p[0]+F.v[0]*.22,F.p[2]+F.v[2]*.22),floor(F.p[0]+F.v[0]*.45,F.p[2]+F.v[2]*.45),floor(F.p[0]+F.v[0]*.7,F.p[2]+F.v[2]*.7),floor(F.p[0]+F.v[0]*.95,F.p[2]+F.v[2]*.95)-6);F.fl=F.fl==null?f:F.fl+(f-F.fl)*Math.min(1,d*(f>F.fl?11:2));gy=Math.max(gy,F.fl+13);
    const G=[gx,gy,gz],v0=[...F.v];for(let i=0;i<3;i++){F.v[i]+=((G[i]-F.p[i])*k*k*kk*kk-(F.v[i]-av[i])*sp*kk)*d;F.p[i]+=F.v[i]*d;}
-   const hard=o.floor(F.p[0],F.p[2])+6;if(F.p[1]<hard){F.p[1]+=(hard-F.p[1])*Math.min(1,d*22);F.v[1]=Math.max(F.v[1],0);F.p[1]=Math.max(F.p[1],hard-3);}
+   const hard=o.floor(F.p[0],F.p[2])+9;if(F.p[1]<hard){const u=hard-F.p[1];F.v[1]+=(u*70-Math.min(0,F.v[1])*9)*d;if(u>6.5){F.p[1]+=(u-6.5)*Math.min(1,d*30);}}
    // where it looks
    let ty=F.head+F.look[0],tp=F.look[1];if(F.spot){const S=F.spot,dx=S[0]-F.p[0],dz=S[2]-F.p[2];ty=F.head+cl(wrap(Math.atan2(dx,dz)-F.head),-1.15,1.15);tp=cl(Math.atan2(F.p[1]-S[1],Math.hypot(dx,dz)),-.1,.7);}
    else if(F.mode==='dart'){const sv=Math.hypot(F.v[0]-av[0]*.4,F.v[2]-av[2]*.4);if(sv>40)ty=F.head+cl(wrap(Math.atan2(F.v[0],F.v[2])-F.head),-.6,.6)*.8*w;tp+=cl(-F.v[1]*.0022,-.12,.2);}
    const ky=F.spot?4.6:4.2;F.vy=cl(F.vy+(wrap(ty-F.yaw)*ky*ky-F.vy*2*ky*.85)*d,-2.7,2.7);F.yaw=wrap(F.yaw+F.vy*d);F.vp+=((tp-F.pit)*25-F.vp*8.5)*d;F.pit+=F.vp*d;
    // lean into turns
    const lat=((F.v[0]-v0[0])*Math.cos(F.yaw)-(F.v[2]-v0[2])*Math.sin(F.yaw))/d,rt=cl(lat*.00055+F.vy*.07,-.3,.3)*w;F.roll+=(rt-F.roll)*Math.min(1,d*6);
-   const rr=1+w*(F.mode==='hover'?-.7:F.mode==='loop'?-.45:.95);F.rate+=(rr-F.rate)*Math.min(1,d*5);}};
+   const rr=1+w*(F.mode==='hover'?-(o.keep??.7):F.mode==='loop'?-.3:o.rush??.95);F.rr=(F.rr??1)+(rr-(F.rr??1))*Math.min(1,d*4);F.rate+=(F.rr-F.rate)*Math.min(1,d*4);}};
  // hands the view to the game camera
  F.view=(cam,D=90)=>{const c=Math.cos(F.pit);cam.tgt[0]=F.p[0]+Math.sin(F.yaw)*c*D;cam.tgt[1]=F.p[1]-Math.sin(F.pit)*D;cam.tgt[2]=F.p[2]+Math.cos(F.yaw)*c*D;cam.dist=D;cam.pitch=F.pit;cam.yaw=wrap(F.yaw+Math.PI);cam.roll=F.roll;cam.fov=o.fov||.95;cam.auto=false;};
  if(calmer())F.wild=.3;const cap=F.wild;F.tame=(w,dt)=>{F.wild+=(Math.min(cap,w)-F.wild)*Math.min(1,dt*1.5);};};
@@ -203,7 +204,7 @@ const lerpL=(a,b,t)=>{const o={};for(const k in a)o[k]=Array.isArray(a[k])?a[k].
 const hexRGB=h=>{const v=parseInt(h.slice(1),16);return [v>>16&255,v>>8&255,v&255];},mixHex=(a,b,t)=>{const A=hexRGB(a),B=hexRGB(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
 const groundY=zw=>{const z=zw/BS,s=T.sky;if(s&&z>s[0][1]&&z<s[s.length-1][1])for(let i=0;i<s.length-1;i++)if(z<=s[i+1][1])return (s[i][3]+(s[i+1][3]-s[i][3])*(z-s[i][1])/(s[i+1][1]-s[i][1]))*BS;return PH*BS;};
 const START=60,front0=z=>T.front==null||T.front>z+AHEAD-70;
-T.go=function(lock){T.lock=lock;T.z=0;T.ty=null;T.primed=false;T.ff=null;};   // restart the flight, for one biome (0-9) or the whole strip (-1)
+T.go=function(lock){T.lock=lock;T.z=0;T.ty=null;T.primed=false;T.ff=null;T.out=0;};   // restart the flight, for one biome (0-9) or the whole strip (-1)
 T.lockLen=()=>T.lock>=0?(SEG-BL)*BS-START-20:LEN*BS-START-150;
 T.prime=(front,zt)=>{if(!T.primed&&front>zt+110){T.primed=true;T.born=T.t;T.bornAt=performance.now();}};
 // loading step: build the first stretch of the flight straight away, independent of the frame rate
@@ -212,7 +213,7 @@ T.step=function(dt,cam,G,ms){if(!T.tilesReady)return null;T.t+=dt;const lk=T.loc
  if(T.z>=Lw){T.z=0;T.primed=false;T.ty=null;T.ff=null;}
  const zt=Math.min(LEN*BS-1,z0+T.z+START),front=T.stream(zt,T.primed?Math.max(front0(zt)?6:14,dt*250):ms||24);T.front=front;T.prime(front,zt);
  // the camera never outruns the terrain: it slows down when the next chunks are not ready yet
- const slow=Math.max(0,Math.min(1,(front-zt-60)/50)),fr=T.ff&&T.primed?T.ff.rate:1;T.vz=T.primed?SPEED*(lk?.5:1.1)*fr*slow:0;T.z+=dt*T.vz;
+ const slow=T.slow=(T.slow??1)+(Math.max(0,Math.min(1,(front-zt-50)/85))-(T.slow??1))*Math.min(1,dt*3),fr=T.ff&&T.primed?T.ff.rate:1;T.vz=T.primed?SPEED*(lk?.5:1.1)*fr*slow*(T.out?Math.max(0,1-(performance.now()-T.out)/700):1):0;T.z+=dt*T.vz;
  T.fade=T.primed?Math.max(0,1-(performance.now()-T.bornAt)/600,1-(Lw-T.z)/60):1;
  const Zv=zt/BS,gyT=groundY(zt+20);T.ty=T.ty==null?gyT:T.ty+(gyT-T.ty)*Math.min(1,dt*1.3);
  // the camera is a firefly over the path; behind the start card it flies calmly

@@ -350,7 +350,7 @@ a.lnk:hover,a.lnk:focus-visible{background:#2a2634;color:#fff3a0}
 #boot.world .blogo b{font-size:clamp(22px,4.4vw,52px)}
 
 /* world tour behind the start card */
-#tourfade{position:absolute;inset:0;background:#0d0b14;opacity:0;pointer-events:none}
+#tourfade{position:absolute;inset:0;background:#0d0b14;opacity:0;pointer-events:none;transition:opacity .25s linear}
 #tourname{position:absolute;left:18px;bottom:18px;z-index:6;pointer-events:none;font:700 clamp(16px,2.4vw,26px) 'Pixelify Sans',sans-serif;color:#fff;text-shadow:0 3px 0 #050407,2px 0 0 #050407,-2px 0 0 #050407;opacity:0}
 #tourname i{display:block;font-style:normal;font-size:.55em;letter-spacing:2px;color:#ffd34e}
 #tourname.in{animation:tnin 5s ease forwards}@keyframes tnin{0%{opacity:0;transform:translateY(12px)}10%,82%{opacity:1;transform:none}100%{opacity:0}}

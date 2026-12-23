@@ -163,7 +163,9 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   becomes the game camera; any key or tap skips (`stepFly`/`endFly`). `#hud` gets class `fly` (everything but the title is hidden). Terrain is built in slices (`flyBuild`); the flight waits for it.
 - **Both flights use `Firefly` (js/tour.js)**: a small flight model that darts, hovers (looking at a creature or building from `spots()`), loops, leans into turns (`cam.roll`), has a wide lens (`cam.fov`) and stays
   above `floor(x,z)` and above things in the way. `rate` = how fast the caller moves the anchor on. `tame()` calms it (start card), `prefers-reduced-motion` too.
-  `tools/firefly_film.py` films it frame by frame (`WHAT=tour BI=0,3` or `WHAT=fly LV=1..6`): no jumps, turns under ~170°/s, never inside the ground.
+  `tools/firefly_film.py` films it frame by frame (`WHAT=tour BI=0,3` or `WHAT=fly LV=1..6`): no jumps, turns under ~170°/s, never inside the ground,
+  no hard stops (`braking` 99 % under ~500, max under ~900). Everything eases: the goal, the spring, `rate`; the circle round the hero starts with the speed the firefly has (`her`, quintic Hermite) and ends at rest.
+  `tourLeave` fades the loading flight out before `newGame` (which blocks for a moment); the flyover fades in.
 - Under Playwright (`navigator.webdriver`) the overlay, tour terrain, world loader and flyover are skipped so tests stay synchronous;
   set `window.__bootTest=1` in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
 
