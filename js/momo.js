@@ -4337,7 +4337,7 @@ function stepShardback(e,d,dx,dz,dist){const I=e.I,p=G.p;e.st+=d;const go=s2=>{e
  if(e.state!=='burrow'||e.st<.6)e.y=groundAt(e.x,e.z,e.y+8)>-900?groundAt(e.x,e.z,e.y+8):e.y;
  Object.assign(I,{x:e.x,y:e.y,z:e.z});}
 // ===== Prismarch upgrade: living armour, Geode Gravity, Shard Tornado, lower-arena hazards, finale =====
-const TARM=[0,[14,14,18],[14,14,18],[18,18,0]];
+const TARM=[0,[7,7,9],[7,7,9],[9,9,0]];
 function titanArmor(e,dmg){if(!e.arm)return dmg;const alive=[0,1,2].filter(k=>e.arm[k]>0);if(!alive.length)return dmg;const p=G.p,lx=p.x-e.x,lz=p.z-e.z,side=lx*Math.cos(e.I.ry)-lz*Math.sin(e.I.ry);
  let k=alive.includes(side<0?0:1)?(side<0?0:1):alive.includes(2)?2:alive[0];e.arm[k]-=dmg;tone(1400+k*200,0,.06,'square',.03);
  const off=[[-16,34,0],[16,34,0],[0,24,16]][k],c=Math.cos(e.I.ry),sn2=Math.sin(e.I.ry),wx=e.x+off[0]*c+off[2]*sn2,wz=e.z-off[0]*sn2+off[2]*c,wy=e.I.y+off[1];burst(wx,wy,wz,[.85,.95,1],6,40,1.2,60);
@@ -4577,7 +4577,7 @@ const BK={f:null,slow:0,hist:[],ht:0,lt:0,seen:{},ar:null,
    if(e.t!=='djinn'&&e.t!=='titan')Object.assign(I,{x:e.x,y:e.y,z:e.z});
    if(e.brk<=0){e.brk=0;e.bk=0;e.bkM=Math.min(e.max*.34,BK.max(e)*1.2);I.tint=null;e.st=0;e.fired=0;if(e.t==='titan'){e.lift=0;for(const f of e.fists)f.busy=0;}burst(e.x,e.y+10,e.z,[1,.9,.5],30,80,2);G.fxs.push({id:'ring',x:e.x,y:(e.floor??e.gy??e.y)+.5,z:e.z,ry:0,t:0,life:.4,s:1.4,grow:2.6});shake(.8);const L=Math.hypot(p.x-e.x,p.z-e.z)||1;if(L<34){p.vx=(p.x-e.x)/L*95;p.vz=(p.z-e.z)/L*95;p.vy=34;p.ground=false;p.inv=Math.max(p.inv,.5);}}
    return true;}
-  if(BK.ultStep(e,d))return true;
+  if(BK.ultStep(e,e.ult?d*.62:d))return true;
   if(e.brP&&!e.air&&(BK.SAFE[e.t]||[]).includes(e.state)&&!(e.t==='queen'&&(I.qy||0)>.6)&&!(e.t==='wyrm'&&e.st<.3)){e.brP=0;BK.pop('BREAK!');shake(2);G.hitstop=.12;sfx('breakk');const top=e.t==='wyrm'?e.y:e.y+16;burst(e.x,top,e.z,[1,.95,.6],50,110,2.4);G.fxs.push({id:'ring',x:e.x,y:e.y+.5,z:e.z,ry:0,t:0,life:.5,s:1.6,grow:3});if(!BK.tip){BK.tip=1;toast('You broke its guard! Hit it now for double damage!',2.2);}
    if(e.t==='rime'){e.state='dazed';e.st=0;e.fired=0;e.dz=3.6;e.xp=10;e.bk=0;e.bkM=Math.min(e.max*.34,BK.max(e)*1.2);return false;}
    if(e.t==='wyrm'){// the head crashes down between its pool and the middle of the arena
@@ -4608,7 +4608,7 @@ const BK={f:null,slow:0,hist:[],ht:0,lt:0,seen:{},ar:null,
 window.BK=BK;
 /* ----- hard bosses (owner's choice): long fights, armour first, they hit back up close, dodge your swings, chain attacks, and the arena itself attacks -----
    HP and AR (armour) are tuned with tools/boss_dps.py: a mini boss takes about 2 minutes with a good weapon, a boss about 6 */
-Object.assign(BK,{HP:{queen:165,matriarch:220,wyrm:180,titan:290,djinn:250,rime:168,gloom:69,shardback:120,scorpk:120,jarl:108},MINI:new Set(['gloom','shardback','scorpk','jarl']),
+Object.assign(BK,{HP:{queen:83,matriarch:110,wyrm:90,titan:145,djinn:125,rime:84,gloom:35,shardback:60,scorpk:60,jarl:54},MINI:new Set(['gloom','shardback','scorpk','jarl']),
  AR:{queen:46,matriarch:46,wyrm:46,titan:46,djinn:46,rime:46,gloom:26,shardback:26,scorpk:26,jarl:26},
  // the state between two attacks: shortened while a chain runs, a real pause when it ends
  PAUSE:{queen:['hop'],matriarch:['hop'],wyrm:['rise'],titan:['idle'],djinn:['idle'],rime:['stalk'],gloom:['hover'],shardback:['idle'],scorpk:['idle'],jarl:['idle']},
@@ -4636,7 +4636,7 @@ Object.assign(BK,{HP:{queen:165,matriarch:220,wyrm:180,titan:290,djinn:250,rime:
  act(e,d){if(!BK.HP[e.t])return false;const I=e.I,p=G.p,c=BK.COL[e.t],fy=BK.f?BK.f.fy:e.y;for(const k of ['evT','rpT'])e[k]=Math.max(0,(e[k]||0)-d);e.rec=Math.max(0,(e.rec||0)-d*2.6);e.po=Math.max(0,(e.po||0)-d*1.3);
   if(!BK.f||BK.f.e!==e){I.ovr=null;return false;}
   if(e.xp>0&&!(e.brk>0)){e.xp-=d;if(e.xp<=0){e.xp=0;e.bk=0;burst(e.x,e.y+e.eh*.5,e.z,c,26,60,1.8,20);tone(520,0,.3,'square',.04,1.7);sfx('clank');if(!BK.tipX){BK.tipX=1;toast('Its armour closes again!',1.4);}}}
-  if(e.rp){const R=e.rp,W=.52-.05*BK.ph(e);R.t+=d;const q=Math.min(1,R.t/W);if(R.t<W){I.ovr={y:-1.5*q,l:0,s:[1+.07*q,1-.1*q,1+.07*q]};I.tint=[1,1,1,.12+.4*q*(Math.sin(R.t*60)>0?1:.4)];if(Math.floor(R.t*14)!==Math.floor((R.t-d)*14))for(let k=0;k<16;k++){const a=k/16*6.283+R.t;G.fxs.push({id:'aimmark',x:e.x+Math.sin(a)*R.R,y:fy+.5,z:e.z+Math.cos(a)*R.R,ry:a,t:0,life:.1,s:.5});}}
+  if(e.rp){const R=e.rp,W=1.27-.05*BK.ph(e);R.t+=d;const q=Math.min(1,R.t/W);if(R.t<W){I.ovr={y:-1.5*q,l:0,s:[1+.07*q,1-.1*q,1+.07*q]};I.tint=[1,1,1,.12+.4*q*(Math.sin(R.t*60)>0?1:.4)];if(Math.floor(R.t*14)!==Math.floor((R.t-d)*14))for(let k=0;k<16;k++){const a=k/16*6.283+R.t;G.fxs.push({id:'aimmark',x:e.x+Math.sin(a)*R.R,y:fy+.5,z:e.z+Math.cos(a)*R.R,ry:a,t:0,life:.1,s:.5});}}
    else if(!R.hit){R.hit=1;shake(2);sfx('slam');G.hitstop=Math.max(G.hitstop,.04);burst(e.x,fy+6,e.z,c,40,120,2.2,40);G.fxs.push({id:'ring',x:e.x,y:fy+.6,z:e.z,ry:0,t:0,life:.4,s:1.2,grow:R.R/7});const dx=p.x-e.x,dz=p.z-e.z,L=Math.hypot(dx,dz)||1;if(L<R.R+3&&p.y-fy<16&&p.roll<=0&&!(p.dive>0)){hurt(1,e.x,e.z);p.vx=dx/L*170;p.vz=dz/L*170;p.vy=42;p.ground=false;p.atk=null;}}
    else{const u=(R.t-W)/.3;I.ovr={y:0,l:0,s:[1+.1*(1-u),1+.12*(1-u),1+.1*(1-u)]};}
    if(R.t>W+.3){e.rp=null;e.rpT=5.2-BK.ph(e)*.7;I.ovr=null;I.tint=null;}if((BK.PAUSE[e.t]||[]).includes(e.state)){Object.assign(I,{x:e.x,z:e.z});return true;}return false;}
@@ -4645,9 +4645,29 @@ Object.assign(BK,{HP:{queen:165,matriarch:220,wyrm:180,titan:290,djinn:250,rime:
    else if(Math.random()<d*30){const a=Math.random()*6.283;burst(e.x+Math.sin(a)*e.r*1.3,e.y+10+Math.random()*16,e.z+Math.cos(a)*e.r*1.3,c,3,30,1.6,0);}
    const sd=wrapA(V.a-I.ry)>0?-1:1;I.ovr={y:V.solid?-1.5*h:h*5,l:sd*h*(V.solid?.12:.34),s:V.solid?[1.03,.96,1.03]:[1-.06*h,1+.05*h,1-.06*h]};if(V.solid)I.tint=[...c,.25*h];Object.assign(I,{x:e.x,z:e.z});if(e.t!=='djinn'&&e.t!=='titan')I.y=e.y;if(e.t==='djinn')I.x=e.x;
    if(V.t>=V.T){e.ev=null;I.ovr=null;I.tint=null;if(!V.solid){shake(.3);if(Math.random()<.4+.1*BK.ph(e))e.st=Math.max(e.st,50);}}return !V.solid;}
-  I.ovr=null;BK.seek(e);return false;},
+  I.ovr=null;if(BK.rest(e,d))return true;BK.seek(e);return false;},
+ // longer warnings (owner's choice): while a boss shows what comes next, its clock runs slower, so every signal lasts 0.75 to 1.25 s longer.
+ // Each entry returns [length of the signal on the boss's own clock, extra seconds] while the signal runs
+ SIG:{
+  queen:(e,s,a)=>{const ph=BK.ph(e);if(a==='slam')return s>=.6&&s<1.5&&[.9,1];if(a==='bounce'){const T=[0,1.05,.95,.82][ph];return s/T%1<.3&&[.3*T,.75];}if(a==='spit')return s<.6&&[.6,.75];return a==='slide'&&s<.55&&[.55,1];},
+  matriarch:(e,s,a)=>{if(a==='swoop'){const T=[0,1.25,1.1,.98][e.ph||1],u=(s-.55)/T,n=(e.ph||1)+1;return u>=0&&u<n&&u%1<.55&&[.55*T,.75];}if(a==='dive')return s>=1.1&&s<2.4&&[1.3,1];const w={volley:[.8,.75],nova:[.95,1],feathers:[.5,1],summon:[.7,.75],beam:[1,1.25]}[a];return w&&s<w[0]&&w;},
+  wyrm:(e,s,a)=>{const sp=e.hp<=e.max/2?1.3:1,w={breath:[.9/sp,1.25],arc:[(e.chain?.55:.85)/sp,1],spit:[.45/sp,.75],lunge:[.8/sp,1],tailwhip:[.9,1]}[a];return w&&s<w[0]&&w;},
+  titan:(e,s,a)=>{const ph=e.ph||1,v=ph===3?1.4:ph===2?1.18:1;if(a==='slam'||a==='clap'){const T=(a==='slam'?1.25:1.45)/v;return s/T%1<.5&&[.5*T,a==='slam'?.75:1];}if(a==='hurl')return s>=1.5&&s<1.5+1/v&&[1/v,.75];const w={beam:[1.5/v,1.25],whirl:[1/v,1],rain:[.5,.75],gravity:[.8,1],tornado:[1,.75]}[a];return w&&s<w[0]&&w;},
+  djinn:(e,s,a)=>{const ph=e.ph||1;if(a==='rush'){const T=[0,1.15,1,.86][ph];return s>=0&&s/T%1<.5&&[.5*T,1];}const w={scythes:[.6,.75],devils:[.7,.75],quicksand:[.6,.75],topple:[1.1,1],beam:[1.3,1.25]}[a];return w&&s<w[0]&&w;},
+  rime:(e,s,a)=>{const ph=BK.ph(e),w={snap:[e.ck?.34:.55,.75],wslam:[[0,.95,.85,.75][ph],1],charge:[e.ck?.55:.95,e.ck?.75:1],breath:[.85,1.25],stomp:[.85,1],tail:[.5,.75],gust:[.3,.75],roar:[.35,1],strafe:[.6,1],swoop:[.35,1]}[a];return w&&s<w[0]&&w;},
+  gloom:(e,s,a)=>{const sp=e.hp<=e.max/2?1.3:1,w={swoop:[.55/sp,1],screech:[.6,.75],echo:[.5,.75],dark:[.8,.75]}[a];return w&&s<w[0]&&w;},
+  shardback:(e,s,a)=>{const b=.6+1.6/(e.hp<=e.max/2?1.3:1);if(a==='burrow')return s>=b&&s<b+.7&&[.7,1];const w={spikes:[.7,1],fan:[.6,.75],roll:[.5,1]}[a];return w&&s<w[0]&&w;},
+  scorpk:(e,s,a)=>{const sp=e.hp<=e.max/2?1.3:1,b=.5+1.6/sp;if(a==='burrow')return s>=b&&s<b+.6&&[.6,1];if(a==='stab')return s/(.7/sp)%1<.75&&[.525/sp,.75];return a==='clamp'&&e.cs==='open'&&[.5,1];},
+  jarl:(e,s,a)=>{const g=e.raged,T={throw:g?1.8:2.7,flop:g?1.32:2.1,rip:g?1.75:2.7}[a];if(a==='flop')return s<.3*T&&[(e.lp?.14:.3)*T,.75];const w={sweep:[g?.55:.85,1],throw:[.36*T,1],slide:[g?.6:.8,1],rip:[.63*T,1.25]}[a];return w&&s<w[0]&&w;}},
+ // after an attack the boss does nothing for a moment, 0.75 to 1.25 s longer the bigger the attack was
+ rest(e,d){const z=(BK.PAUSE[e.t]||[]).includes(e.state),I=e.I;if(e.state!==e.ps){const q=e.ps;e.ps=e.state;if(q&&e.la&&(z||['matriarch','djinn'].includes(e.t)&&!['trans','cine','wait'].includes(e.state))){e.idl=e.la;e.la=0;}}
+  if(!(e.idl>0))return false;if(e.t==='wyrm'&&e.st<.6)return false;e.idl-=d;
+  if(e.t==='titan')titanPose(e,d);else if(e.t==='queen'){I.qy=0;I.sq=1+Math.sin(G.time*4)*.05;}else if(e.t==='matriarch'){I.act='';I.anim='Idle';I.tuck=I.spin=0;}else if(e.t==='jarl')I.anim=e.raged?'Wild idle':'Idle';else if(e.t!=='djinn'&&e.t!=='wyrm'){I.anim='Idle';I.spd=0;}
+  if(e.t!=='djinn'&&e.t!=='titan'&&e.t!=='wyrm')Object.assign(I,{x:e.x,y:e.y,z:e.z});return true;},
+ // marks on the ground with a fixed life last as long as the stretched signal; hazards that are their own warning wait longer too
+ stretch(){for(const f of G.fxs)if(!f.sx){f.sx=1;if(BK.slo&&f.life>.25&&['mark','cmark','imark','aimmark'].includes(f.id))f.life/=BK.slo;}BK.slo=0;const on=BK.f&&!BK.f.e.dead;for(const h of G.haz||[])if(!h.sx){h.sx=1;if(on&&h.k!=='pud'&&(h.T>=.8||h.k==='thorn'&&h.T>=.58))h.T+={goo:1,hex:1,echo:1,fbomb:1.25,stal:1,ispk:1,ice:.9}[h.k]||.75;}},
  // speed: attacks come in chains of 2, 3 and 4, a little faster in each phase
- rate(e){if(!BK.HP[e.t]||!BK.f||BK.f.e!==e||e.ult||['wait','cine','intro','burst','trans'].includes(e.state))return 1;const ph=BK.ph(e),z=(BK.PAUSE[e.t]||[]).includes(e.state),N=BK.MINI.has(e.t)?[0,2,3,3][ph]:[0,2,3,4][ph];if(!z){if(e.wasZ){e.wasZ=0;if(e.cn>=N)e.cn=0;e.cn=(e.cn||0)+1;}return [1,1.06,1.13,1.2][ph];}e.wasZ=1;return (e.cn||0)>=N?.8:1.75;},
+ rate(e){if(!BK.HP[e.t]||!BK.f||BK.f.e!==e||e.ult||['wait','cine','intro','burst','trans'].includes(e.state))return 1;const ph=BK.ph(e),z=(BK.PAUSE[e.t]||[]).includes(e.state),N=BK.MINI.has(e.t)?[0,2,3,3][ph]:[0,2,3,4][ph];if(!z){if(e.wasZ){e.wasZ=0;if(e.cn>=N)e.cn=0;e.cn=(e.cn||0)+1;}const r=[1,1.06,1.13,1.2][ph],S=BK.SIG[e.t]&&BK.SIG[e.t](e,e.st,e.state);e.la=S?S[1]:e.la||.75;if(S){const k=S[0]/(S[0]/r+S[1]);BK.slo=k;return k;}return r;}e.wasZ=1;return (e.cn||0)>=N?.8:1.75;},
  // the arena attacks too: lines, cages, a burning rim, a barrage
  arena(e,d){const f=BK.f,H=BK.HZ[e.t],L=G.lockC,p=G.p;if(!H||!L||e.ult||e.brk>0||G.state!=='play'||['wait','cine','intro','burst','trans','break'].includes(e.state))return;const ph=BK.ph(e),mini=BK.MINI.has(e.t);f.az=(f.az??6)-d;
   // the rim itself is deadly: linger there and it strikes
@@ -4663,7 +4683,7 @@ Object.assign(BK,{HP:{queen:165,matriarch:220,wyrm:180,titan:290,djinn:250,rime:
   // more hearts, because the fights are long
   const N=BK.MINI.has(e.t)?7:19,n=Math.floor((1-e.hp/e.max)*N+1e-6);if(e.hp>0&&n>(g.hn??Math.floor((1-e.hp/e.max)*N))){g.hn=n;if(G.p.hp<maxHP()&&!(N===19&&(n===7||n===13))){addPk('heart',e.x,e.y+16,e.z);const k=G.pk[G.pk.length-1],p=G.p;k.vx=(p.x-e.x)*.35+(Math.random()-.5)*20;k.vz=(p.z-e.z)*.35+(Math.random()-.5)*20;k.vy=62;}}else if(g.hn==null)g.hn=n;
   if(el){const w=e.brk>0?0:e.xp>0?100-e.xp/(BK.MINI.has(e.t)?5:7)*100:100-(e.bk||0)/BK.max(e)*100;el.firstElementChild.style.width=w+'%';el.classList.toggle('open',e.xp>0||e.brk>0);}};
- const rs=BK.respawn;BK.respawn=()=>{rs.call(BK);for(const e of G.en)if(BOSSN[e.t]){e.xp=e.po=e.rec=0;e.ev=e.rp=null;e.cn=0;e.I.ovr=null;}};}
+ const rs=BK.respawn;BK.respawn=()=>{rs.call(BK);for(const e of G.en)if(BOSSN[e.t]){e.xp=e.po=e.rec=e.idl=e.la=0;e.ps=null;e.ev=e.rp=null;e.cn=0;e.I.ovr=null;}};}
 /* ----- ultimates: one named attack per boss that fills the whole arena; afterwards the boss is worn out ----- */
 const UL={R:()=>G.lockC.r,fl:(x,z)=>{const y=groundAt(x,z,(BK.f?BK.f.fy:G.p.y)+22);return y;},
  haz(k,x,z,delay,T,o){const L=G.lockC;if(!L||Math.hypot(x-L.x,z-L.z)>L.r-3||G.haz.length>150)return;const y=UL.fl(x,z);if(y<-900||waterTop(x,z)!=null||Math.abs(y-BK.f.fy)>14)return;G.haz.push({k,x,z,y,t:-delay,T,...o});},
@@ -5006,7 +5026,7 @@ function gameStep(dt){readInput(dt);RUN.tick(dt);
  aimUpdate(dt);if(IN.atkTap){IN.atkP=true;if(wepNow().type==='bow'&&!G.p.atk){fireArrow(false);G.p.atk={type:'bow',t:0,d:.22,rec:true};IN.atkP=false;}}
  if(BK.slow>0){BK.slow-=dt;dt*=.3;}BK.tick(dt);
  if(G.hitstop>0){G.hitstop-=dt;G.gdt=0;IN.atkTap=false;camFollow(dt);return;}
- const d=G.gdt=dt;G.time+=d;if(LF)LF.pre(d);if(G.ride&&G.ride.sled)FR.ride(d);else if(G.ride)stepRide(d);else stepPlayer(d);if(G.frost)frostStep(d);stepWeaponFx(d);stepEnemies(d);sndAt();stepWorld(d);if(LF)LF.post(d);emberFx(d);stepArrows(d);stepFx(d);GH.track(d);camFollow(d);IN.atkTap=false;
+ const d=G.gdt=dt;G.time+=d;if(LF)LF.pre(d);if(G.ride&&G.ride.sled)FR.ride(d);else if(G.ride)stepRide(d);else stepPlayer(d);if(G.frost)frostStep(d);stepWeaponFx(d);stepEnemies(d);sndAt();stepWorld(d);if(LF)LF.post(d);emberFx(d);stepArrows(d);BK.stretch();stepFx(d);GH.track(d);camFollow(d);IN.atkTap=false;
  uiTick(d);
  if(G.toastT>0){G.toastT-=d;if(G.toastT<=0)$('toast').classList.remove('on');}}
 function stepArrows(d){for(const a of G.ar){a.life-=d;a.x+=a.vx*d;a.z+=a.vz*d;if(a.vy)a.y+=a.vy*d;if(G.pt.length<230&&Math.random()<.7)G.pt.push({x:a.x,y:a.y,z:a.z,vx:0,vy:a.comet?6:0,vz:0,life:a.comet?.35:.18,max:a.comet?.35:.18,c:a.comet?[1,.5+Math.random()*.3,.15]:a.pierce?[1,.92,.5]:[.92,.95,1],s:a.comet?1.3:.8,g:0});if(solidAt(a.x,a.y,a.z)){a.life=0;burst(a.x,a.y,a.z,a.comet?[1,.8,.3]:[.8,.65,.45],a.comet?14:4,a.comet?40:15,1.2);if(a.comet)for(const e of G.en)if(!e.dead&&Math.hypot(e.x-a.x,e.z-a.z)<14)damage(e,2,0,0);continue;}
@@ -5140,7 +5160,9 @@ function posePlayer(I){const p=G.p,o={},S=(k,r,t,s)=>{o[k]={r:r||[0,0,0],t:t||[0
 
 /* ---- HUD ---- */
 const HEARTP=['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'].flatMap((r,y)=>[...r].map((c,x)=>c==='x'?`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`:'')).join('');
-function hudHearts(){const p=G.p;if(!p)return;const m=maxHP();let h='';for(let i=0;i<m;i++)h+=`<svg viewBox="0 0 7 6" class="ht${i<p.hp?'':' off'}" aria-hidden="true">${HEARTP}</svg>`;const cu=Math.max(0,baseHP()-m);for(let i=0;i<cu;i++)h+=`<svg viewBox="0 0 7 6" class="ht cu" aria-hidden="true">${HEARTP}<path d="M1 0L6 6M6 0L1 6"/></svg>`;$('hearts').innerHTML=h;$('hud').classList.toggle('low',p.hp<=1&&p.hp>0);$('hearts').setAttribute('aria-label',p.hp+' of '+m+' hearts'+(cu?', '+cu+' cursed':''));}
+// a cursed heart: cracked along a jagged line into two halves that lean apart
+const HEARTX=(()=>{const cut=[3,3,4,3,4,4],h=[[],[]];['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...'].forEach((r,y)=>[...r].forEach((c,x)=>{if(c==='x')h[x<cut[y]?0:1].push(`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`);}));return `<g transform="translate(-.3 0) rotate(-12 3 6)">${h[0].join('')}</g><g transform="translate(.3 0) rotate(12 4 6)">${h[1].join('')}</g>`;})();
+function hudHearts(){const p=G.p;if(!p)return;const m=maxHP();let h='';for(let i=0;i<m;i++)h+=`<svg viewBox="0 0 7 6" class="ht${i<p.hp?'':' off'}" aria-hidden="true">${HEARTP}</svg>`;const cu=Math.max(0,baseHP()-m);for(let i=0;i<cu;i++)h+=`<svg viewBox="-1 -.5 9 7" class="ht cu" aria-hidden="true">${HEARTX}</svg>`;$('hearts').innerHTML=h;$('hud').classList.toggle('low',p.hp<=1&&p.hp>0);$('hearts').setAttribute('aria-label',p.hp+' of '+m+' hearts'+(cu?', '+cu+' cursed':''));}
 function hudGems(){$('gems').textContent=G.gems;}
 function hudKeys(){$('keyw').hidden=!(G.keys>0||G.lvl===4);$('keys').textContent=G.keys||0;}
 function hudRelics(){const w=wepNow(),st=gearStats();$('relics').innerHTML=`<button data-r="w" aria-pressed="true"><b>${w.type==='blade'?'/':w.type==='bow'?')':'T'}</b>${w.n}</button><button data-r="l" aria-pressed="false"><b>L</b>Loadout · armour ${st.def}</button>`;}

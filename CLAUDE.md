@@ -257,11 +257,13 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   `tools/ult_fair.py` (a bot that dodges by walking and jumping only) should take 0–1 hits, 2 at most.
 - Perfect dodge (`BK.dodge`/`BK.danger`): a roll started just before a hit = slow motion and +28 % break meter. The camera keeps boss and hero in view.
 - `tools/boss_fights.py` simulates every fight including a knock-out and the retry.
-- **Hard bosses** (owner's choice: mini boss ~2 min, boss ~6 min with good weapons; all worlds, Queen Gloop included). The block "hard bosses" after the kit wraps `BK.hit/hold/tick/respawn`:
+- **Hard bosses** (first tuned to ~2 min / ~6 min, then the owner found them too hard: health halved, longer signals and rests; now about 1 min per mini boss and 2–3½ min per boss). The block "hard bosses" after the kit wraps `BK.hit/hold/tick/respawn`:
   `BK.HP` health, `BK.AR` armour (= the old break meter, shown as a bar that empties; while it holds, hits do 35 %; broken = 3.4 s stun, then 5–7 s open, then it closes), `BK.shield` (every hit goes through it; also caps very fast weapons),
   `BK.press` → `e.rp` (thrown off after too many hits up close, ring of marks as warning), `BK.seek` → `e.ev` (sidestep a swing or arrow; Mossjaw and Prismarch block instead), `BK.rate` (chains of 2/3/4 attacks, short pauses in between, one real pause),
   `BK.arena` (themed hazards `BK.HZ`: rain, line, cross, burning rim, cage; the rim strikes if you linger there), a heart about every 5 % health when you are hurt. `I.ovr` = whole-body lean/squash, applied in `pose()`.
-  **A new boss needs an entry in HP, AR, PAUSE, COL and HZ.** Tune with `tools/boss_dps.py` (a bot that only stands and hits: aim at about 120 s and 360 s with Ember Fang).
+  **A new boss needs an entry in HP, AR, PAUSE, COL and HZ.** Tune with `tools/boss_dps.py` (a bot that only stands and hits: aim at about 60 s and 110–200 s with Ember Fang).
+- **Signals and rests** (owner's choice, +0.75 to 1.25 s depending on the attack): `BK.SIG[boss](e,st,state)` returns `[length, extra]` while an attack only warns; `BK.rate` slows the boss's clock there, so poses and marks stretch with it.
+  `BK.rest` freezes the boss after each attack for the same extra time (`e.idl`), `BK.stretch` lengthens ground marks and hazards that are their own warning, ultimates run at 62 % speed. **A new boss attack needs a `SIG` entry.** `tools/boss_signals.py` measures every signal and rest.
 - Anything that changes arena blocks must set `LF.dirty=1`, or a replay starts in the broken arena.
 
 ### Bosses (selection)
