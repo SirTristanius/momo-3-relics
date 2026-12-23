@@ -5169,7 +5169,11 @@ function hudRelics(){const w=wepNow(),st=gearStats();$('relics').innerHTML=`<but
 function hud(on){$('hud').classList.toggle('on',on);if(on){$('lvn').innerHTML=(G.lvl?'World '+G.lvl:'Tutorial')+' <span>·</span> '+LVN[G.lvl];$('hud').classList.toggle('tut',G.lvl===0);rpInit();hudHearts();hudGems();hudRelics();hudKeys();}}
 function rpInit(){const L=SAMP.length;let mi=-1,bi=-1;SAMP.forEach((q,i)=>{if(q.kind==='mini'&&mi<0)mi=i;if(q.kind==='arena'&&bi<0)bi=i;});if(G.lvl===0){mi=-1;bi=-1;}G.rp={mi,bi,L,best:0};
  $('rmk').innerHTML=(mi>0?`<i class="mk mini" style="left:${mi/L*100}%"></i>`:'')+(bi>0?`<i class="mk boss" style="left:${bi/L*100}%"></i>`:'');}
-function uiTick(d){const R2=G.rp,p=G.p;if(R2&&p&&SAMP.length){R2.t=(R2.t||0)-d;if(R2.t<=0){R2.t=.25;let bi=0,bd=1e9;const px=p.x/BS,pz=p.z/BS;for(let i=0;i<SAMP.length;i+=2){const q=SAMP[i],dd=(q.x-px)**2+(q.z-pz)**2;if(dd<bd){bd=dd;bi=i;}}
+// the boss bar follows the fight itself, whatever else switched it on or off: on with the right name while a boss fights, gone when nobody does
+const BNAME={queen:'Queen Gloop',matriarch:'Hex Owl Matriarch',bramble:'Bramble Unbound',wyrm:'Mossjaw',titan:'Prismarch',djinn:'Sirocco',rime:'Rimefang',gloom:'Gloomwing',shardback:'Prism Shardback',scorpk:'Sandstorm Emperor',jarl:'Tuskbreaker'};
+function bossBar(){const b=$('boss'),e=sndBoss();if(!b||G.state!=='play'||G.cine)return;if(e&&!['wait','intro','cine'].includes(e.state)){b.classList.add('on');b.classList.remove('noar');if($('bossn').textContent!==BNAME[e.t])$('bossn').textContent=BNAME[e.t]||'';$('bossfill').style.width=Math.max(0,e.hp)/e.max*100+'%';}
+ else if(!e&&!(GH.cur&&['rise','fight'].includes(GH.cur.state)))b.classList.remove('on','noar');}
+function uiTick(d){bossBar();const R2=G.rp,p=G.p;if(R2&&p&&SAMP.length){R2.t=(R2.t||0)-d;if(R2.t<=0){R2.t=.25;let bi=0,bd=1e9;const px=p.x/BS,pz=p.z/BS;for(let i=0;i<SAMP.length;i+=2){const q=SAMP[i],dd=(q.x-px)**2+(q.z-pz)**2;if(dd<bd){bd=dd;bi=i;}}
    R2.best=Math.max(R2.best,bi);const f=Math.min(1,R2.best/(R2.L-1));$('rf').style.width=f*100+'%';$('rme').style.left=(bi/(R2.L-1)*100)+'%';GH.mark();$('rpct').textContent=Math.round(f*100)+'%';
    const mk=$('rmk').children;for(const m of mk){if(m.classList.contains('mini'))m.classList.toggle('done',!!(G.en.find(e=>['shardback','scorpk','gloom','jarl'].includes(e.t)&&e.dead)));if(m.classList.contains('boss'))m.classList.toggle('done',!!G.portalOpen);}}}
  const bf=$('bossfill'),bt=$('bosstr');if(bf&&$('boss').classList.contains('on')){const w=parseFloat(bf.style.width)||0;G.btw=G.btw==null||G.btw<w?w:G.btw;if((G.bwl??w)>w+.01){$('boss').classList.remove('hit');void $('boss').offsetWidth;$('boss').classList.add('hit');G.btd=.5;}G.bwl=w;G.btd=(G.btd||0)-d;if(G.btd<=0)G.btw=Math.max(w,G.btw-d*40);bt.style.width=G.btw+'%';
@@ -5437,7 +5441,7 @@ function topAt(x,z){for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t)return [t,
       player with your weapon. If you die again, the gems it held are lost, it takes the ones you carried this time and stays where it is. */
 const GH={HP:58,cur:null,log:[],hist:[],t:0,
  on(){return G.lvl>0&&!G.tut;},
- reset(){this.off();this.cur=null;this.log=[];this.hist=[];this.t=0;G.curse=0;},
+ reset(){this.off();{const b=$('boss');if(b)b.classList.remove('on','noar','p2','p3');}this.cur=null;this.log=[];this.hist=[];this.t=0;G.curse=0;},
  // remember how every enemy started, so it can come back exactly like that
  start(){for(const e of G.en){const c={};for(const k in e)if(k!=='I'&&k!=='s0')c[k]=Array.isArray(e[k])?[...e[k]]:e[k];e.s0={c,s:e.I.s,tint:e.I.tint||null,anim:e.I.anim};}},
  kill(e){if(!this.on()||!G.n0||RUN.BOSS.includes(e.t)||e.wv||!e.s0)return;const i=G.en.indexOf(e);if(i>=0&&i<G.n0.en&&!this.log.includes(i))this.log.push(i);},
@@ -5522,6 +5526,7 @@ const GH={HP:58,cur:null,log:[],hist:[],t:0,
   const busy=!!G.lockC||!!BK.f||!!G.ride||!!(G.lf&&(G.lf.fly||(G.lf.lockins||[]).some(l=>l.state==='fight')));
   const put=()=>{Object.assign(q,{x:e.x,y:e.y,z:e.z});Object.assign(I,{x:e.x,y:e.y,z:e.z,ry:q.ry});};
   if(e.state==='wait'){if(!busy&&e.st>2.2&&dist<46&&Math.abs(p.y-e.y)<20&&p.inv<=0&&G.state==='play')this.wake(e);put();return;}
+  if(e.state==='rise'&&busy){this.home(e);return;}
   if(e.state==='rise'){q.ry+=clamp(wrapA(want-q.ry),-5*d,5*d);if(e.st>.35)this.hud(true);if(Math.random()<d*30)this.smoke(e,1,2);if(e.st>1.15){e.state='fight';e.st=0;e.cool=.5;e.mv=3.5;e.tired=0;}put();return;}
   // you ran away, or a boss is waiting: it goes back and heals
   const hd=Math.hypot(e.x-e.home[0],e.z-e.home[1]);e.far=(dist>105||Math.abs(p.y-e.y)>34||hd>150)?(e.far||0)+d:Math.max(0,(e.far||0)-d);if(busy||e.far>3){this.home(e);return;}

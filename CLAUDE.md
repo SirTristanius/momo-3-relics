@@ -248,6 +248,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 ### Boss kit (`BK`, every boss and mini boss)
 - `BOSSN` lists them. Break meter: `BK.hit` (from `damage`) fills it, `BK.hold` stuns the boss for 3.4 s (double damage) once it is in one of its
   `BK.SAFE` states; Mossjaw and Rimefang use their own `stuck`/`dazed`. **A new boss needs an entry in `BOSSN` and `BK.SAFE`.**
+- `bossBar()` (in `uiTick`) decides alone whether the health bar shows: `sndBoss()` fighting = on with `BNAME`, nobody fighting = off. A new boss needs a `BNAME` entry. `tools/boss_bar.py` checks every fight with and without your shadow.
 - `BK.pick(e,list)` chooses the next attack (never one of the last two). `BK.line` draws the warning line of a dash; keep at least 0.5 s of warning.
 - `BK.tick`: retry point where the player stood before the fight, short intro on a retry (`BK.seen`), meter in the HUD.
   `BK.finish`: slow motion, gems by rank (S = no hit, A ≤ 4, B ≤ 9, C; mini bosses 2/5) and the result card; bests in `SAVE.best`. `BK.respawn` resets every boss.
