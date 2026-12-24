@@ -13,9 +13,9 @@ CW, CH = 300, 240
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        pg = await b.new_page(viewport={'width': 520, 'height': 440}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        pg = await b.new_page(viewport={'width': 520, 'height': 440}); errs = []; pg.on('pageerror', lambda e: errs.append((e.stack or str(e))[:600]))
         await pg.goto('file://' + ROOT + '/models.html'); await pg.wait_for_function('window.__vox&&window.__vox.ready', timeout=180000)
-        await pg.click('#views [data-v=model]'); await pg.wait_for_timeout(300)
+        await pg.click('#views [data-v=model]'); await pg.wait_for_timeout(300); await pg.click('#ixx'); await pg.wait_for_timeout(300)
         await pg.evaluate("document.getElementById('panel').style.display='none';document.querySelector('.hint').style.display='none';0")
         rows = []
         for spec in SPECS:
