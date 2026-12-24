@@ -188,6 +188,12 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - **Rewards**: a forge for upgrades (three levels per weapon, paid with gems and ember ore: damage, glow, stronger special attack); armour set of black iron with glowing seams; the boss drops the **Shifting sword** (moving iron plates that open and glow with each blow); beaten in a good time it has a new look and a stronger attack.
 - **Sound**: hammers and deep drums, anvil strikes keep the beat; real lava sounds.
 
+**State of the work** (block `===== EMBERFORGE DEPTHS =====` in momo.js, object `EM`; the world is hidden: only `newGame(hero,7)` opens it, it is not on the world map and the public game is only updated with it when it is complete):
+- Done: map 110×620, `LH` 60 (`ROUTE7`, `BR7`, `emberCell`), blocks 40/41 basalt, 47 forge road, 65 ash, 66 iron plates, **15 = lava** (not solid, `EM.lavaC`), burning (`EM.burn` throws you back to the last firm ground), three lava rivers with iron plates (`EM.RIV`),
+  tide canyon (`E.tide`, sheet mesh, iron blocks as refuge), pounding hammers (`e_hammer`), eruptions (`E.rocks`), light `ember`, sounds `lavahit/lavarumble/lavarise/forgehit`, checkpoints, furnaces as props.
+- Missing: ore cart (kind `cart` is still a causeway), chain lift (`shaft7` is still a slope), steam and gear puzzle (`steam`), water puzzle (`cool` is still stepping stones), villagers and quest, new foes and variants, Lava Hound, Basalt Wyrmling, Forge Colossus, upgrade forge, armour, Shifting sword, music, run save of its state, portal.
+- `tools/ember_walk.py` walks the whole level with real movement (must print `done:true`), `tools/ember_shots.py` takes pictures, `LVL=7 tools/map_png.py` draws the map.
+
 ### Thornwood water and lily pads
 - Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush
   with the water) are drawn per cluster by `lilyBlock` from `LILY` (centres recorded in `buildLevel`): one round leaf with notch, veins, rim and sometimes a flower.
