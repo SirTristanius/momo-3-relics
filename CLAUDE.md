@@ -17,8 +17,9 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 (sections by kind, inside a section by world 1..7 or by weapon stage; Lineup has two columns; owner's choice: enemy variants stand in **Enemies**, right after their original). **Every new model needs its place there** (and its width in `LWID` if it is wider than 22);
 otherwise it appears under "Not sorted yet". `tools/index_check.py` must print PASS.
 
-**Navigation in Models** (owner: a wall of buttons and one endless scroll row was too much): the bottom bar has one picker for the model and one for the hero's weapon (`#mbar`: ◀ name ▶); tapping the name opens the index window
-(`#midx`, functions `ix*`): nine groups (`IGRP`), their sections, a search. A new section needs its group in `IGRP`, or it lands under "Other". Never list everything at once again.
+**Navigation in Models** (owner rejected in turn: a wall of buttons with one endless scroll row, then ◀ ▶ pickers with a pop-up: "now I have to spam the arrows"): the index is **docked** beside the 3D view (`#midx`, functions `ix*`; below it on phones) and stays open.
+Nine groups (`IGRP`) on top, all models of the chosen group below, **one tap per model**; a search over everything; heroes get a second tab for their weapon; – hides it, "Index" brings it back. The canvas shrinks beside it (`.stage.dock`, `--dw`/`--dh`, `resize`).
+A new section needs its group in `IGRP`, or it lands under "Other".
 
 ## Files
 

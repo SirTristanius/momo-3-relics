@@ -1233,7 +1233,7 @@ let SET=(()=>{try{return Object.assign({},SETD,JSON.parse(localStorage.getItem('
 function saveSet(){try{localStorage.setItem('momo3d-set',JSON.stringify(SET));}catch(e){}}
 let GQ=(()=>{try{const v=localStorage.getItem('momo3d-gfx');return ['high','med','low'].includes(v)?v:'high';}catch(e){return 'high';}})();
 const GQS={high:{res:1,lights:8,halos:14,shadows:1,cull:135,fog:[45,110],ff:8,pt:1},med:{res:.75,lights:5,halos:6,shadows:1,cull:120,fog:[40,95],ff:4,pt:1},low:{res:.5,lights:2,halos:0,shadows:0,cull:105,fog:[30,75],ff:0,pt:0}};
-let W=1,H=1,dpr=1;function resize(){dpr=Math.min(2,window.devicePixelRatio||1)*GQS[GQ].res;const r=stage.getBoundingClientRect();W=r.width;H=r.height;for(const c of [cv,hc]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}}
+let W=1,H=1,dpr=1;function resize(){dpr=Math.min(2,window.devicePixelRatio||1)*GQS[GQ].res;const r=stage.getBoundingClientRect();W=cv.clientWidth||r.width;H=cv.clientHeight||r.height;for(const c of [cv,hc]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 // a scythe is longer than the hero is tall: it slides through the hands and tilts, so that neither blade nor pommel ever goes into the ground
 const SCP={c:{},is:id=>ARMS.list.some(w=>w.id===id&&w.type==='scythe'),pts(id){if(!this.c[id]){const m=new Map();ARMS.build(id,(x,y,z)=>{const k=(x>>1)+','+(y>>1)+','+(z>>1);if(!m.has(k))m.set(k,[x+4.5,y+4.5,z+.5]);});this.c[id]=[...m.values()];}return this.c[id];},
@@ -5854,7 +5854,7 @@ function setMode(m){if(mode==='play'&&m!=='play'&&G.state==='play'){G.state='pau
  if(m==='diorama'){sceneDiorama();Object.assign(cam,{yaw:.7,pitch:.6,dist:Math.min(230,190*Math.max(1,1.1*H/W)),tgt:[0,12,0]});}
  if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.82,dist:W<600?2000:1680,tgt:[0,0,sceneLineup.len*.56]});cam.auto=false;}
  if(m==='model'){sceneModel();cam.yaw=.5;}
- ixClose();$('panel').classList.toggle('on',m==='model');makeLabels();if(m==='model')panel();}
+ $('panel').classList.toggle('on',m==='model');ixDock();makeLabels();if(m==='model')panel();}
 let GDONE=false;
 function galleryMeta(){GDONE=true;const set=(id,cat,info,anims,name)=>{const m=MODELS[id];if(!m)return;m.cat=cat;if(info)m.info=info;if(anims)m.anims=anims;if(name)m.name=name;};
  set('queen','Bosses','Boss of Petal Meadow',['Idle','Hop']);set('matri','Bosses','Boss of Glowroot Mine · a great horned owl sorceress · glows purple at 66%, red at 33% · orb volley, moon nova, feather storm, hex-eye beam, summon, talon dive',['Idle','Move','Volley','Nova','Feathers','Beam','Summon','Dive','Hurt']);
@@ -5875,14 +5875,12 @@ function panel(){if(!GDONE)galleryMeta();const m=MODELS[cur];$('mn').textContent
  if(/^djinn[123]$/.test(cur))o=[['djinn1','Phase 1'],['djinn2','Phase 2'],['djinn3','Phase 3']].map(([k,n])=>`<button class="w" aria-pressed="${cur===k}" data-m="${k}">${n}</button>`).join('');
  if(/^titan[123]$/.test(cur))o=[['titan1','Phase 1'],['titan2','Phase 2'],['titan3','Phase 3']].map(([k,n])=>`<button class="w" aria-pressed="${cur===k}" data-m="${k}">${n}</button>`).join('');
  $('opts').innerHTML=o;$('opts').style.display=o?'':'none';
- const S=ixSec(ixCur()),step=(k,t,c,n)=>`<span class="stp" data-k="${k}"><button data-s="-1" aria-label="Previous">◀</button><button class="nm" data-o="1"><small>${c}</small><b>${t}</b></button><button data-s="1" aria-label="Next">▶</button></span>`;
- const W=m.kind==='hero'&&!m.shade?ixSec('w_'+curW):null;
- $('mbar').innerHTML=step('m',m.name,S?`${S.n} · ${S.ids.indexOf(ixCur())+1} of ${S.ids.length}`:'Index')+(W?step('w',MODELS['w_'+curW].name,`${W.n} · ${W.ids.indexOf('w_'+curW)+1} of ${W.ids.length}`):'');}
-// ---- index window: groups on the left, their sections on the right, a search over everything; also used to pick the hero's weapon ----
+ ixSync();}
+// ---- index: docked beside the model and always open (owner: one tap per model, no spamming of arrows, no wall of buttons). Groups on top, the models of one group below, a search over everything; for a hero a second tab holds the weapons ----
 const IGRP=[['Heroes & villagers',['Heroes','Shadows','Villagers']],['Enemies',['Enemies']],['Bosses',['Mini bosses','Bosses']],['Weapons',['Blades','Hammers','Spears','Bows','Flails','Scythes','Daggers']],['Items & chests',['Items','Chests']],
  ['Doors & portals',['Portals','Key doors & gates','Boss gates','Maze walls']],['Puzzles & platforms',['Puzzles & switches','Platforms','Crumbling floors','Launch pads']],['Buildings & scenery',['Houses','Village & paths','Mine, crystal & dune scenery','Frostbite Peaks','Frosthold','Emberforge Depths','Blocks']],
  ['Future worlds',['Future · Volcano Forge','Future · Sky Islands','Future · Sunken Reef','Future · Haunted Grove']]];
-const IX={k:'m',g:0};
+const IX={k:'m',g:0,open:true,last:null};
 // what the index shows: loop versions and later boss phases are reached through their own buttons on the model
 function ixRows(){return indexRows().filter(q=>q.n!=='Mutated').map(q=>({...q,ids:q.ids.filter(id=>!/^(titan|djinn)[23]$/.test(id))}));}
 function ixGroups(){const R=ixRows(),used=new Set(IGRP.flatMap(g=>g[1])),rest=R.filter(q=>!used.has(q.n));return [...IGRP.map(([n,l])=>({n,s:R.filter(q=>l.includes(q.n))})),...(rest.length?[{n:'Other',s:rest}]:[])].filter(g=>g.s.length);}
@@ -5891,16 +5889,21 @@ function ixSec(id){return ixRows().find(q=>q.ids.includes(id));}
 function ixShow(id){cur=id;selAnim=null;sceneModel();makeLabels();panel();}
 function ixWep(id){curW=id.slice(2);sceneModel();makeLabels();panel();}
 function ixStep(k,d){const R=ixGroups().flatMap(g=>g.s).filter(q=>k==='m'||/^w_/.test(q.ids[0])).flatMap(q=>q.ids),i=R.indexOf(k==='m'?ixCur():'w_'+curW),id=R[(i+d+R.length)%R.length];k==='m'?ixShow(id):ixWep(id);}
-function ixOpen(k){IX.k=k;const G=ixGroups();IX.g=Math.max(0,G.findIndex(g=>g.s.some(q=>q.ids.includes(ixCur()))));$('ixq').value='';$('midx').hidden=false;$('midx').classList.toggle('wep',k==='w');$('ixt').textContent=k==='w'?'Weapons':'Index';ixDraw();if(matchMedia('(hover:hover)').matches&&k==='m')$('ixq').focus();}
-function ixClose(){$('midx').hidden=true;}
-function ixDraw(){const G=ixGroups(),q=$('ixq').value.trim().toLowerCase(),w=IX.k==='w',sel=w?'w_'+curW:ixCur();
- $('ixg').innerHTML=G.map((g,i)=>`<button data-g="${i}" aria-pressed="${!q&&i===IX.g}">${g.n}<i>${g.s.reduce((a,x)=>a+x.ids.length,0)}</i></button>`).join('');
+// the 3D view makes room for the dock: beside it, or above it on a phone
+function ixDock(){const on=mode==='model'&&IX.open;$('midx').hidden=!on;stage.classList.toggle('dock',on);$('ixo').hidden=on;resize();if(on)ixDraw(1);}
+// after another model was chosen: follow it with the group, keep the place in the list
+function ixSync(){const hero=MODELS[cur].kind==='hero'&&!MODELS[cur].shade;if(!hero)IX.k='m';if(IX.last!==cur){IX.last=cur;const i=ixGroups().findIndex(g=>g.s.some(q=>q.ids.includes(ixCur())));if(i>=0&&i!==IX.g&&!$('ixq').value.trim()){IX.g=i;ixDraw(1);return;}}ixDraw();}
+function ixDraw(top){if($('midx').hidden)return;const G=ixGroups(),q=$('ixq').value.trim().toLowerCase(),hero=MODELS[cur].kind==='hero'&&!MODELS[cur].shade,w=IX.k==='w'&&hero&&!q,sel=w?'w_'+curW:ixCur(),L=$('ixl'),y=L.scrollTop;
+ $('ixk').hidden=!hero||!!q;$('ixk').innerHTML=hero?`<button data-k="m" aria-pressed="${!w}">Models</button><button data-k="w" aria-pressed="${w}">${MODELS[cur].name}'s weapon</button>`:'';
+ $('ixg').hidden=w;$('ixg').innerHTML=G.map((g,i)=>`<button data-g="${i}" aria-pressed="${!q&&i===IX.g}">${g.n}</button>`).join('');
  const S=w?G.find(g=>g.n==='Weapons').s:q?G.flatMap(g=>g.s).map(x=>({...x,ids:x.ids.filter(id=>(MODELS[id].name+' '+x.n).toLowerCase().includes(q))})).filter(x=>x.ids.length):G[IX.g].s;
- $('ixl').innerHTML=S.map(x=>`<h3>${x.n}</h3><div class="ixr">${x.ids.map(id=>`<button data-id="${id}" aria-pressed="${id===sel}">${MODELS[id].name}</button>`).join('')}</div>`).join('')||'<p>Nothing found.</p>';$('ixl').scrollTop=0;}
-$('mbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentElement.dataset.k;if(b.dataset.s)ixStep(k,+b.dataset.s);else ixOpen(k);};
-$('ixg').onclick=e=>{const b=e.target.closest('button');if(!b)return;IX.g=+b.dataset.g;$('ixq').value='';ixDraw();};
-$('ixl').onclick=e=>{const id=e.target.dataset.id;if(!id)return;ixClose();IX.k==='w'?ixWep(id):ixShow(id);};
-$('ixq').oninput=ixDraw;$('ixx').onclick=ixClose;$('midx').onclick=e=>{if(e.target===$('midx'))ixClose();};
+ L.innerHTML=S.map(x=>(S.length>1||q?`<h3>${x.n}</h3>`:'')+`<div class="ixr">${x.ids.map(id=>`<button data-id="${id}" aria-pressed="${id===sel}">${MODELS[id].name}</button>`).join('')}</div>`).join('')||'<p>Nothing found.</p>';
+ L.scrollTop=top?0:y;const on=L.querySelector('[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest'});}
+$('ixo').onclick=()=>{IX.open=true;ixDock();};$('ixx').onclick=()=>{IX.open=false;ixDock();};
+$('ixk').onclick=e=>{const k=e.target.dataset.k;if(k){IX.k=k;ixDraw(1);}};
+$('ixg').onclick=e=>{const b=e.target.closest('button');if(!b)return;IX.g=+b.dataset.g;$('ixq').value='';ixDraw(1);};
+$('ixl').onclick=e=>{const id=e.target.dataset.id;if(!id)return;IX.k==='w'&&!$('ixq').value.trim()?ixWep(id):ixShow(id);};
+$('ixq').oninput=()=>ixDraw(1);
 $('anims').onclick=e=>{const a=e.target.dataset.a;if(!a)return;selAnim=a;const I=insts.find(i=>i.m.id===cur||i.m===MODELS[cur]);if(I){I.anim=a;I.t=0;}panel();};
 $('opts').onclick=e=>{const w=e.target.dataset.w,m=e.target.dataset.m;if(w){curW=w;}if(m){cur=m;}sceneModel();makeLabels();panel();};
 if($('views'))$('views').onclick=e=>{const v=e.target.dataset.v;if(v)setMode(v);};
@@ -5925,7 +5928,7 @@ $('setreset').onclick=()=>{SET=Object.assign({},SETD);saveSet();setGfx('high');a
 $('sets').addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP')return;e.stopPropagation();},true);
 applySet();
 if($('lights'))$('lights').onclick=e=>{const l=e.target.dataset.l;if(!l)return;light=l;for(const b of $('lights').children)b.setAttribute('aria-pressed',b.dataset.l===l);stage.classList.toggle('torch',l==='torch');try{applySet();}catch(err){}};
-window.addEventListener('keydown',e=>{if(mode!=='model')return;if(!$('midx').hidden){if(e.key==='Escape')ixClose();else if(e.key==='Enter'){const f=$('ixl').querySelector('button');if(f&&document.activeElement===$('ixq')&&$('ixq').value.trim())f.click();}return;}
+window.addEventListener('keydown',e=>{if(mode!=='model')return;if(document.activeElement===$('ixq')){if(e.key==='Escape'){$('ixq').value='';$('ixq').blur();ixDraw(1);}else if(e.key==='Enter'&&$('ixq').value.trim()){const f=$('ixl').querySelector('button');if(f)f.click();}return;}
  if(e.key==='ArrowLeft'||e.key==='ArrowRight')ixStep('m',e.key==='ArrowRight'?1:-1);});
 
 /* ---- game UI wiring ---- */

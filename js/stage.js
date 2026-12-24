@@ -11,11 +11,11 @@ document.currentScript.insertAdjacentHTML('beforebegin',`<main class="stage" id=
   <div class="mname"><h2 id="mn">Momo</h2><span id="md"></span></div>
   <div class="ctr" id="anims"></div>
   <div class="ctr" id="opts"></div>
-  <div class="mbar" id="mbar"></div>
+  <button class="ixo" id="ixo">☰ Index</button>
  </section>
- <section class="midx" id="midx" role="dialog" aria-label="Index" hidden><div class="ixb">
-  <div class="ixh"><b id="ixt">Index</b><input id="ixq" type="search" placeholder="Search" aria-label="Search the index" autocomplete="off" spellcheck="false"><button id="ixx" aria-label="Close">×</button></div>
-  <div class="ixm"><nav id="ixg" aria-label="Groups"></nav><div id="ixl"></div></div></div>
+ <section class="midx" id="midx" aria-label="Index" hidden>
+  <div class="ixh"><input id="ixq" type="search" placeholder="Search" aria-label="Search the index" autocomplete="off" spellcheck="false"><button id="ixx" aria-label="Hide the index" title="Hide the index">–</button></div>
+  <div class="ixk" id="ixk" hidden></div><nav id="ixg" aria-label="Groups"></nav><div id="ixl"></div>
  </section>
 
  <section class="hud" id="hud" aria-label="Game">

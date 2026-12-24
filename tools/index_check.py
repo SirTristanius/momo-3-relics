@@ -14,13 +14,16 @@ async def main():
       const chips=ixGroups().flatMap(g=>g.s).flatMap(q=>q.ids).map(id=>M[id].name),n={};for(const c of chips)n[c]=(n[c]||0)+1;
       return {twice:all.filter(id=>ct[id]>1),missing:all.filter(id=>!M[id]),unsorted:Object.keys(M).filter(id=>M[id].cat&&!ct[id]),sameName:Object.keys(n).filter(k=>n[k]>1),models:all.length,chips:chips.length,
        list:ixGroups().map(g=>'\\n# '+g.n+g.s.map(q=>'\\n  '+q.n+': '+q.ids.map(id=>M[id].name).join(', ')).join('')).join('')};}""")
-    # use it like a person: open, group, search, pick, arrows, weapon window
-    for w, h in ((1500, 900), (720, 900), (390, 760)):
-      await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(700); await pg.screenshot(path=OUT + f'/index_bar_{w}.png')
-      await pg.click('#mbar .stp[data-k=m] .nm'); await pg.wait_for_timeout(600); await pg.click('#ixg button:has-text("Enemies")'); await pg.wait_for_timeout(600); await pg.screenshot(path=OUT + f'/index_open_{w}.png')
+    # use it like a person: every model is one tap away while the dock stays open
+    for w, h in ((1500, 900), (720, 860), (390, 760)):
+      await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(700)
+      await pg.click('#ixg button:has-text("Enemies")')
+      for n in ('Slime', 'Idol burr', 'Frost warlock'):
+        await pg.click(f'#ixl button:text-is("{n}")'); t = await pg.inner_text('#mn'); assert t == n, (t, n)
+      await pg.wait_for_timeout(700); await pg.screenshot(path=OUT + f'/index_open_{w}.png')
       await pg.fill('#ixq', 'mossjaw'); print('search', await pg.locator('#ixl button').all_inner_texts()); await pg.fill('#ixq', 'momo'); await pg.click('#ixl button:text-is("Momo")')
-      await pg.click('#mbar .stp[data-k=w] .nm'); await pg.wait_for_timeout(600); await pg.screenshot(path=OUT + f'/index_wep_{w}.png'); await pg.click('#ixl button:has-text("Comet Bow")')
-      await pg.click('#mbar .stp[data-k=w] [data-s="1"]'); await pg.click('#mbar .stp[data-k=m] [data-s="1"]'); a = await pg.inner_text('#mbar'); await pg.keyboard.press('ArrowLeft'); print(w, a.split('\n'), await pg.inner_text('#mn'))
+      await pg.fill('#ixq', ''); await pg.click('#ixk [data-k=w]'); await pg.click('#ixl button:has-text("Comet Bow")'); await pg.click('#ixl button:has-text("Molten Scythe")'); await pg.wait_for_timeout(700); await pg.screenshot(path=OUT + f'/index_wep_{w}.png')
+      await pg.click('#ixx'); await pg.wait_for_timeout(700); await pg.screenshot(path=OUT + f'/index_hidden_{w}.png'); await pg.click('#ixo'); await pg.click('#ixk [data-k=m]')
     print(r.pop('list')); print(r, 'errors', errs)
     print('PASS' if not (r['twice'] or r['missing'] or r['unsorted'] or r['sameName'] or errs) else 'FAIL'); await b.close()
 asyncio.run(main())
