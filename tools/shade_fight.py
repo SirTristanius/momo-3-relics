@@ -27,7 +27,7 @@ FIGHT = '''([h,w,sec,dodge])=>{const V=__vox,G=V.G,SV=V.SAVE();localStorage.remo
  for(;t<sec&&!e.dead;t+=1/60){if(G.state!=='play')G.state='play';const dx=e.x-p.x,dz=e.z-p.z,D=Math.hypot(dx,dz)||1,ty=GH.wep().type,R={blade:12,spear:19,hammer:13,bow:45,flail:20,scythe:17,daggers:10}[ty];K.clear();
   // walk towards it in camera directions, swing in reach, sometimes roll when it winds up
   const f=[-Math.sin(V.cam.yaw),-Math.cos(V.cam.yaw)],rt=[-f[1],f[0]];let mx=0,mz=0;if(D>R){mx=dx/D;mz=dz/D;}const iy=mx*f[0]+mz*f[1],ix=mx*rt[0]+mz*rt[1];if(iy>.38)K.add('KeyW');if(iy<-.38)K.add('KeyS');if(ix>.38)K.add('KeyD');if(ix<-.38)K.add('KeyA');
-  if(D<R+3){p.ry=Math.atan2(dx,dz);tp+=1/60;if(ty==='flail'?(tp%1.3)<.75:ty==='bow'?(tp%1.0)<.75:(tp%.24)<.1)K.add('KeyJ');}
+  if(D<R+3){p.ry=Math.atan2(dx,dz);tp+=1/60;if(ty==='flail'||['harvest','molten'].includes(GH.wep().id)?(tp%1.3)<.75:ty==='bow'?(tp%1.0)<.75:(tp%.24)<.1)K.add('KeyJ');}
   if(dodge&&e.q.atk&&!e.q.atk.hit&&e.q.atk.t>.1&&Math.random()<.04)K.add('KeyK');
   if(p.hp<3)p.hp=3;const h0=p.hp;gameStep(1/60);if(p.hp<h0)r.hits++;
   if(e.q.atk&&e.q.atk!==la){r.swings++;}la=e.q.atk;if(e.q.roll>0&&!(lr>0))r.rolls++;lr=e.q.roll;if((e.air||e.q.hk)&&!air)r.specials++;air=e.air||e.q.hk;st[e.state]=(st[e.state]||0)+1;r.maxd=Math.max(r.maxd,Math.round(Math.hypot(e.x-e.home[0],e.z-e.home[1])));if(e.y<y0-30)r.fell=1;}
