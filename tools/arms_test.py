@@ -3,14 +3,14 @@ import asyncio, os, io, json
 from pathlib import Path
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parent.parent
-IDS = os.environ.get('W', 'minerflail,geodeflail,icestar,harvest,sandmoon,molten,steeldag,silverdag,sunmoon,twig,ember,clay,ash').split(',')
+IDS = os.environ.get('W', 'minerflail,geodeflail,icestar,harvest,sandmoon,molten,irondag,venomdag,boltdag,twig,ember,clay,ash').split(',')
 RUN = '''([w,h])=>{const V=__vox,G=V.G,S=V.SAVE();localStorage.removeItem('momo3d-run');S.eq.weapon=w;V.newGame(h,1);ov(null);G.state='play';G.gs=gearStats();for(const e of G.en){e.dead=true;e.I.s=0;}
  const q=V.SAMP()[44],p=G.p;Object.assign(p,{x:q.x*6,z:q.z*6,y:groundAt(q.x*6,q.z*6,999)+.1});const K=V.KEYS,ty=GH.wep().type,o={w};
  const E=[[0,13],[6,16],[-7,15]].map(([a,b])=>spawnEnemy('owl',p.x+a,p.z+b));for(const e of E){e.hp=e.max=60;e.sleep=1;e.cool=99;}const h0=E.map(e=>e.hp);let t=0;
- for(;t<8;t+=1/60){for(const e of E){e.stun=Math.max(e.stun||0,0);e.x=e.home[0];e.z=e.home[1];e.cool=99;}p.inv=9;K.clear();p.ry=0;if(w==='molten'?(t%2.5)<1.7:ty==='flail'||w==='harvest'?(t%1.6)<1.0:ty==='daggers'?true:(t%.22)<.1)K.add('KeyJ');if(Math.hypot(p.x-q.x*6,p.z-q.z*6)>7){p.x=q.x*6;p.z=q.z*6;}gameStep(1/60);p.I;G.pI.t+=1/60;}
+ for(;t<8;t+=1/60){for(const e of E){e.stun=Math.max(e.stun||0,0);e.x=e.home[0];e.z=e.home[1];e.cool=99;}p.inv=9;K.clear();p.ry=0;if(w==='molten'?(t%2.5)<1.7:ty==='flail'||w==='harvest'?(t%1.6)<1.0:w==='boltdag'?(t%2.3)<1.7:ty==='daggers'?true:(t%.22)<.1)K.add('KeyJ');if(Math.hypot(p.x-q.x*6,p.z-q.z*6)>7){p.x=q.x*6;p.z=q.z*6;}gameStep(1/60);p.I;G.pI.t+=1/60;}
  K.clear();o.dps=E.map((e,i)=>Math.round((h0[i]-Math.max(0,e.hp))/8*10)/10);o.insts=G.insts.length;
  // fireflies / kills
- for(const e of E){e.dead=true;e.I.s=0;}const F=[[0,12],[5,15],[-6,14],[2,40],[-3,48]].map(([a,b])=>spawnEnemy('slime',p.x+a,p.z+b));for(let i=0;i<300;i++){p.inv=9;K.clear();p.ry=0;if(ty==='flail'||w==='harvest'||w==='molten'?(i%96)<60:ty==='daggers'?true:(i%13)<6)K.add('KeyJ');gameStep(1/60);}K.clear();o.killed=F.filter(e=>e.dead).length;
+ for(const e of E){e.dead=true;e.I.s=0;}const F=[[0,12],[5,15],[-6,14],[2,40],[-3,48]].map(([a,b])=>spawnEnemy('slime',p.x+a,p.z+b));for(let i=0;i<300;i++){p.inv=9;K.clear();p.ry=0;if(ty==='flail'||w==='harvest'||w==='molten'?(i%96)<60:w==='boltdag'?(i%138)<100:ty==='daggers'?true:(i%13)<6)K.add('KeyJ');gameStep(1/60);}K.clear();o.killed=F.filter(e=>e.dead).length;
  p.atk=null;S.eq.weapon='twig';for(let i=0;i<5;i++)gameStep(1/60);o.left=G.insts.filter(I=>/^f[bk]_/.test(I.m.id)).length;S.eq.weapon=w;return JSON.stringify(o);}'''
 async def main():
     async with async_playwright() as p:

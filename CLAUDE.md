@@ -148,8 +148,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - `stepWeaponFx` runs `G.later` (delayed hits), cyclones and glow pools; `arcFoes(range,ang)` lists the foes a swing reaches.
 
 - **Flails, scythes, daggers** (`js/arms.js`, loaded before momo.js on both pages; window.ARMS): entries for `WPN`, voxels (`build(id,P,part)`; part `L` = left dagger) and the icons of ALL weapons.
-  Looks are the owner's: a dark set (rust, skull, black star, bone, souls) was rejected as "too sinister". Daggers are classic fantasy (`steeldag`, `silverdag`, `sunmoon`).
-  **All nine were then criticised as "just expanded versions of the icons"** (`flat` drawings with thickness). They are being rebuilt one type at a time as real 3D objects, asking first for every stage (look, weight, attack). Flails and scythes are done, daggers are next.
+  Looks are the owner's: a dark set (rust, skull, black star, bone, souls) was rejected as "too sinister".
+  **All nine were then criticised as "just expanded versions of the icons"** (`flat` drawings with thickness). They were rebuilt one type at a time as real 3D objects, asking first for every stage (look, weight, attack).
 - **Flails** (`js/flails.js`, window.FLAILS, loaded after arms.js; texts and icons stay in arms.js). `FLAILS.part(id,'handle'|'ball'|'link',P)` = voxels, `CFG` = chain length, link pitch. momo.js bakes them with matrices (`FINE`, `FRM`, part option `bk`), so parts may stand at any angle.
   **PIXEL SIZE** (owner: "Look EXACTLY at what features the normal weapons have"): the first rebuild had voxels half as big as every other weapon and was wrong. Rules for every weapon, its loose parts and its effects: one voxel = one voxel of the hero (drawn at .6 in the world), never scaled;
   handle one voxel thick in two-tone stripes; pommel and collar are small crosses; 4–6 clean flat colours, light above, dark below, no noise; glowing single voxels, more with the rarity; heads about 7–9 voxels thick like the hammers.
@@ -168,9 +168,25 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
   The first legendary, a burning phoenix feather with wings of fire, was scratched by the owner: "rework it into an actual scythe". Weapons must be recognisable as what they are.
   Object `SCY` = marks `mk` (`mfur`, `msan`, `mbur`), moons `mo`, for the hero, the shadow (`own:'g'`) and the viewer (`scyView`, `SCY.S`). `SCP.lift` (in `partMats`) slides and tilts a scythe so that it never goes into the ground (below ground it was drawn in the pink see-through colour); `tools/scythe_ground.py` measures it.
   Old saves: `gale`/`lantern` become `sandmoon`/`molten`.
+- **Daggers** (voxels in `arms.js`, combat: `DAG`, `stepDaggers`, `dagFx`). His answers: fast, with one heavy finish; **sparks and slash marks on the foe** (`DAG.mark`) and **the whole body in every stab**. Not chosen: afterimages, freeze on the heavy blow.
+  1 `irondag` Iron Daggers: three stabs (`DGL` = lengths), then a leap that drives both down. 2 `venomdag` Venom Fangs: **"They always, wherever you go leave venom"** = puddles behind the hero all the time (`DAG.pud`), stepping in poisons; the heavy bite splashes a pool.
+  3 `boltdag` Lightning Pair: **blink storm**, hold = flash from foe to foe (`boltTo`; `boltWay` only allows ground she could walk: no pits, walls, doors, fences), let go = thunder on every foe she touched (`boltHit`); taps = stabs and one thunderbolt. Double damage from behind.
+  The leap is only drawn (`root.t`), she stays on the ground. Old saves: `steeldag`/`silverdag`/`sunmoon` become `irondag`/`venomdag`/`boltdag`.
 - Attacks (`stepArms`, block "flails, scythes and daggers"): flails see above; their ball and chain are real swinging instances (`flailDraw`, `I.flail`, removed by `flailOff`). Scythes see above.
-  Daggers = stab, stab, cross cut, dash; double damage from behind or on stunned foes (`behind`; silver triple); holding attack keeps the combo going. Poses `armsPose` (shared by hero, shadow and viewer), rest pose `armsHold`. The shadow uses them through `GH.arms`.
+  Daggers see above.
   **A new weapon type needs**: `ARMK`, `WTN`, `WST`, `atkSlow`, a pose, `GH.arms`/`swing`/range `R`. `tools/arms_test.py` measures damage (`FILM=1 W=sandmoon,molten` makes pictures).
+
+### Emberforge Depths (world 7) – the owner's answers, build exactly this
+- **Place**: wild volcano depths (lava caves, basalt columns, ash fields, only a few ruined forges), mood **brutal and heavy**, bigger than any world so far, a long level, always deeper down, **wide pathways**. **No maze and no useless stuff.**
+- **Dangers**: rising and falling lava, pounding forge machines, eruptions, **lava cracks in the floor with moving plates**. No heat meter.
+- **Rides**: ore cart over lava (jumps, switches, collapsing tracks) **and** a chain lift going down under attack.
+- **Puzzles**: gears and steam; cooling lava with water so it can be walked on for a while.
+- **Village**: miners from Glowroot who dug too deep. **Quest** from a villager: relight three great furnaces (each guarded; all three bring the lift back to life).
+- **Split path with two mini bosses**: the **Lava Hound** (dives into lava, bursts out) guards the way on; the **Basalt Wyrmling** guards a side path that has no other use than its blueprint.
+- **Foes**: iron guards (shield; hurt from behind or after a heavy blow), fire imps, magma crawlers, coal bombers (can be knocked back at others). **Mob variants** from scratch (see the rules above): slime, spark beetle, lava warlock.
+- **Boss: Forge Colossus**, far better than the tour model, well animated, evolves in phases: rebuilds himself (iron smith → glowing hot → bursting open with the bare furnace heart), forges his weapons during the fight, the arena changes with him (plates sink, lava rises, floor breaks). A little harder than Rimefang.
+- **Rewards**: a forge for upgrades (three levels per weapon, paid with gems and ember ore: damage, glow, stronger special attack); armour set of black iron with glowing seams; the boss drops the **Shifting sword** (moving iron plates that open and glow with each blow); beaten in a good time it has a new look and a stronger attack.
+- **Sound**: hammers and deep drums, anvil strikes keep the beat; real lava sounds.
 
 ### Thornwood water and lily pads
 - Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush

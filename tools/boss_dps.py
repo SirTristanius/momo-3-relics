@@ -8,7 +8,7 @@ JS = """([t,lvl,w,sec])=>{BK.f=null;const V=__vox,G=V.G,TS=V.TS;localStorage.rem
  const st=()=>{p.hp=5;p.inv=2;if(G.frost)G.frost.cold=0;if(G.fr&&G.fr.av)G.fr.av=null;if(G.state==='cine')V.KEYS.add('KeyE');gameStep(1/60);V.KEYS.clear();if(G.state==='dead'||G.state==='over')G.state='play';};
  let k=0;for(;k<1500;k++){st();if(t==='matriarch'&&!e)e=G.vault.boss;if(BK.f&&G.state==='play'&&!['wait','intro','cine'].includes(e.state))break;}
  const h0=e.hp;let n=0,brk=0,was=0;const fw=[-Math.sin(V.cam.yaw),-Math.cos(V.cam.yaw)],rt=[-fw[1],fw[0]],bow=['pebble','thorn','comet','brambow'].includes(w);
- for(;n<sec*60&&!e.dead;n++){const dx=e.x-p.x,dz=e.z-p.z,q=Math.hypot(dx,dz)||1,far=q>(bow?60:e.r+8),m=far?1:.02;TS.mx=(dx*rt[0]+dz*rt[1])/q*m;TS.my=(dx*fw[0]+dz*fw[1])/q*m;if(!far)p.ry=Math.atan2(dx,dz);TS.atk=w==='molten'?+(n%150<104):w==='harvest'?+(n%112<64):w==='icestar'?+(n%180<96):w==='minerflail'?+(n%118<68):w==='geodeflail'?+(n%92<56):n%12<6?1:0;st();if(e.brk>0&&!was)brk++;was=e.brk>0;}
+ for(;n<sec*60&&!e.dead;n++){const dx=e.x-p.x,dz=e.z-p.z,q=Math.hypot(dx,dz)||1,far=q>(bow?60:e.r+8),m=far?1:.02;TS.mx=(dx*rt[0]+dz*rt[1])/q*m;TS.my=(dx*fw[0]+dz*fw[1])/q*m;if(!far)p.ry=Math.atan2(dx,dz);TS.atk=/dag$/.test(w)?+(w!=='boltdag'||n%138<100):w==='molten'?+(n%150<104):w==='harvest'?+(n%112<64):w==='icestar'?+(n%180<96):w==='minerflail'?+(n%118<68):w==='geodeflail'?+(n%92<56):n%12<6?1:0;st();if(e.brk>0&&!was)brk++;was=e.brk>0;}
  TS.mx=TS.my=TS.atk=0;const s=n/60;return {sec:+s.toFixed(1),dps:+((h0-Math.max(0,e.hp))/s).toFixed(2),hp:h0,left:Math.max(0,e.hp),breaks:brk,dead:e.dead};}"""
 async def main():
     async with async_playwright() as p:

@@ -1,6 +1,6 @@
 /* ---------- the newer weapons (chain flails, scythes, twin daggers) and the pixel icons of all weapons ----------
    Loaded before momo.js on both pages. ARMS.list = entries for WPN, ARMS.build = voxels (used by buildWeapon), ARMS.icon(id) = 12x12 colours.
-   Owner's choice, one look per branch: scythes: harvest tool, desert relic, molten forge blade, daggers classic fantasy. The flails' models are in js/flails.js, only their texts and icons are here.
+   Owner's choice, one look per branch: scythes: harvest tool, desert relic, molten forge blade, daggers: iron, venom fangs, lightning. The flails' models are in js/flails.js, only their texts and icons are here.
    A first set (rusty ball, burning skull, black star, bone and soul scythes) was rejected as "too sinister": no skulls, bones or souls.
    Shapes (owner: "look at Minecraft Dungeons"): one big blocky silhouette, stepped edges, few colours: a bold pixel drawing (`flat`) with thickness, never thin tubes. The Glacier Star is the exception he liked at once.
    Icons (owner: "keep the icon quality as before"): chunky 12x12 pixels in the old style, but every weapon has its own drawing. */
@@ -13,9 +13,9 @@ const list=[
  {id:'harvest',type:'scythe',n:'Harvest Scythe',r:0,d:'Worn steel on a curved pole. One huge cut close to the ground knocks everyone off their feet',s:'Hold to wind up, let go to mow: one huge, low cut knocks all foes off their feet. Fully wound up it goes all the way round'},
  {id:'sandmoon',type:'scythe',n:'Sickle Moon',r:1,d:'A temple relic of golden sandstone. Every cut leaves a glowing moon in the air, the third sends them all flying',s:'Quick cuts leave glowing moons hanging in the air. The third cut makes all of them fly at your foes'},
  {id:'molten',type:'scythe',n:'Molten Scythe',r:2,d:'Black forged iron, the long blade still glows from the furnace. Spin with it until everything around you is drawn in',s:'Hold to whirl faster and faster: you can walk, foes are drawn in and burn. Let go for one last huge cut'},
- {id:'steeldag',type:'daggers',n:'Steel Daggers',r:0,d:'Very fast stabs and a dash through foes; twice the damage from behind',s:'Very fast. The fourth hit dashes through foes. Double damage from behind or on stunned foes'},
- {id:'silverdag',type:'daggers',n:'Silver Daggers',r:1,d:'Triple damage from behind, and the dash throws a fan of silver knives',s:'Triple damage from behind. The dash ends in a fan of thrown knives'},
- {id:'sunmoon',type:'daggers',n:'Sun and Moon',r:2,d:'The sun dagger burns, the moon dagger stuns; together they make an eclipse',s:'The sun dagger burns, the moon dagger stuns. The dash ends in an eclipse that hits all around'}];
+ {id:'irondag',type:'daggers',n:'Iron Daggers',r:0,d:'Two broad iron blades. Quick stabs, then a leap that drives both of them down from above',s:'Hold for quick stabs, the fourth blow leaps and drives both blades down. Double damage from behind or on stunned foes'},
+ {id:'venomdag',type:'daggers',n:'Venom Fangs',r:1,d:'Two curved fangs that never stop dripping. Wherever you walk you leave venom behind',s:'You leave venom wherever you go: foes that step in it are poisoned. Every stab poisons too, the heavy bite splashes a whole pool'},
+ {id:'boltdag',type:'daggers',n:'Lightning Pair',r:2,d:'Two zigzag blades, sparks jump from one to the other. Flash from foe to foe, then call down the thunder',s:'Hold: you flash from foe to foe as lightning and stab each. Let go: thunder strikes them all. Tap for quick stabs'}];
 
 /* ===== voxels: hand at 0, shaft along +z ===== */
 const kit=P=>{const el=(cx,cy,cz,rx,ry,rz,f,g)=>{for(let z=Math.floor(cz-rz);z<=cz+rz;z++)for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const q=((x-cx)/rx)**2+((y-cy)/ry)**2+((z-cz)/rz)**2;if(q>1)continue;const c=typeof f==='function'?f(x,y,z,q):f;if(c)Array.isArray(c)?P(x,y,z,c[0],c[1]):P(x,y,z,c,g);}};
@@ -53,10 +53,19 @@ function build(id,P,part){const {el,horn}=kit(P);
   let pb=0;for(let i=0;i<=20;i++){const x=1-i,t=i/20,top=Math.max(i?pb:0,Math.round(16+Math.sin(t*2.7)*3.6-11.5*Math.pow(t,2.7))),w=i<19?Math.max(2,Math.round(5.2*Math.pow(1-t,.5))):1,bot=top-w+1;pb=bot;
    for(let z=bot;z<=top;z++){const e=z-bot,sp=z===top&&w>1;P(x,0,z,e===0?(i>17?'#fff2b0':'#ffd34e'):e===1&&!sp||e===1&&w<3?'#ff7a1e':sp?'#767e92':'#4a5062',e===0||e===1&&!sp?1:0);if(w>2&&e>=2)for(const y of [-1,1])P(x,y,z,sp?'#5a6072':i%5===2&&e===2?'#ff7a1e':y>0?'#3f4452':'#2b2e38',!sp&&i%5===2&&e===2?1:0);}}}
  /* daggers: part 'L' = the left one */
- if(id==='steeldag')flat(['....W....','...WLD...','...WLD...','..WLLDD..','..WLLDD..','..WLLDD..','.WLLMMDD.','.WLLMMDD.','..WLMMD..','..WLMMD..','GGGGGGGGG','gg.BbB.gg','...bBb...','...BbB...','...bBb...','..GGGGG..','...ggg...'],{W:'#ffffff',L:'#d0d6e2',M:'#8a92a4',D:'#a4acbc',G:'#e8b040',g:'#a8741c',B:'#7a4a2a',b:'#56321a'},-4,11,'y',0,1);
- if(id==='silverdag')flat(['....W....','....WL...','...WLL...','...WSLD..','...WSLD..','...WSLD..','...WSLD..','...WSLD..','W..WSLD.W','WW.WSLDWW','.WLLSSLW.','..LLSSL..','...NnN...','...nNn...','...NnN...','...nNn...','...LSL...'],{W:'#ffffff',L:'#dce6f8',S:['#6ac8ff',1],D:'#98a8cc',N:'#4a62ac',n:'#2e3f78'},-4,12,'y',0,1);
- if(id==='sunmoon'&&part!=='L')flat(['....W....','...WY....','...WYO...','..WYYO...','..WYYOO..','...WYYO..','...WYYOO.','..WYYYOO.','.WYYYOO..','..WYYOO..','Y..OOO..Y','.YOwwwOY.','.OwwYwwO.','.OwYYYwO.','.YOwwwOY.','Y..BbB..Y','...bBb...','...BbB...','...OYO...'],{W:'#fff8d8',Y:'#ffd84e',O:'#f0952a',w:['#fff0a0',1],B:'#9a4e18',b:'#6a3010'},-4,13,'y',0,1);
- if(id==='sunmoon'&&part==='L')flat(['.......W.','......WL.','.....WLL.','....WLLD.','...WLLD..','..WLLD...','..WLLD...','.WLLD....','.WLLD....','.WLLDD...','..WLLDDS.','..WLLLDDS','...SwwSS.','....SS...','...NnN...','...nNn...','...NnN...','...SwS...'],{W:'#ffffff',L:'#c4ccff',D:'#7a84d8',S:'#e8ecff',w:['#ffffff',1],N:'#4a4a9a',n:'#30306a'},-4,12,'y',0,1);
+ const LH=part==='L'?-1:1;
+ if(id==='irondag'){// broad leaf-shaped iron blade with a ridge, plain iron guard, leather grip
+  for(let z=-3;z<=0;z++)P(0,0,z,z%2?'#6a4428':'#8f6038');cross(-4,'#5a6072',0,'#7a8296');P(0,0,-5,'#7a8296');
+  for(let x=-3;x<=3;x++)P(x,0,1,Math.abs(x)===3?'#7a8296':'#5a6072');for(const y of [-1,1])for(let x=-1;x<=1;x++)P(x,y,1,y>0?'#7a8296':'#474c5c');for(const x of [-3,3])P(x,0,2,'#8a92a4');
+  for(let z=2;z<=12;z++){const h=z===2?1:z<=6?2:z<=10?1:0;for(let x=-h;x<=h;x++)P(x,0,z,z===12?'#ffffff':x===-h?'#f0f3f8':x===h&&h?'#9aa2b4':'#c4cad6');if(z<=9){P(0,1,z,z%4===0?'#d8dde8':'#c4cad6');P(0,-1,z,'#7a8296');}if(z>=3&&z<=5)for(const x of [-1,1]){P(x,1,z,x<0?'#dfe4ec':'#a8b0c0');P(x,-1,z,'#8a92a4');}}}
+ if(id==='venomdag'){// a great snake's fang, curved downwards, in a bronze mount; venom runs along it and glows at the tip
+  for(let z=-3;z<=-1;z++)P(0,0,z,z%2?'#2e5a34':'#478a4a');cross(-4,'#b8783a',0,'#d89a50');P(0,0,-5,'#7af03a',1);
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){P(x,y,0,x&&y?'#6e4220':'#8a5426');P(x,y,1,x&&y?'#8a5426':'#b8783a');}for(const x of [-2,2]){P(x,0,1,'#b8783a');P(x,0,2,'#d89a50');P(x,0,3,'#e8b468');}P(0,2,1,'#b8783a');P(0,2,2,'#7af03a',1);
+  let py=0;for(let z=2;z<=14;z++){const t=(z-2)/12,cy=1.7*Math.sin(t*2.1)-4.6*Math.pow(t,2.3),r=1.9*Math.pow(1-t,.6)+.4,iy=Math.round(cy);for(let x=-2;x<=2;x++)for(let y=iy-3;y<=iy+3;y++){if(Math.hypot(x,y-cy)>r&&!(x===0&&(y-py)*(y-iy)<=0))continue;const tip=t>.78,run=x===0&&y>cy+.2&&t>.12&&(z%5!==0);P(x,y,z,tip?'#8aff4a':run?'#6ee03a':t>.55?(y<cy?'#a8cc62':'#cfe88a'):y<cy-.6?'#c8bc94':x===2||x===-2?'#e0d8b4':'#f6f0d8',tip||run?1:0);}py=iy;}}
+ if(id==='boltdag'){// a blade forged like a flash of lightning: bright steel, a glowing channel down the middle
+  for(let z=-3;z<=0;z++)P(0,0,z,z%2?'#26305a':'#40529a');cross(-4,'#ffc83a',0,'#ffe68a');P(0,0,-5,'#fff6a0',1);
+  for(let x=-2;x<=2;x++)P(x,0,1,'#40529a');for(const y of [-1,1])for(let x=-1;x<=1;x++)P(x,y,1,x?'#33427e':'#fff6a0',x?0:1);for(const x of [-3,3]){P(x,0,1,'#ffc83a');P(x,0,2,'#ffc83a');P(x,0,3,'#ffe68a');}
+  const Z=[[-1,1],[0,2],[1,3],[-2,3],[-2,0],[-1,1],[0,2],[-1,2],[-1,0],[0,1],[1,1]];Z.forEach(([u,v],i)=>{const z=i+2,m=Math.round((u+v)/2);for(let x=u;x<=v;x++)P(x*LH,0,z,i>=9?'#fffbe0':x===u?'#ffffff':x===v?'#8aa2cc':'#c4d4ee',i>=9?1:0);if(i<9)for(const y of [-1,1])P(m*LH,y,z,i%4===1?'#ffffff':'#ffe650',1);if(i===3)for(const x of [-1,0,2])for(const y of [-1,1])P(x*LH,y,z,'#a8bcdc');});}
 }
 
 /* ===== icons: 12 x 12 like the armour, but every weapon has its own drawing. '#' = outline, the other letters are looked up in the colours behind it ===== */
@@ -85,9 +94,9 @@ const IC={
  harvest:Q('...######... .##WWLLLL#.. #WLLLAAAAX#. #WLA####AX#. #WA#..#RRR#. #A#...#DDY#. .#.....#DYY# ......#D#Y#. ......#DG#.. .....#D###.. .....#DG#... .....####...',{W:'#ffffff',L:'#c8d2de',A:'#8a96a8',X:'#5a6878',R:'#c83a3a',Y:'#ffd34e',D:'#a8743f',G:'#c89058'}),
  sandmoon:Q('..######.... .#LLLLLL##.. #LLAABAAAA#. #LAB####AAA# #AA#....#ABA #A#......#A# .#......#YD# .......#YWY# ......#DY#.. .....#TD#... ....#DT#.... ....##......',{L:'#fff0c0',A:'#f0c468',D:'#c08838',B:'#5fe0ff',Y:'#ffd860',W:'#5fe0ff',T:'#2a6a8a'}),
  molten:Q('...#######.. .##LLLLLL#. #LLDDDDDLL# #DDOOOOODL# #OOYYYYOOK# #YY####YOS# ##....#SOS# .......#KS# ......#KD#. .....#KD#.. ....#KO#... ....###.....',{L:'#8a92a6',D:'#4a5062',O:'#ff7a1e',Y:'#ffd34e',K:'#2b2e38',S:'#5a6072'}),
- steeldag:Q('##........## #L#......#L# #LA#....#LA# .#LA#..#LA#. ..#LA##LA#.. ...#LA#A#... .GG##LA##GG. .#GG####GG#. ..#GG##GG#.. .#D#G##G#D#. #D#......#D# ##........##',{L:'#ffffff',A:'#a4acbc',G:'#e8b040',D:'#7a4a2a'}),
- silverdag:Q('..#......#.. .#L#....#L#. .#LA#..#LA#. .#LA#..#LA#. .#LA#..#LA#. ##LA####LA## #LBBL##LBBL# .#LL#..#LL#. ..#N#..#N#.. ..#N#..#N#.. ..#B#..#B#.. ...#....#...',{L:'#ffffff',A:'#a8b8dc',B:'#5ac8ff',N:'#3c5290'}),
- sunmoon:Q('..#......##. .#Y#....#M#. .#YO#..#MB#. #YYO#.#MB#.. .#YO#.#MB#.. #YYO#.#MB#.. #OYYO##MMB#. #YWWYO##MMB# .#OYO#..#S#. ..#R#...#N#. ..#R#...#N#. ..##....##..',{Y:'#ffd84e',O:'#f0952a',W:'#ffffff',R:'#9a4e18',M:'#eef0ff',B:'#8a94e0',S:'#ffffff',N:'#4a4a9a'})};
+ irondag:Q('##........## #W#......#W# #WA#....#WA# .#WA#..#WA#. ..#WA##WA#.. ...#WA#A#... .II##WA##II. .#II####II#. ..#II##II#.. .#D#I##I#D#. #D#......#D# ##........##',{W:'#ffffff',A:'#a4acbc',I:'#5a6072',D:'#8f6038'}),
+ venomdag:Q('.#........#. #G#......#G# #LG#....#GL# .#LG#..#GL#. .#LLG##GLL#. ..#LL##LL#.. .#BBB##BBB#. .#BGB##BGB#. ..#D#..#D#.. ..#K#..#K#.. ..#D#..#D#.. ...#....#...',{G:'#7af03a',L:'#f6f0d8',B:'#b8783a',D:'#478a4a',K:'#2e5a34'}),
+ boltdag:Q('...##....##. ..#Y#...#Y#. .#YW#..#YW#. .#WY##.#WY## ..#YW#..#YW# .#YW#..#YW#. .#SY#..#SY#. #GGGG##GGGG# .#NB#..#NB#. ..#N#...#N#. ..#B#...#B#. ...#.....#..',{Y:'#ffe650',W:'#ffffff',S:'#c4d4ee',G:'#ffc83a',N:'#40529a',B:'#26305a'})};
 const cache={},icon=id=>cache[id]||(cache[id]=(q=>[...Array(N)].map((_,y)=>[...Array(N)].map((_,x)=>{const c=q.r[y]?.[x];return !c||c==='.'?null:c==='#'?'#0c0a10':q.C[c]||null;})))(IC[id]||IC.twig));
 return {list,build,icon,N};
 })();
