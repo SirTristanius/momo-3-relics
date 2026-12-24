@@ -66,16 +66,22 @@ const cv=document.getElementById('gl'),hc=document.getElementById('halo'),hg=hc.
 let gl=null;try{if(location.hash!=='#soft')gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});}catch(e){gl=null;}
 const SOFT=!gl;let PM,PD,SM=2048,stex,fbo;
 if(!SOFT){
-const VS=`attribute vec3 p,n,c;attribute vec2 a;uniform mat4 VP,Mm,LV;varying vec3 vn,vc,vw;varying vec2 va;varying vec4 vl;
-void main(){vec4 w=Mm*vec4(p,1.);vw=w.xyz;vn=normalize(mat3(Mm)*n);vc=c;va=a;vl=LV*w;gl_Position=VP*w;}`;
-const FS=`precision highp float;varying vec3 vn,vc,vw;varying vec2 va;varying vec4 vl;uniform sampler2D sh;uniform vec3 sd,sc,sk,gd,lp[8],lc[8];uniform float lr[8],li;uniform int nl;uniform vec4 tn;uniform float glw;uniform vec3 eye;uniform vec2 fog;
+const VS=`attribute vec3 p,n,c;attribute vec2 a;uniform mat4 VP,Mm,LV;uniform vec4 smk;uniform vec3 smv;varying vec3 vn,vc,vw,vp;varying vec2 va;varying vec4 vl;
+void main(){vec4 w=Mm*vec4(p,1.);vp=p-n*.02;if(smk.x>0.){float q=1.-clamp((w.y-smk.z)/abs(smk.w),0.,1.);w.xz+=vec2(sin(w.y*.55-smk.y*3.1),cos(w.y*.47-smk.y*2.6))*(.24+q*.55+max(0.,smk.x-1.)*1.2+smv.z*.42);w.y+=smv.z*1.25;w.xz+=smv.xy*smv.z;}vw=w.xyz;vn=normalize(mat3(Mm)*n);vc=c;va=a;vl=LV*w;gl_Position=VP*w;}`;
+const FS=`precision highp float;varying vec3 vn,vc,vw,vp;varying vec2 va;varying vec4 vl;uniform vec4 smk;uniform vec3 smv;uniform sampler2D sh;uniform vec3 sd,sc,sk,gd,lp[8],lc[8];uniform float lr[8],li;uniform int nl;uniform vec4 tn;uniform float glw;uniform vec3 eye;uniform vec2 fog;
+float h3(vec3 q){q=fract(q*.3183099+vec3(.71,.113,.419));q*=17.;return fract(q.x*q.y*q.z*(q.x+q.y+q.z));}
+float ns(vec3 q){vec3 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float up(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}
-void main(){vec3 n=normalize(vn);vec3 b=mix(vc,tn.rgb,tn.a);float ao=va.x;
+void main(){vec3 n=normalize(vn);vec3 b=vc;float ao=va.x;
+ float sa=1.;if(smv.z>.5&&va.y>.5)discard;if(smk.x>0.&&va.y<.5){vec3 c=floor(vp)+.5;float t=smk.y,k=ns(c*vec3(.33,.22,.33)-vec3(0.,t*1.05,0.))*.66+ns(c*.68-vec3(t*.35,t*1.9,0.))*.34,q=1.-clamp((vw.y-smk.z)/abs(smk.w),0.,1.),e=k-(.36+q*q*.22+(smk.x-1.)*.22+smv.z*.05);if(e<0.||(smk.w<0.&&e<.13))discard;
+  float m=ns(c*.42-vec3(0.,t*1.5,7.));b=mix(vec3(.4,.37,.46),mix(vec3(.17,.15,.22),vec3(.035,.03,.055),smoothstep(.35,.62,m)),smoothstep(.02,.22,e));b=mix(b,vec3(.42,.38,.5),min(.8,smv.z*.18));sa=(.08+.84*smoothstep(0.,.2,e))*(1.-smv.z*.17);ao=mix(1.,ao,.45);}
+ b=mix(b,tn.rgb,tn.a);
  vec3 s=vl.xyz/vl.w*.5+.5;float shd=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){shd+=(s.z-.0025>up(texture2D(sh,s.xy+vec2(i,j)/2048.)))?0.:1.;}shd/=9.;
  if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)shd=1.;
  vec3 L=mix(gd,sk,n.y*.5+.5)*ao+sc*max(dot(n,sd),0.)*shd*(.55+.45*ao);
  for(int i=0;i<8;i++){if(i>=nl)break;vec3 d=lp[i]-vw;float dl=length(d);float at=clamp(1.-dl/lr[i],0.,1.);at*=at;L+=lc[i]*li*at*(max(dot(n,d/dl),0.)*.85+.15)*ao;}
- vec3 o=b*L+b*va.y*glw;float fa=1.-smoothstep(fog.x,fog.y,length(vw-eye));if(fa<=0.)discard;gl_FragColor=vec4(o,fa);}`;
+ if(smk.x>0.&&va.y<.5)L=max(L,vec3(1.25,1.2,1.4)); // smoke stays visible in the dark
+ vec3 o=b*L+b*va.y*glw;float fa=1.-smoothstep(fog.x,fog.y,length(vw-eye));if(fa<=0.)discard;gl_FragColor=vec4(o,fa*sa);}`;
 const DVS=`attribute vec3 p;uniform mat4 LV,Mm;void main(){gl_Position=LV*Mm*vec4(p,1.);}`;
 const DFS=`precision highp float;void main(){vec4 e=fract(vec4(1.,255.,65025.,16581375.)*gl_FragCoord.z);e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=e;}`;
 function prog(vs,fs){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(sh);gl.attachShader(p,sh);}gl.linkProgram(p);const U={},A={};
@@ -582,11 +588,12 @@ function hookVox(v,x,y,z,big){const r=big?5:3.4,n=big?34:24;box(v,x-1,y-2,z-1,x+
  for(let i=0;i<=n;i++){const t=i/n,u=t*4.2,cy=y-3-(big?3:1.5)-r,cz=z+r*.0,px=cz+Math.sin(u)*r,py=cy+Math.cos(u)*r,th=(big?1.5:1.1)*(1-t*.7);for(let a=-th;a<=th;a+=.5)for(let w=0;w<=(t<.6?1:0);w++)put(v,x+w-.5,py-Math.cos(u)*a,px-Math.sin(u)*a,a<-th+.6||t>.85?HOT(1-t):t>.55?'#ff5a1e':a>th-.5?'#87401f':'#3a2a26',a<-th+.6||t>.55?1:0);}
  box(v,x-1,y-(big?7:4),z,x,y-2,z,'#3a2a26');}
 const HB={momo:MOMO,rook:ROOK,rusty:RUSTY};
-// a hero turned into its shadow: pitch-black, red eyes, weapon light turned blood red, tatters of smoke behind (part `wisp`)
+// a hero turned into its shadow: a body of black smoke (the renderer lets holes drift up through it, see `smk` in the shaders), red eyes, blood-red weapon light, puffs `s0..` that peel off and rise
+const SHN=20;
 function shadeParts(P){const pal=['#07060a','#0c0a11','#120f19','#1a1524','#241c30'];for(const q of P){const v=q.v,w=q.n==='wep';for(let i=0;i<v.a.length;i++){const c=v.a[i];if(!c)continue;const l=((c>>16&255)*.3+(c>>8&255)*.6+(c&255)*.1)/255,g=c>>24&1;v.a[i]=g?(col(w?'#c0182a':'#5a0c18')&0xffffff)|1<<24|1<<25:(col(pal[Math.min(4,Math.floor(l*5))])&0xffffff)|1<<25;}q.alt=null;
   if(q.n==='head')for(const [x,y] of [[-3,12],[-2,12],[1,12],[2,12],[-3,13],[2,13]])for(let z=v.z1;z>=0;z--)if(get(v,x,y,z)){put(v,x,y,z,y===13?'#ff2030':'#ff5a4a',1);break;}}
- const v=V(-8,-1,-14,8,17,-2);for(let k=0;k<9;k++){const x0=-6+k*1.5,y0=3+hx(k,3)%11,L=5+hx(k,5)%6;for(let j=0;j<L;j++){const x=x0+Math.sin(j*.7+k)*1.1,y=y0-j*.35+Math.sin(j*.9+k*2)*.8,c=j>L-3?'#3a1522':j%2?'#120f19':'#1a1524';put(v,x,y,-3-j,c);if(j<L-3)put(v,x,y+1,-3-j,'#0c0a11');}}
- P.push(part('wisp',v,[0,8,-2],'body'));return P;}
+ for(let i=0;i<SHN;i++){const R=1.7+hx(i,2)%4*.45,n=Math.ceil(R)+1,v=V(-n,-n,-n,n,n,n);for(let z=-n;z<=n;z++)for(let y=-n;y<=n;y++)for(let x=-n;x<=n;x++)if(Math.hypot(x,y*1.1,z)<=R+(hx(x+i,y,z)%3)*.22)put(v,x,y,z,(x+y+z+i)&1?'#3a3546':'#2a2634');P.push(part('s'+i,v,[0,0,0],-1,{noise:.03}));}
+ return P;}
 function reg(id,m){MODELS[id]=m;m.id=id;}
 function buildAll(){for(const _ of buildAllG());}
 function* buildAllG(){yield;
@@ -633,7 +640,8 @@ const P0=()=>({});
 const sn=Math.sin,cs=Math.cos,PI=Math.PI,ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 // Rusty is broader than the others and stoops a little; his fire flickers, the hanging hook is hidden while it flies
 const NOPE={r:[0,0,0],t:[0,0,0],s:[.001,.001,.001]};
-function pose(inst){const o=pose0(inst),m=inst.m;if(m.shade){const t=inst.t;o.wisp={r:[.12+Math.sin(t*2.1)*.09,Math.sin(t*1.4)*.12,Math.sin(t*1.9)*.05],t:[0,Math.sin(t*2.6)*.4,0],s:[1,1+Math.sin(t*3.1)*.05,1+Math.sin(t*2.3)*.1]};}if(m.rusty==null)m.rusty=m.kind==='hero'&&m.parts.some(p=>p.n==='coal');if(m.rusty){const t=inst.t,f=.85+.3*Math.sin(t*11)+.15*Math.sin(t*23+1),r=o.root||(o.root={r:[0,0,0],t:[0,0,0],s:[1,1,1]}),b=o.body||(o.body={r:[0,0,0],t:[0,0,0],s:[1,1,1]}),h=o.head||(o.head={r:[0,0,0],t:[0,0,0],s:[1,1,1]});
+function pose(inst){const o=pose0(inst),m=inst.m;if(m.shade){const t=inst.t,q=inst.shade&&inst.shade.q,sp=q?Math.min(1,(q.hs||0)/60)+(q.roll>0?.8:0):inst.anim==='Run'?.8:0;for(let i=0;i<SHN;i++){const c=t*(.5+hx(i,1)%5*.05)+i/SHN*1.7,k=c%1,g=hx(i,Math.floor(c)),a=g%628/100,r=1.5+(g>>9)%30/10,y=(g>>4)%16,z=k<.75?.35+k*.95:Math.max(.02,(1-k)*4.2);
+   o['s'+i]={r:[0,a+t*.6,0],t:[Math.cos(a)*r*(1+k*.5)+Math.sin(t*2+i)*k*1.4,y+k*(8-sp*3),Math.sin(a)*r-1-k*(1.5+sp*13)],s:[z,z,z]};}}if(m.rusty==null)m.rusty=m.kind==='hero'&&m.parts.some(p=>p.n==='coal');if(m.rusty){const t=inst.t,f=.85+.3*Math.sin(t*11)+.15*Math.sin(t*23+1),r=o.root||(o.root={r:[0,0,0],t:[0,0,0],s:[1,1,1]}),b=o.body||(o.body={r:[0,0,0],t:[0,0,0],s:[1,1,1]}),h=o.head||(o.head={r:[0,0,0],t:[0,0,0],s:[1,1,1]});
   r.s=[r.s[0]*1.16,r.s[1]*1.08,r.s[2]*1.16];b.r=[b.r[0]+.05,b.r[1],b.r[2]];h.r=[h.r[0]-.02,h.r[1],h.r[2]];o.coal={r:[0,0,0],t:[0,0,0],s:[1,f,1]};const out=inst.player?G.p&&G.p.hk:o.cn||o.cw;if(!o.cn)o.cn=NOPE;if(!o.cw)o.cw=NOPE;o.hk=out?NOPE:{r:[Math.sin(t*3)*.15,0,Math.sin(t*2.3)*.1],t:[0,0,0],s:[1,1,1]};}
  if(inst.ovr){const q=inst.ovr,r=o.root||(o.root={r:[0,0,0],t:[0,0,0],s:[1,1,1]});o.root={r:[r.r[0],r.r[1],r.r[2]+q.l],t:[r.t[0],r.t[1]+q.y,r.t[2]],s:[r.s[0]*q.s[0],r.s[1]*q.s[1],r.s[2]*q.s[2]]};}return o;}
 function pose0(inst){if(inst.player)return posePlayer(inst);if(inst.shade)return GH.pose(inst);const m=inst.m,t=inst.t,a=inst.anim,o={};const S=(k,r,tr,s)=>{o[k]={r:r||[0,0,0],t:tr||[0,0,0],s:s||[1,1,1]};};
@@ -1178,10 +1186,13 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window.__
  const L8=lights.filter(l=>l[5]!==1).slice(0,GQS[GQ].lights);
  const lp=new Float32Array(24),lcc=new Float32Array(24),lr=new Float32Array(8);L8.forEach((l,i)=>{lp.set([l[0],l[1],l[2]],i*3);const c=col(l[3]);lcc.set([(c>>16&255)/255,(c>>8&255)/255,(c&255)/255],i*3);lr[i]=l[4];});
  gl.uniform3fv(U.lp,lp);gl.uniform3fv(U.lc,lcc);gl.uniform1fv(U.lr,lr);gl.uniform1i(U.nl,L8.length);
- const isP=d=>mode==='play'&&d[5]&&d[5].player,dr=(d,tn)=>{bindMesh(PM,d[0],1);gl.uniformMatrix4fv(U.Mm,false,d[1]);gl.uniform4fv(U.tn,tn||d[2]||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,d[0].n);};
- for(const d of draws)if(!isP(d))dr(d);
+ gl.uniform4f(U.smk,0,0,0,1);const isSh=d=>d[5]&&d[5].m.shade,isP=d=>mode==='play'&&d[5]&&d[5].player,dr=(d,tn)=>{bindMesh(PM,d[0],1);gl.uniformMatrix4fv(U.Mm,false,d[1]);gl.uniform4fv(U.tn,tn||d[2]||[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,d[0].n);};
+ for(const d of draws)if(!isP(d)&&!isSh(d))dr(d);
  if(mode==='play'&&G.pt&&G.pt.length&&!GQS[GQ].pt)G.pt.length=0;
  if(mode==='play'&&G.pt&&G.pt.length){const n=ptBatch(cam.tgt);if(n){gl.bindBuffer(gl.ARRAY_BUFFER,PTB.b);gl.bufferData(gl.ARRAY_BUFFER,PTB.a.subarray(0,n*11),gl.DYNAMIC_DRAW);bindMesh(PM,PTB,1);gl.uniformMatrix4fv(U.Mm,false,PTB.I);gl.uniform4fv(U.tn,[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,n);}}
+ // shadows are smoke: first the depth of the dense parts, then everything see-through on top
+ if(draws.some(isSh)){const pass=(k,j=0)=>{for(const d of draws)if(isSh(d)){const I=d[5],q=I.shade&&I.shade.q,run=I.anim==='Run'?-1.1:-.25;gl.uniform3f(U.smv,q?-q.vx*.022:0,q?-q.vz*.022:run,j);gl.uniform4f(U.smk,1+(I.smk||0),I.t,I.y,k*Math.max(1,I.m.h*I.s*.8));dr(d);}};gl.colorMask(false,false,false,false);pass(-1);gl.colorMask(true,true,true,true);
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);for(let j=GQ==='low'?2:5;j>=0;j--)pass(1,j);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);gl.uniform4f(U.smk,0,0,0,1);gl.uniform3f(U.smv,0,0,0);}
  if(mode==='play'){gl.depthFunc(gl.GREATER);gl.depthMask(false);for(const d of draws)if(isP(d))dr(d,[1,.45,.7,1]);gl.depthFunc(gl.LESS);gl.depthMask(true);for(const d of draws)if(isP(d))dr(d);}}
  // halos
  hg.setTransform(dpr,0,0,dpr,0,0);hg.clearRect(0,0,W,H);hg.globalCompositeOperation='lighter';
@@ -5546,7 +5557,7 @@ function topAt(x,z){for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t)return [t,
    2. Curse: every death takes one maximum heart, down to three; a new checkpoint or a beaten boss lifts it.
    3. Your shadow: a black copy of the hero you died with stands where you died, holds all gems you carried and fights like a skilled
       player with your weapon. If you die again, the gems it held are lost, it takes the ones you carried this time and stays where it is. */
-const GH={HP:58,cur:null,log:[],hist:[],t:0,
+const GH={HP:29,PACE:1.5,cur:null,log:[],hist:[],t:0,
  on(){return G.lvl>0&&!G.tut;},
  reset(){this.off();{const b=$('boss');if(b)b.classList.remove('on','noar','p2','p3');}this.cur=null;this.log=[];this.hist=[];this.t=0;G.curse=0;},
  // remember how every enemy started, so it can come back exactly like that
@@ -5582,7 +5593,7 @@ const GH={HP:58,cur:null,log:[],hist:[],t:0,
   return o;},
  hud(on){const b=$('boss');if(on){b.classList.add('on','noar');$('bossn').textContent='Shadow of '+HERO[this.cur.hero].n;}else if(b.classList.contains('noar')){b.classList.remove('noar');if($('bossn').textContent.startsWith('Shadow of'))b.classList.remove('on');}},
  off(){this.hud(false);if(this.hkI)for(const I of this.hkI)I.s=0;},
- smoke(e,n,v=1){const s=Math.sin(e.q.ry),c=Math.cos(e.q.ry);for(let i=0;i<n&&G.pt.length<215;i++)G.pt.push({x:e.x-s*2+(Math.random()-.5)*6,y:e.y+1+Math.random()*9,z:e.z-c*2+(Math.random()-.5)*6,vx:(Math.random()-.5)*8*v-s*7,vy:5+Math.random()*9*v,vz:(Math.random()-.5)*8*v-c*7,life:.8+Math.random()*.6,max:1.4,c:Math.random()<.12?[.55,.05,.1]:[.07,.05,.1],c2:[.16,.12,.2],s:.8+Math.random()*.8,grow:.6,g:-5});},
+ smoke(e,n,v=1){const s=Math.sin(e.q.ry),c=Math.cos(e.q.ry);for(let i=0;i<n&&G.pt.length<215;i++)G.pt.push({x:e.x-s*2+(Math.random()-.5)*6,y:e.y+1+Math.random()*9,z:e.z-c*2+(Math.random()-.5)*6,vx:(Math.random()-.5)*8*v-s*7,vy:5+Math.random()*9*v,vz:(Math.random()-.5)*8*v-c*7,life:.8+Math.random()*.6,max:1.4,c:[.05,.04,.08],c2:[.3,.27,.36],s:.35+Math.random()*.5,grow:.8,g:-7});},
  // back to where it stands, whole again
  home(e){this.off();this.smoke(e,26,3);Object.assign(e,{x:e.home[0],y:e.hy,z:e.home[1],state:'wait',st:0,hp:e.max,kx:0,kz:0,stun:0,burn:0,poison:0,rootT:0,far:0});const q=e.q;Object.assign(q,{x:e.x,y:e.y,z:e.z,vx:0,vy:0,vz:0,atk:null,roll:0,hk:null,ground:true,glide:false,flip:0,hs:0});Object.assign(e.I,{x:e.x,y:e.y,z:e.z,s:.6});},
  // a hit on it: none while it rolls or rises, and very fast weapons cannot melt it
@@ -5614,10 +5625,10 @@ const GH={HP:58,cur:null,log:[],hist:[],t:0,
    else if(T==='spear'){if(!fin){this.strike(e,23,.34);const L=23;for(let k=0;k<10&&G.pt.length<230;k++){const f=4+k/9*L;G.pt.push({x:e.x+s()*f,y:e.y+6,z:e.z+c()*f,vx:s()*30,vy:0,vz:c()*30,life:.18,max:.24,c:cl,s:1.3,g:0});}}else if(w==='prismlance')for(const da of [-.3,0,.3])G.later.push({t:.22,f:()=>{if(!e.dead&&e.state==='fight')this.shot(e,da,95,'shardp');}});else if(w==='tide')G.later.push({t:.22,f:()=>{if(!e.dead&&e.state==='fight')this.shot(e,0,90,'slash');}});}
    else{const cx=e.x+s()*9,cz=e.z+c()*9,y=groundAt(cx,cz,e.y+6);G.fxs.push({id:'ring',x:cx,y:y+.5,z:cz,ry:0,t:0,life:.45,s:1.2,grow:2.4});G.fxs.push({id:'crack',x:cx,y:y+.3,z:cz,ry:Math.random()*6,t:0,life:1.1,s:.8});burst(cx,y+1,cz,cl,20,50,1.6);shake(1.2);if(Math.hypot(p.x-cx,p.z-cz)<16&&Math.abs(p.y-y)<7&&p.roll<=0&&!(p.dive>0))hurt(1,cx,cz);if(w==='quake'||w==='star')G.rings.push({x:cx,y,z:cz,r:4,v:44,life:.7});}
    sndAt();}
-  if(a.t>=a.d){if(T!=='hammer'&&!fin&&dist<(T==='spear'?34:24)&&Math.abs(p.y-e.y)<12)this.swing(e,a.combo+1);else this.rest(e,fin||T==='hammer'?.95:.55);}
+  if(a.t>=a.d){if(T!=='hammer'&&!fin&&dist<(T==='spear'?34:24)&&Math.abs(p.y-e.y)<12&&Math.random()<.75)this.swing(e,a.combo+1);else this.rest(e,fin||T==='hammer'?.95:.55);}
   return [vx,vz];},
  // after its own big attacks it needs a breath: that is your moment
- rest(e,t){e.q.atk=null;e.cool=t+Math.random()*.35;e.tired=t*.75;if(Math.random()<.5)e.od*=-1;},
+ rest(e,t){e.q.atk=null;e.cool=(t+Math.random()*.35)*this.PACE;e.tired=t*.75;if(Math.random()<.5)e.od*=-1;},
  roll(e,a){const q=e.q;q.roll=.38;q.rollCd=1.5+Math.random()*.8;q.atk=null;q.rd=[Math.sin(a),Math.cos(a)];q.ry=a;this.smoke(e,8,2);sndAt(e.x,e.z,1);SND&&SND.play('roll');sndAt();},
  // the move only this hero has: Momo glides over you and dives, Rook flips over your head, Rusty throws the hook
  special(e,want,dist){const q=e.q,h=HERO[e.hero];if(h.hook){if(dist<18||dist>62)return false;q.ry=want;const D=Math.min(62,dist+6);q.hk={st:'wind',t:0,T:{x:e.x+Math.sin(want)*D,y:e.y+6,z:e.z+Math.cos(want)*D},x:e.x,y:e.y+16,z:e.z,vx:0,vy:0,vz:0,a:0};e.lk=want;e.lD=D;sndAt(e.x,e.z,1);sfx('whirl');sndAt();return true;}
@@ -5629,7 +5640,7 @@ const GH={HP:58,cur:null,log:[],hist:[],t:0,
   else{// the chain drags you to it, then it strikes: roll or jump away in time
    H.x=p.x;H.y=p.y+6;H.z=p.z;fire(1);const dx=e.x-p.x,dz=e.z-p.z,D=Math.hypot(dx,dz)||1;if(D>12&&H.t<.5&&!G.ride){const v=Math.min(150,D/.16);p.vx=dx/D*v;p.vz=dz/D*v;p.vy=Math.max(p.vy,12);p.ground=false;}else{q.hk=null;e.cool=.18;e.tired=0;}}
   if(q.hk)this.as(e,()=>hookDraw(q));else if(this.hkI)for(const I of this.hkI)I.s=0;},
- step(e,d,D0){const q=e.q,I=e.I,p=G.p;const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz),want=Math.atan2(dx,dz);e.st+=d;e.bud=Math.min(4,e.bud+d*1.6);if(Math.random()<d*(e.state==='wait'?9:16))this.smoke(e,1);
+ step(e,d,D0){const q=e.q,I=e.I,p=G.p;{const w=e.state==='wait'?.55:e.state==='rise'?Math.max(0,.9-e.st):q.roll>0?1.05:e.flash>0?.7:0;I.smk=(I.smk||0)+(w-(I.smk||0))*Math.min(1,d*(w>(I.smk||0)?22:7));}const dx=p.x-e.x,dz=p.z-e.z,dist=Math.hypot(dx,dz),want=Math.atan2(dx,dz);e.st+=d;e.bud=Math.min(4,e.bud+d*1.6);if(Math.random()<d*(e.state==='wait'?5:7))this.smoke(e,1);
   const busy=!!G.lockC||!!BK.f||!!G.ride||!!(G.lf&&(G.lf.fly||(G.lf.lockins||[]).some(l=>l.state==='fight')));
   const put=()=>{Object.assign(q,{x:e.x,y:e.y,z:e.z});Object.assign(I,{x:e.x,y:e.y,z:e.z,ry:q.ry});};
   if(e.state==='wait'){if(!busy&&e.st>2.2&&dist<46&&Math.abs(p.y-e.y)<20&&p.inv<=0&&G.state==='play')this.wake(e);put();return;}
@@ -5650,7 +5661,7 @@ const GH={HP:58,cur:null,log:[],hist:[],t:0,
    const R={blade:13,spear:21,hammer:14,bow:52}[e.wt],mx=h.maxs*.94,face=()=>{q.ry+=clamp(wrapA(want-q.ry),-12*d,12*d);};
    if(p.atk&&p.atk!==e.seen){const bow=p.atk.type==='bow';if(!bow||p.atk.rec){e.seen=p.atk;if(q.rollCd<=0&&e.tired<=0&&dist<(bow?95:24)&&Math.random()<.8){const sd=Math.random()<.5?1:-1;this.roll(e,want+(bow?sd*1.5:dist<13&&Math.random()<.4?sd*.5:PI+sd*.9));}}}
    if(q.roll>0){}
-   else if(e.mv<=0&&e.tired<=0&&Math.abs(p.y-e.y)<14&&this.special(e,want,dist)){e.mv=5.5+Math.random()*3;}
+   else if(e.mv<=0&&e.tired<=0&&Math.abs(p.y-e.y)<14&&this.special(e,want,dist)){e.mv=(5.5+Math.random()*3)*this.PACE;}
    else if(dist<(e.wt==='bow'?82:R+3)&&e.cool<=0&&Math.abs(p.y-e.y)<12&&(e.wt!=='bow'||dist>16||q.rollCd>0)){q.ry=want;this.swing(e,0);}
    else{let a=want,v=mx;if(e.wt==='bow'&&dist<24&&q.rollCd<=0&&e.cool<=0)this.roll(e,want+PI);else{if(dist>R+(e.cool>0?9:0))a=want+(e.cool>0?e.od*.7:0);else if(dist<R*.65){a=want+PI;v=mx*.7;}else{a=want+e.od*PI/2;v=mx*.55;}if(e.tired>0)v*=.4;vx=Math.sin(a)*v;vz=Math.cos(a)*v;}if(!(q.roll>0)){if(v>mx*.9&&e.cool<=0)q.ry+=clamp(wrapA(a-q.ry),-12*d,12*d);else face();}}}
   const ax=vx-q.vx,az=vz-q.vz,al=Math.hypot(ax,az),am=acc*d;if(al>am){q.vx+=ax/al*am;q.vz+=az/al*am;}else{q.vx=vx;q.vz=vz;}
