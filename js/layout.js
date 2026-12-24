@@ -17,10 +17,7 @@
   else{const ins=b.classList.contains('in');Object.assign(b.style,{left:(r.right-(ins?26:24))+'px',top:(r.top+(ins?6:4))+'px',height:(r.height-(ins?12:8))+'px'});const L=tr.clientHeight,h=Math.max(16,Math.round(L*el.clientHeight/el.scrollHeight/3)*3),pos=(L-h)*el.scrollTop/Math.max(1,el.scrollHeight-el.clientHeight);th.style.height=h+'px';th.style.top=Math.round(pos/3)*3+'px';}}
  function tick(){const live=new Set();
   for(const el of document.querySelectorAll(SEL)){if(!vis(el)){sig.delete(el);continue;}fit(el);if(el.scrollHeight>el.clientHeight+2){const b=bar(el,false);b.style.display='flex';place(el,b,false);live.add(el);}}
-  for(const el of document.querySelectorAll('#litems,#ldet .dr')){if(!vis(el))continue;const need=el.scrollHeight>el.clientHeight+2;el.classList.toggle('sc',need);if(need){const b=bar(el,false);b.style.display='flex';b.classList.add('in');place(el,b,false);live.add(el);}}
-  const ch=document.getElementById('chips');if(ch&&vis(ch)&&ch.scrollWidth>ch.clientWidth+2){const b=bar(ch,true);b.style.display='flex';place(ch,b,true);live.add(ch);}
+  for(const el of document.querySelectorAll('#litems,#ldet .dr,#ixl')){if(!vis(el))continue;const need=el.scrollHeight>el.clientHeight+2;el.classList.toggle('sc',need);if(need){const b=bar(el,false);b.style.display='flex';b.classList.add('in');place(el,b,false);live.add(el);}}
   for(const [el,b] of bars){if(!el.isConnected){b.remove();bars.delete(el);}else if(!live.has(el))b.style.display='none';}}
  setInterval(tick,200);addEventListener('resize',tick);addEventListener('scroll',e=>{const el=e.target;const b=el&&el.nodeType===1&&bars.get(el);if(b&&b.style.display!=='none')place(el,b,!!b.classList.contains('x'));},true);
- // a mouse wheel over the model chips scrolls them sideways
- addEventListener('wheel',e=>{const ch=e.target.closest&&e.target.closest('#chips');if(ch&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){ch.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});
 })();

@@ -1139,7 +1139,7 @@ function stepMomo(dt){const P=momoPath;if(!P||mode!=='diorama')return;const I=P.
  const x=a[0]+(b[0]-a[0])*P.u,z=a[1]+(b[1]-a[1])*P.u;I.ry=Math.atan2(b[0]-a[0],b[1]-a[1]);I.x=x;I.z=z;
  const jumping=P.seg===1&&P.u>.25&&P.u<.75;if(jumping&&I.anim!=='Jump'){I.anim='Jump';I.t=.0;}if(!jumping&&I.anim==='Jump')I.anim='Run';}
 
-// ===== THE INDEX: the one place that says where every model belongs. The chips in Models and the rows in Lineup are both made from it. =====
+// ===== THE INDEX: the one place that says where every model belongs. The index window in Models and the rows in Lineup are both made from it. =====
 // [section, column in Lineup (0 left, 1 right), ids in order]. 'id|Name' gives a clearer name. Inside a section: world order 1..7, small to big.
 // A new model must be entered here; until then it shows up under "Not sorted yet" (tools/index_check.py fails).
 const INDEX=[
@@ -5854,7 +5854,7 @@ function setMode(m){if(mode==='play'&&m!=='play'&&G.state==='play'){G.state='pau
  if(m==='diorama'){sceneDiorama();Object.assign(cam,{yaw:.7,pitch:.6,dist:Math.min(230,190*Math.max(1,1.1*H/W)),tgt:[0,12,0]});}
  if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.82,dist:W<600?2000:1680,tgt:[0,0,sceneLineup.len*.56]});cam.auto=false;}
  if(m==='model'){sceneModel();cam.yaw=.5;}
- $('panel').classList.toggle('on',m==='model');makeLabels();if(m==='model')panel();}
+ ixClose();$('panel').classList.toggle('on',m==='model');makeLabels();if(m==='model')panel();}
 let GDONE=false;
 function galleryMeta(){GDONE=true;const set=(id,cat,info,anims,name)=>{const m=MODELS[id];if(!m)return;m.cat=cat;if(info)m.info=info;if(anims)m.anims=anims;if(name)m.name=name;};
  set('queen','Bosses','Boss of Petal Meadow',['Idle','Hop']);set('matri','Bosses','Boss of Glowroot Mine · a great horned owl sorceress · glows purple at 66%, red at 33% · orb volley, moon nova, feather storm, hex-eye beam, summon, talon dive',['Idle','Move','Volley','Nova','Feathers','Beam','Summon','Dive','Hurt']);
@@ -5870,17 +5870,39 @@ function galleryMeta(){GDONE=true;const set=(id,cat,info,anims,name)=>{const m=M
 function panel(){if(!GDONE)galleryMeta();const m=MODELS[cur];$('mn').textContent=m.name;$('md').textContent=(m.cat?m.cat+' · ':'')+(m.info||'');
  const I=insts.find(i=>i.m.id===cur||i.m===m);const an=I?I.anim:'';
  $('anims').innerHTML=(m.anims||['Idle']).map(a=>`<button aria-pressed="${a===an}" data-a="${a}">${a}</button>`).join('');
- let o='';if(m.kind==='hero'&&!m.shade)o=INDEX.flatMap(q=>q.ids).filter(id=>/^w_/.test(id)).map(id=>WPN.find(w=>'w_'+w.id===id)).filter(Boolean).map(w=>`<button class="w" aria-pressed="${w.id===curW}" data-w="${w.id}">${w.n}</button>`).join('');
+ let o='';
  const base=cur.replace(/[12]$/,'');if(['slime','bat','burr','owl'].includes(base))o=[['', 'Normal'],['1','Loop 5'],['2','Loop 10']].map(([k,n])=>`<button class="w" aria-pressed="${cur===base+k}" data-m="${base+k}">${n}</button>`).join('');
  if(/^djinn[123]$/.test(cur))o=[['djinn1','Phase 1'],['djinn2','Phase 2'],['djinn3','Phase 3']].map(([k,n])=>`<button class="w" aria-pressed="${cur===k}" data-m="${k}">${n}</button>`).join('');
  if(/^titan[123]$/.test(cur))o=[['titan1','Phase 1'],['titan2','Phase 2'],['titan3','Phase 3']].map(([k,n])=>`<button class="w" aria-pressed="${cur===k}" data-m="${k}">${n}</button>`).join('');
  $('opts').innerHTML=o;$('opts').style.display=o?'':'none';
- let cats='';const sel=cur.replace(/^(slime|bat|burr|owl)[12]$/,'$1').replace(/^titan[23]$/,'titan1').replace(/^djinn[23]$/,'djinn1');
- for(const q of indexRows()){if(q.n==='Mutated')continue;const ids=q.ids.filter(id=>!/^(titan|djinn)[23]$/.test(id));cats+=`<em>${q.n}</em>`;for(const id of ids)cats+=`<button aria-pressed="${id===sel}" data-id="${id}">${MODELS[id].name}</button>`;}
- $('chips').innerHTML=cats;const on=$('chips').querySelector('[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'center'});}
+ const S=ixSec(ixCur()),step=(k,t,c,n)=>`<span class="stp" data-k="${k}"><button data-s="-1" aria-label="Previous">◀</button><button class="nm" data-o="1"><small>${c}</small><b>${t}</b></button><button data-s="1" aria-label="Next">▶</button></span>`;
+ const W=m.kind==='hero'&&!m.shade?ixSec('w_'+curW):null;
+ $('mbar').innerHTML=step('m',m.name,S?`${S.n} · ${S.ids.indexOf(ixCur())+1} of ${S.ids.length}`:'Index')+(W?step('w',MODELS['w_'+curW].name,`${W.n} · ${W.ids.indexOf('w_'+curW)+1} of ${W.ids.length}`):'');}
+// ---- index window: groups on the left, their sections on the right, a search over everything; also used to pick the hero's weapon ----
+const IGRP=[['Heroes & villagers',['Heroes','Shadows','Villagers']],['Enemies',['Enemies']],['Bosses',['Mini bosses','Bosses']],['Weapons',['Blades','Hammers','Spears','Bows','Flails','Scythes','Daggers']],['Items & chests',['Items','Chests']],
+ ['Doors & portals',['Portals','Key doors & gates','Boss gates','Maze walls']],['Puzzles & platforms',['Puzzles & switches','Platforms','Crumbling floors','Launch pads']],['Buildings & scenery',['Houses','Village & paths','Mine, crystal & dune scenery','Frostbite Peaks','Frosthold','Emberforge Depths','Blocks']],
+ ['Future worlds',['Future · Volcano Forge','Future · Sky Islands','Future · Sunken Reef','Future · Haunted Grove']]];
+const IX={k:'m',g:0};
+// what the index shows: loop versions and later boss phases are reached through their own buttons on the model
+function ixRows(){return indexRows().filter(q=>q.n!=='Mutated').map(q=>({...q,ids:q.ids.filter(id=>!/^(titan|djinn)[23]$/.test(id))}));}
+function ixGroups(){const R=ixRows(),used=new Set(IGRP.flatMap(g=>g[1])),rest=R.filter(q=>!used.has(q.n));return [...IGRP.map(([n,l])=>({n,s:R.filter(q=>l.includes(q.n))})),...(rest.length?[{n:'Other',s:rest}]:[])].filter(g=>g.s.length);}
+function ixCur(){return cur.replace(/^(slime|bat|burr|owl)[12]$/,'$1').replace(/^titan[23]$/,'titan1').replace(/^djinn[23]$/,'djinn1');}
+function ixSec(id){return ixRows().find(q=>q.ids.includes(id));}
+function ixShow(id){cur=id;selAnim=null;sceneModel();makeLabels();panel();}
+function ixWep(id){curW=id.slice(2);sceneModel();makeLabels();panel();}
+function ixStep(k,d){const R=ixGroups().flatMap(g=>g.s).filter(q=>k==='m'||/^w_/.test(q.ids[0])).flatMap(q=>q.ids),i=R.indexOf(k==='m'?ixCur():'w_'+curW),id=R[(i+d+R.length)%R.length];k==='m'?ixShow(id):ixWep(id);}
+function ixOpen(k){IX.k=k;const G=ixGroups();IX.g=Math.max(0,G.findIndex(g=>g.s.some(q=>q.ids.includes(ixCur()))));$('ixq').value='';$('midx').hidden=false;$('midx').classList.toggle('wep',k==='w');$('ixt').textContent=k==='w'?'Weapons':'Index';ixDraw();if(matchMedia('(hover:hover)').matches&&k==='m')$('ixq').focus();}
+function ixClose(){$('midx').hidden=true;}
+function ixDraw(){const G=ixGroups(),q=$('ixq').value.trim().toLowerCase(),w=IX.k==='w',sel=w?'w_'+curW:ixCur();
+ $('ixg').innerHTML=G.map((g,i)=>`<button data-g="${i}" aria-pressed="${!q&&i===IX.g}">${g.n}<i>${g.s.reduce((a,x)=>a+x.ids.length,0)}</i></button>`).join('');
+ const S=w?G.find(g=>g.n==='Weapons').s:q?G.flatMap(g=>g.s).map(x=>({...x,ids:x.ids.filter(id=>(MODELS[id].name+' '+x.n).toLowerCase().includes(q))})).filter(x=>x.ids.length):G[IX.g].s;
+ $('ixl').innerHTML=S.map(x=>`<h3>${x.n}</h3><div class="ixr">${x.ids.map(id=>`<button data-id="${id}" aria-pressed="${id===sel}">${MODELS[id].name}</button>`).join('')}</div>`).join('')||'<p>Nothing found.</p>';$('ixl').scrollTop=0;}
+$('mbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentElement.dataset.k;if(b.dataset.s)ixStep(k,+b.dataset.s);else ixOpen(k);};
+$('ixg').onclick=e=>{const b=e.target.closest('button');if(!b)return;IX.g=+b.dataset.g;$('ixq').value='';ixDraw();};
+$('ixl').onclick=e=>{const id=e.target.dataset.id;if(!id)return;ixClose();IX.k==='w'?ixWep(id):ixShow(id);};
+$('ixq').oninput=ixDraw;$('ixx').onclick=ixClose;$('midx').onclick=e=>{if(e.target===$('midx'))ixClose();};
 $('anims').onclick=e=>{const a=e.target.dataset.a;if(!a)return;selAnim=a;const I=insts.find(i=>i.m.id===cur||i.m===MODELS[cur]);if(I){I.anim=a;I.t=0;}panel();};
 $('opts').onclick=e=>{const w=e.target.dataset.w,m=e.target.dataset.m;if(w){curW=w;}if(m){cur=m;}sceneModel();makeLabels();panel();};
-$('chips').onclick=e=>{const id=e.target.dataset.id;if(!id)return;cur=id;selAnim=null;sceneModel();makeLabels();panel();};
 if($('views'))$('views').onclick=e=>{const v=e.target.dataset.v;if(v)setMode(v);};
 function setLight(l){light=l;for(const b of $('lights')?$('lights').children:[])b.setAttribute('aria-pressed',b.dataset.l===l);stage.classList.toggle('torch',l==='torch');}
 function setGfx(q,quiet){if(!GQS[q])return;const old=GQ;GQ=q;try{localStorage.setItem('momo3d-gfx',q);}catch(e){}for(const b of $('gfx')?$('gfx').children:[])b.setAttribute('aria-pressed',b.dataset.g===q);stage.classList.toggle('lowq',q==='low');resize();
@@ -5903,7 +5925,8 @@ $('setreset').onclick=()=>{SET=Object.assign({},SETD);saveSet();setGfx('high');a
 $('sets').addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP')return;e.stopPropagation();},true);
 applySet();
 if($('lights'))$('lights').onclick=e=>{const l=e.target.dataset.l;if(!l)return;light=l;for(const b of $('lights').children)b.setAttribute('aria-pressed',b.dataset.l===l);stage.classList.toggle('torch',l==='torch');try{applySet();}catch(err){}};
-window.addEventListener('keydown',e=>{if(mode!=='model'||!['ArrowLeft','ArrowRight'].includes(e.key))return;const ids=[...$('chips').querySelectorAll('button')].map(b=>b.dataset.id);const i=ids.indexOf(cur);if(i<0)return;cur=ids[(i+(e.key==='ArrowRight'?1:ids.length-1))%ids.length];selAnim=null;sceneModel();makeLabels();panel();});
+window.addEventListener('keydown',e=>{if(mode!=='model')return;if(!$('midx').hidden){if(e.key==='Escape')ixClose();else if(e.key==='Enter'){const f=$('ixl').querySelector('button');if(f&&document.activeElement===$('ixq')&&$('ixq').value.trim())f.click();}return;}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')ixStep('m',e.key==='ArrowRight'?1:-1);});
 
 /* ---- game UI wiring ---- */
 function playFrom(lvl){const run=()=>{newGame(SAVE.hero||'momo',lvl);ov(null);if(G.state!=='choose')G.state='play';G.gs=gearStats();PREV={jump:true,atk:true,talk:true};};if(lvl>0&&!(navigator.webdriver&&!window.__bootTest)){ov(null);loadWorld(lvl,run);}else run();}

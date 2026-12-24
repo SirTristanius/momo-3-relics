@@ -11,9 +11,16 @@ async def main():
     await pg.evaluate("__vox.setMode('lineup')"); await pg.wait_for_timeout(9000); await pg.screenshot(path=OUT + '/index_lineup.png')
     await pg.evaluate("__vox.setMode('model')"); await pg.wait_for_timeout(5000); await pg.screenshot(path=OUT + '/index_models.png')
     r = await pg.evaluate("""()=>{const I=__vox.index(),M=__vox.M(),all=I.flatMap(q=>q.ids),ct={};for(const id of all)ct[id]=(ct[id]||0)+1;
-      const chips=[...document.querySelectorAll('#chips button')].map(e=>e.textContent),n={};for(const c of chips)n[c]=(n[c]||0)+1;
+      const chips=ixGroups().flatMap(g=>g.s).flatMap(q=>q.ids).map(id=>M[id].name),n={};for(const c of chips)n[c]=(n[c]||0)+1;
       return {twice:all.filter(id=>ct[id]>1),missing:all.filter(id=>!M[id]),unsorted:Object.keys(M).filter(id=>M[id].cat&&!ct[id]),sameName:Object.keys(n).filter(k=>n[k]>1),models:all.length,chips:chips.length,
-       list:[...document.querySelectorAll('#chips em,#chips button')].map(e=>e.tagName==='EM'?'\\n## '+e.textContent+': ':e.textContent+', ').join('')};}""")
+       list:ixGroups().map(g=>'\\n# '+g.n+g.s.map(q=>'\\n  '+q.n+': '+q.ids.map(id=>M[id].name).join(', ')).join('')).join('')};}""")
+    # use it like a person: open, group, search, pick, arrows, weapon window
+    for w, h in ((1500, 900), (720, 900), (390, 760)):
+      await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(700); await pg.screenshot(path=OUT + f'/index_bar_{w}.png')
+      await pg.click('#mbar .stp[data-k=m] .nm'); await pg.wait_for_timeout(600); await pg.click('#ixg button:has-text("Enemies")'); await pg.wait_for_timeout(600); await pg.screenshot(path=OUT + f'/index_open_{w}.png')
+      await pg.fill('#ixq', 'mossjaw'); print('search', await pg.locator('#ixl button').all_inner_texts()); await pg.fill('#ixq', 'momo'); await pg.click('#ixl button:text-is("Momo")')
+      await pg.click('#mbar .stp[data-k=w] .nm'); await pg.wait_for_timeout(600); await pg.screenshot(path=OUT + f'/index_wep_{w}.png'); await pg.click('#ixl button:has-text("Comet Bow")')
+      await pg.click('#mbar .stp[data-k=w] [data-s="1"]'); await pg.click('#mbar .stp[data-k=m] [data-s="1"]'); a = await pg.inner_text('#mbar'); await pg.keyboard.press('ArrowLeft'); print(w, a.split('\n'), await pg.inner_text('#mn'))
     print(r.pop('list')); print(r, 'errors', errs)
     print('PASS' if not (r['twice'] or r['missing'] or r['unsorted'] or r['sameName'] or errs) else 'FAIL'); await b.close()
 asyncio.run(main())
