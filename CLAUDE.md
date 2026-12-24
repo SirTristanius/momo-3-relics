@@ -14,7 +14,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 ## Index of the models
 
 `INDEX` in `js/momo.js` is the one list that says where every model belongs. The chips in **Models**, the rows in **Lineup** and the order of the weapon buttons all come from it
-(sections by kind, inside a section by world 1..7 or by weapon stage; Lineup has two columns). **Every new model needs its place there** (and its width in `LWID` if it is wider than 22);
+(sections by kind, inside a section by world 1..7 or by weapon stage; Lineup has two columns; owner's choice: enemy variants stand in **Enemies**, right after their original). **Every new model needs its place there** (and its width in `LWID` if it is wider than 22);
 otherwise it appears under "Not sorted yet". `tools/index_check.py` must print PASS.
 
 ## Files
