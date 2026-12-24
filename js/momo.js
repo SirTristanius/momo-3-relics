@@ -1140,16 +1140,16 @@ function stepMomo(dt){const P=momoPath;if(!P||mode!=='diorama')return;const I=P.
  const jumping=P.seg===1&&P.u>.25&&P.u<.75;if(jumping&&I.anim!=='Jump'){I.anim='Jump';I.t=.0;}if(!jumping&&I.anim==='Jump')I.anim='Run';}
 
 // ===== THE INDEX: the one place that says where every model belongs. The index window in Models and the rows in Lineup are both made from it. =====
-// [section, column in Lineup (0 left, 1 right), ids in order]. 'id|Name' gives a clearer name. Inside a section: world order 1..7, small to big.
+// [section, column in Lineup (0 left, 1 right), ids in order]. 'id|Name' gives a clearer name. Sections are kinds of things, never worlds; inside a section: world order 1..7, then models of worlds that are not built yet ('· planned').
 // A new model must be entered here; until then it shows up under "Not sorted yet" (tools/index_check.py fails).
 const INDEX=[
  ['Heroes',0,'momo rook rusty rhook rlink'],
  ['Shadows',0,'sh_momo sh_rook sh_rusty'],
  ['Villagers',0,'v_elder v_pip v_smith v_lila v_wren v_gus v_tamsin v_ivo v_dorn v_nan v_pell v_fern v_brom v_lumi v_zahra v_nima v_tarek v_sven v_olga v_nils'],
- ['Enemies',0,'slime slime_thorn slime_crystal slime_fur bat bat_fungus bat_thorn bat_crystal icebat burr burr_fungus burr_thorn burr_crystal burr_statue burr_fur beetle beetle_fungus beetle_crystal beetle_fur puppet owl shard scorp wolf yeti fmage'],
+ ['Enemies',0,'slime slime_thorn slime_crystal slime_fur bat bat_fungus bat_thorn bat_crystal icebat burr burr_fungus burr_thorn burr_crystal burr_statue burr_fur beetle beetle_fungus beetle_crystal beetle_fur puppet owl shard scorp wolf yeti fmage tr_imp|Magma_imp_·_planned tr_ray|Sky_ray_·_planned tr_jelly|Lantern_jellyfish_·_planned tr_ghost|Hooded_ghost_·_planned tr_wisp|Will-o\'-wisp_·_planned'],
  ['Mutated',0,'slime1|Slime_(Loop_5) bat1|Bat_(Loop_5) burr1|Spiky_Burr_(Loop_5) owl1|Hex_Owl_(Loop_5) slime2|Slime_(Loop_10) bat2|Bat_(Loop_10) burr2|Spiky_Burr_(Loop_10) owl2|Hex_Owl_(Loop_10)'],
  ['Mini bosses',0,'gloom shardback scorpk jarl'],
- ['Bosses',0,'queen matri wyrm wseg wtail titan1 titan2 titan3 djinn1 djinn2 djinn3 rimefang bramble'],
+ ['Bosses',0,'queen matri wyrm wseg wtail titan1 titan2 titan3 djinn1 djinn2 djinn3 rimefang bramble tr_colossus|Slag_Colossus_·_planned tr_griffin|Storm_griffin_·_planned tr_angler|Abyssal_angler_·_planned tr_banshee|The_Banshee_Queen_·_planned'],
  ['Blades',0,'w_twig w_ember w_moon w_scim w_rimeblade'],
  ['Hammers',0,'w_clay w_quake w_star w_glowpick'],
  ['Spears',0,'w_ash w_tide w_fang w_prismlance'],
@@ -1167,17 +1167,13 @@ const INDEX=[
  ['Platforms',1,'p_platform mplat_mine mplat_thorn mplat_crystal mplat_dunes mplat_frost mplat_ember|Iron_plate'],
  ['Crumbling floors',1,'crumb_mine|Crumbling_floor_·_Mine crumb_thorn|Crumbling_floor_·_Thornwood crumb_crystal|Crumbling_floor_·_Crystal crumb_dunes|Crumbling_floor_·_Dunes crumb_frost|Crumbling_floor_·_Frost'],
  ['Launch pads',1,'pad_mine pad_thorn pad_crystal pad_dunes pad_frost'],
- ['Houses',1,'t_house1 t_house2 t_smithy t_hut t_stump tent f_lodge f_cabin f_igloo'],
- ['Village & paths',1,'t_well t_fence t_tree p_lamp p_torch flag cart bannerQ bannerM bannerB p_cauldron firefly'],
- ['Mine, crystal & dune scenery',1,'gmush gfern groot cpil obel p_spikes'],
- ['Frostbite Peaks',1,'f_sled snowman brazier f_sign f_sledge f_sramp f_slog f_srock f_fish f_mammoth f_arch f_wave'],
- ['Frosthold',1,'f_banner f_statue f_throne f_anchor f_slab'],
- ['Emberforge Depths',1,'e_hammer e_furnace e_rock'],
- ['Blocks',1,'b_0_grass b_0_dirt b_0_brick b_1_grass b_1_dirt b_1_brick b_2_grass b_2_dirt b_2_stone b_3_grass b_3_dirt b_3_brick'],
- ['Future · Volcano Forge',1,'tr_imp tr_forge tr_anvil tr_colossus'],
- ['Future · Sky Islands',1,'tr_ray tr_airship tr_temple tr_griffin'],
- ['Future · Sunken Reef',1,'tr_coral tr_jelly tr_ruin tr_galleon tr_angler'],
- ['Future · Haunted Grove',1,'tr_grave tr_wisp tr_ghost tr_banshee tr_face']].map(([n,c,l])=>({n,c,ids:l.split(' ').map(q=>q.split('|')[0]),nm:Object.fromEntries(l.split(' ').filter(q=>q.includes('|')).map(q=>{const [a,b]=q.split('|');return [a,b.replace(/_/g,' ')];}))}));
+ ['Houses',1,'t_house1 t_house2 t_smithy t_hut t_stump tent f_lodge f_cabin f_igloo tr_forge|Skull_smeltery_·_planned tr_ruin|Sunken_shrine_·_planned'],
+ ['Village & paths',1,'t_well t_fence p_lamp p_torch brazier flag bannerQ bannerM bannerB f_banner f_sign p_cauldron snowman'],
+ ['Nature',1,'t_tree gmush gfern groot firefly cpil f_srock f_slog f_fish f_mammoth f_arch tr_coral|Coral_garden_·_planned'],
+ ['Statues & landmarks',1,'obel f_statue f_throne tr_anvil|The_Chained_Anvil_·_planned tr_temple|Temple_of_the_Four_Winds_·_planned tr_grave|Restless_grave_·_planned tr_face|The_Hollow_Face_·_planned'],
+ ['Carts, sleds & ships',1,'cart f_sled f_sledge f_sramp tr_airship|Skyfarer_airship_·_planned tr_galleon|The_Drowned_Galleon_·_planned'],
+ ['Traps & machines',1,'p_spikes f_slab f_anchor f_wave e_hammer e_furnace e_rock'],
+ ['Blocks',1,'b_0_grass b_0_dirt b_0_brick b_1_grass b_1_dirt b_1_brick b_2_grass b_2_dirt b_2_stone b_3_grass b_3_dirt b_3_brick']].map(([n,c,l])=>({n,c,ids:l.split(' ').map(q=>q.split('|')[0]),nm:Object.fromEntries(l.split(' ').filter(q=>q.includes('|')).map(q=>{const [a,b]=q.split('|');return [a,b.replace(/_/g,' ')];}))}));
 // width of a model's place in Lineup (all others 22)
 const LWID=Object.fromEntries(Object.entries({11:'mwall_dunes mwall_crystal mwall_mine mwall_thorn crumb_dunes crumb_crystal crumb_mine crumb_thorn crumb_frost mwall_frost',14:'flag brazier',16:'cpil obel p_key lever plate pad_dunes pad_crystal pad_mine seal dkey gkey bp charm parcel idol oilcrate mitten f_cube f_socket v_sven v_olga v_nils snowman f_sled',18:'rune pad_thorn f_bell f_mirror f_prism pad_frost bannerQ bannerM bannerB',19:'momo rook rusty v_elder v_pip v_smith v_lila v_tamsin v_pell v_gus v_wren v_ivo v_nan v_zahra v_nima v_tarek v_brom v_lumi v_dorn v_fern',20:'heartpod f_banner f_lens p_spikes',24:'runeseal cage f_statue f_sledge e_rock t_fence',26:'owl puppet shard scorp firefly p_rift sh_momo sh_rook sh_rusty gmush portal portal2 portal3 portal4 portal5 mplat_crystal mplat_mine f_sramp f_srock mplat_frost tr_wisp wseg rhook',27:'slime1 bat1 burr1 owl1 slime2 bat2 burr2 owl2',28:'t_tree slime mplat_dunes mplat_thorn tr_grave',30:'f_cabin portal6 tr_imp t_well',32:'tr_jelly',34:'burr f_throne mplat_ember yeti tr_ghost',36:'tent beetle door_key_dunes door_gate_dunes door_key_crystal door_gate_crystal door_key_mine door_gate_mine door_key_thorn door_gate_thorn f_igloo door_key_frost door_gate_frost t_stump',38:'wolf f_fish tr_coral',40:'queen shardback t_house1 t_smithy bat f_lodge t_house2',42:'wyrm',44:'scorpk f_anchor wtail',46:'t_hut',48:'fmage f_mammoth e_furnace slime_crystal burr_crystal',50:'f_slog tr_banshee',52:'sungate greatdoor vaultdoor frostgate slime_fur burr_fur',54:'beetle_crystal slime_thorn',56:'matri djinn1 thornwall burr_fungus burr_statue tr_forge tr_airship',58:'tr_ruin',60:'titan1 f_wave e_hammer icebat burr_thorn beetle_fur',62:'beetle_fungus',64:'tr_ray',66:'tr_angler',68:'f_arch',70:'gloom bat_fungus',72:'bramble jarl tr_temple',76:'tr_colossus',84:'bat_crystal tr_anvil',92:'bat_thorn',100:'tr_face',104:'tr_galleon',130:'tr_griffin',150:'rimefang'}).flatMap(([w,l])=>l.split(' ').map(id=>[id,+w])));
 // the index with only the models that exist; whatever has a category but no place in it comes last
@@ -5878,8 +5874,7 @@ function panel(){if(!GDONE)galleryMeta();const m=MODELS[cur];$('mn').textContent
  ixSync();}
 // ---- index: docked beside the model and always open (owner: one tap per model, no spamming of arrows, no wall of buttons). Groups on top, the models of one group below, a search over everything; for a hero a second tab holds the weapons ----
 const IGRP=[['Heroes & villagers',['Heroes','Shadows','Villagers']],['Enemies',['Enemies']],['Bosses',['Mini bosses','Bosses']],['Weapons',['Blades','Hammers','Spears','Bows','Flails','Scythes','Daggers']],['Items & chests',['Items','Chests']],
- ['Doors & portals',['Portals','Key doors & gates','Boss gates','Maze walls']],['Puzzles & platforms',['Puzzles & switches','Platforms','Crumbling floors','Launch pads']],['Buildings & scenery',['Houses','Village & paths','Mine, crystal & dune scenery','Frostbite Peaks','Frosthold','Emberforge Depths','Blocks']],
- ['Future worlds',['Future · Volcano Forge','Future · Sky Islands','Future · Sunken Reef','Future · Haunted Grove']]];
+ ['Doors & portals',['Portals','Key doors & gates','Boss gates','Maze walls']],['Puzzles & platforms',['Puzzles & switches','Platforms','Crumbling floors','Launch pads']],['Buildings & scenery',['Houses','Village & paths','Nature','Statues & landmarks','Carts, sleds & ships','Traps & machines','Blocks']]];
 const IX={k:'m',g:0,open:true,last:null};
 // what the index shows: loop versions and later boss phases are reached through their own buttons on the model
 function ixRows(){return indexRows().filter(q=>q.n!=='Mutated').map(q=>({...q,ids:q.ids.filter(id=>!/^(titan|djinn)[23]$/.test(id))}));}

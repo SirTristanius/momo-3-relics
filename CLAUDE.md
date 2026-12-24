@@ -16,9 +16,10 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 `INDEX` in `js/momo.js` is the one list that says where every model belongs. The index window in **Models**, the rows in **Lineup** and the weapon picker all come from it
 (sections by kind, inside a section by world 1..7 or by weapon stage; Lineup has two columns; owner's choice: enemy variants stand in **Enemies**, right after their original). **Every new model needs its place there** (and its width in `LWID` if it is wider than 22);
 otherwise it appears under "Not sorted yet". `tools/index_check.py` must print PASS.
+**Sections are kinds of things, never worlds** (owner: "Why are there sections like frostbite peaks???"). The models of the loading flight (`tr_*`) stand in the same sections with "· planned" in the name; when a world gets its real foes and boss, they go into Enemies / Bosses and the planned one leaves.
 
 **Navigation in Models** (owner rejected in turn: a wall of buttons with one endless scroll row, then ◀ ▶ pickers with a pop-up: "now I have to spam the arrows"): the index is **docked** beside the 3D view (`#midx`, functions `ix*`; below it on phones) and stays open.
-Nine groups (`IGRP`) on top, all models of the chosen group below, **one tap per model**; a search over everything; heroes get a second tab for their weapon; – hides it, "Index" brings it back. The canvas shrinks beside it (`.stage.dock`, `--dw`/`--dh`, `resize`).
+Eight groups (`IGRP`) on top, all models of the chosen group below, **one tap per model**; a search over everything; heroes get a second tab for their weapon; – hides it, "Index" brings it back. The canvas shrinks beside it (`.stage.dock`, `--dw`/`--dh`, `resize`).
 A new section needs its group in `IGRP`, or it lands under "Other".
 
 ## Files
