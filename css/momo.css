@@ -65,7 +65,7 @@ html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;he
 .chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
 .chips button{flex:none;scroll-snap-align:start;background:rgba(58,55,68,.9)}
 .chips button[aria-pressed=true]{background:var(--grass);color:#16301a}
-.chips em{flex:none;align-self:center;font:700 13px 'Pixelify Sans',sans-serif;color:var(--gold);font-style:normal;padding:0 4px 0 10px}
+.chips em{flex:none;scroll-snap-align:start;align-self:center;font:700 13px 'Pixelify Sans',sans-serif;color:var(--gold);font-style:normal;padding:0 4px 0 10px}
 @media(max-width:600px){.ctr button,.chips button{font-size:13px;padding:0 9px}.hint{display:none}}
 .hud{position:absolute;inset:0;pointer-events:none;display:none;font-family:Nunito,sans-serif;color:#fff}
 .hud.on{display:block}

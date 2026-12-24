@@ -1139,37 +1139,65 @@ function stepMomo(dt){const P=momoPath;if(!P||mode!=='diorama')return;const I=P.
  const x=a[0]+(b[0]-a[0])*P.u,z=a[1]+(b[1]-a[1])*P.u;I.ry=Math.atan2(b[0]-a[0],b[1]-a[1]);I.x=x;I.z=z;
  const jumping=P.seg===1&&P.u>.25&&P.u<.75;if(jumping&&I.anim!=='Jump'){I.anim='Jump';I.t=.0;}if(!jumping&&I.anim==='Jump')I.anim='Run';}
 
-function sceneLineup(){insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:320,ry:0,anim:'',t:0,s:1,sc:[11.5,1,19.4],stat:1});
- const rows=[
-  ['Bosses',-176,['queen','matri','bramble','wyrm','titan1','djinn1'],[40,56,72,42,60,56]],
-  ['Mini bosses & town',-116,['gloom','shardback','scorpk','jarl','t_house1','t_smithy','t_tree','tent'],[70,40,44,72,34,34,28,28]],
-  ['Mutated',-78,['slime1','bat1','burr1','owl1','slime2','bat2','burr2','owl2'],27],
-  ['Enemies',-46,['slime','bat','burr','owl','puppet','beetle','shard','scorp','firefly','p_rift','sh_momo','sh_rook','sh_rusty'],26],
-  ['Heroes & villagers',-15,['momo','rook','rusty','v_elder','v_pip','v_smith','v_lila','v_tamsin','v_pell','v_gus','v_wren','v_ivo','v_nan','v_zahra','v_nima','v_tarek','v_brom','v_lumi','v_dorn','v_fern'],19],
-  ['Relics',15,[...WPN.filter(w=>!ARMK[w.type]).map(w=>'w_'+w.id),'rhook','rlink'],22],
-  ['Props',50,['gmush','gfern','groot','cart','flag','cpil','obel','rune','portal','portal2','portal3','portal4','portal5'],[26,22,22,22,14,16,16,18,26,26,26,26,26]],
-  ['Chests & keys',88,['chest','chest_rare','chest_epic_moss','chest_epic_crystal','chest_epic_mush','chest_epic_sand','chest_boss','chestb','p_key'],22],
-  ['Blocks',120,[...THM.flatMap((th,i)=>['grass','dirt',th.cloud?'stone':'brick'].map(k=>`b_${i}_${k}`)),'p_platform','p_spikes','p_gem','p_heart','p_torch','p_lamp','t_well','t_fence'],14],
-  ['Boss gates & puzzles',160,['sungate','greatdoor','vaultdoor','thornwall','runeseal','cage','heartpod','lever','plate'],[52,52,52,56,24,24,20,16,16]],
-  ['Theme doors',200,['door_key_dunes','door_gate_dunes','door_key_crystal','door_gate_crystal','door_key_mine','door_gate_mine','door_key_thorn','door_gate_thorn','mwall_dunes','mwall_crystal','mwall_mine','mwall_thorn'],[36,36,36,36,36,36,36,36,11,11,11,11]],
-  ['Platforms',236,['mplat_dunes','mplat_crystal','mplat_mine','mplat_thorn','crumb_dunes','crumb_crystal','crumb_mine','crumb_thorn','pad_dunes','pad_crystal','pad_mine','pad_thorn'],[28,26,26,28,11,11,11,11,16,16,16,18]],
-  ['Items',266,['seal','dkey','gkey','bp','charm','parcel','idol','oilcrate','mitten'],16],
-  ['Frosthold & the glacier',350,['fmage','wolf','f_throne','f_statue','f_banner','f_mammoth','f_fish','f_arch','f_igloo'],[48,38,34,24,20,48,38,68,36]],
-  ['Sled run, puzzles & avalanche',402,['f_sign','f_sledge','f_sramp','f_slog','f_srock','f_cube','f_socket','f_bell','f_lens','f_mirror','f_prism','f_wave','f_anchor','f_slab'],[22,24,26,50,26,16,16,18,20,18,18,46,44,22]],
-  ['Emberforge Depths',0,['e_hammer','e_furnace','e_rock','mplat_ember'],[60,48,24,34]],
-  ['Frostbite Peaks',300,['rimefang','yeti','icebat','v_sven','v_olga','v_nils','frostgate','beacon','brazier','f_lodge','f_cabin','snowman','f_sled','portal6','mplat_frost','pad_frost','crumb_frost','door_key_frost','door_gate_frost','mwall_frost','chest_epic_frost'],[150,34,40,16,16,16,52,22,14,40,30,16,16,30,26,18,11,36,36,11,22]],
-  ['Crystal Hollows: overgrown',745,['slime','slime_crystal','bat','bat_crystal','burr','burr_crystal','beetle','beetle_crystal'],[34,48,40,84,34,48,36,54]],
-  ['Glowroot Mine: fungus · Windy Dunes: statue',805,['bat_fungus','burr_fungus','beetle_fungus','burr_statue'],[70,56,62,56]],
-  ['Thornwood: strangled by thorns',865,['slime_thorn','bat_thorn','burr_thorn'],[54,92,60]],
-  ['Frostbite Peaks: furry beasts',925,['slime_fur','icebat','burr_fur','beetle_fur'],[52,80,52,60]],
-  ['Flails, scythes & daggers',985,ARMS.list.map(w=>'w_'+w.id),46],
-  ['Forge & sky (future)',520,['tr_anvil','tr_colossus','tr_forge','tr_imp','tr_temple','tr_griffin','tr_airship','tr_ray'],[84,76,56,30,72,130,56,64]],
-  ['Reef & grove (future)',660,['tr_galleon','tr_angler','tr_ruin','tr_coral','tr_jelly','tr_face','tr_banshee','tr_ghost','tr_wisp','tr_grave'],[104,66,58,38,32,100,50,34,26,28]]].map(r=>[r[0],r[1],r[2].filter(id=>MODELS[id]),Array.isArray(r[3])?r[3].filter((_,k)=>MODELS[r[2][k]]):r[3]]);
- for(const [name,z,ids,sp] of rows){const sps=Array.isArray(sp)?sp:ids.map(()=>sp),tot=sps.reduce((a,b)=>a+b,0);let x=-tot/2;
-  ids.forEach((id,i)=>{x+=sps[i]/2;const m=MODELS[id];const an=m.kind==='hero'?'Idle':m.kind==='weapon'?'Spin':m.kind==='block'?'Still':m.kind==='bat'?'Idle':m.kind==='chest'?'Open':(m.anims||['Idle'])[0];
-   const I=inst(id,x,m.kind==='weapon'?3:0,z,0,an);if(m.kind==='hero'){I.wtype='blade';I.cycle=1;}if(id==='p_gem'||id==='p_heart')I.anim='Spin';labels.push({I,txt:m.name,id});x+=sps[i]/2;});
-  labels.push({x:-tot/2-14-(z>=745?name.length*3.6:0),y:2,z,txt:name,row:1});}
- for(const [x,z] of [[-120,-130],[120,-130],[-120,-40],[120,-40],[-120,40],[120,40],[-60,-190],[60,-190]])inst('p_torch',x,0,z,0,'Still');}
+// ===== THE INDEX: the one place that says where every model belongs. The chips in Models and the rows in Lineup are both made from it. =====
+// [section, column in Lineup (0 left, 1 right), ids in order]. 'id|Name' gives a clearer name. Inside a section: world order 1..7, small to big.
+// A new model must be entered here; until then it shows up under "Not sorted yet" (tools/index_check.py fails).
+const INDEX=[
+ ['Heroes',0,'momo rook rusty rhook rlink'],
+ ['Shadows',0,'sh_momo sh_rook sh_rusty'],
+ ['Villagers',0,'v_elder v_pip v_smith v_lila v_wren v_gus v_tamsin v_ivo v_dorn v_nan v_pell v_fern v_brom v_lumi v_zahra v_nima v_tarek v_sven v_olga v_nils'],
+ ['Enemies',0,'slime bat burr puppet owl beetle shard scorp wolf icebat yeti fmage'],
+ ['Variants · Glowroot Mine',0,'bat_fungus burr_fungus beetle_fungus'],
+ ['Variants · Thornwood',0,'slime_thorn bat_thorn burr_thorn'],
+ ['Variants · Crystal Hollows',0,'slime_crystal bat_crystal burr_crystal beetle_crystal'],
+ ['Variants · Windy Dunes',0,'burr_statue'],
+ ['Variants · Frostbite Peaks',0,'slime_fur burr_fur beetle_fur'],
+ ['Mutated',0,'slime1|Slime_(Loop_5) bat1|Bat_(Loop_5) burr1|Spiky_Burr_(Loop_5) owl1|Hex_Owl_(Loop_5) slime2|Slime_(Loop_10) bat2|Bat_(Loop_10) burr2|Spiky_Burr_(Loop_10) owl2|Hex_Owl_(Loop_10)'],
+ ['Mini bosses',0,'gloom shardback scorpk jarl'],
+ ['Bosses',0,'queen matri wyrm wseg wtail titan1 titan2 titan3 djinn1 djinn2 djinn3 rimefang bramble'],
+ ['Blades',0,'w_twig w_ember w_moon w_scim w_rimeblade'],
+ ['Hammers',0,'w_clay w_quake w_star w_glowpick'],
+ ['Spears',0,'w_ash w_tide w_fang w_prismlance'],
+ ['Bows',0,'w_pebble w_thorn w_comet w_bramblebow'],
+ ['Flails',0,'w_minerflail w_geodeflail w_icestar'],
+ ['Scythes',0,'w_harvest w_sandmoon w_molten'],
+ ['Daggers',0,'w_irondag w_venomdag w_boltdag'],
+ ['Items',1,'p_gem p_heart bp dkey gkey seal|Sun_seal charm idol parcel oilcrate mitten'],
+ ['Chests',1,'p_key chest chest_rare chest_epic_mush|Epic_chest_·_Mine chest_epic_moss|Epic_chest_·_Thornwood chest_epic_crystal|Epic_chest_·_Crystal chest_epic_sand|Epic_chest_·_Dunes chest_epic_frost|Epic_chest_·_Frost chest_boss chestb'],
+ ['Portals',1,'rune portal portal2 portal3 portal4 portal5 portal6 p_rift'],
+ ['Key doors & gates',1,'door_key_mine|Key_door_·_Mine door_gate_mine|Switch_gate_·_Mine door_key_thorn|Key_door_·_Thornwood door_gate_thorn|Switch_gate_·_Thornwood door_key_crystal|Key_door_·_Crystal door_gate_crystal|Switch_gate_·_Crystal door_key_dunes|Key_door_·_Dunes door_gate_dunes|Switch_gate_·_Dunes door_key_frost|Key_door_·_Frost door_gate_frost|Switch_gate_·_Frost'],
+ ['Boss gates',1,'vaultdoor thornwall greatdoor sungate frostgate runeseal'],
+ ['Maze walls',1,'mwall_mine|Maze_wall_·_Mine mwall_thorn|Maze_wall_·_Thornwood mwall_crystal|Maze_wall_·_Crystal mwall_dunes|Maze_wall_·_Dunes mwall_frost|Maze_wall_·_Frost'],
+ ['Puzzles & switches',1,'lever plate cage heartpod beacon f_cube f_socket f_bell f_lens f_mirror f_prism'],
+ ['Platforms',1,'p_platform mplat_mine mplat_thorn mplat_crystal mplat_dunes mplat_frost mplat_ember|Iron_plate'],
+ ['Crumbling floors',1,'crumb_mine|Crumbling_floor_·_Mine crumb_thorn|Crumbling_floor_·_Thornwood crumb_crystal|Crumbling_floor_·_Crystal crumb_dunes|Crumbling_floor_·_Dunes crumb_frost|Crumbling_floor_·_Frost'],
+ ['Launch pads',1,'pad_mine pad_thorn pad_crystal pad_dunes pad_frost'],
+ ['Houses',1,'t_house1 t_house2 t_smithy t_hut t_stump tent f_lodge f_cabin f_igloo'],
+ ['Village & paths',1,'t_well t_fence t_tree p_lamp p_torch flag cart bannerQ bannerM bannerB p_cauldron firefly'],
+ ['Mine, crystal & dune scenery',1,'gmush gfern groot cpil obel p_spikes'],
+ ['Frostbite Peaks',1,'f_sled snowman brazier f_sign f_sledge f_sramp f_slog f_srock f_fish f_mammoth f_arch f_wave'],
+ ['Frosthold',1,'f_banner f_statue f_throne f_anchor f_slab'],
+ ['Emberforge Depths',1,'e_hammer e_furnace e_rock'],
+ ['Blocks',1,'b_0_grass b_0_dirt b_0_brick b_1_grass b_1_dirt b_1_brick b_2_grass b_2_dirt b_2_stone b_3_grass b_3_dirt b_3_brick'],
+ ['Future · Volcano Forge',1,'tr_imp tr_forge tr_anvil tr_colossus'],
+ ['Future · Sky Islands',1,'tr_ray tr_airship tr_temple tr_griffin'],
+ ['Future · Sunken Reef',1,'tr_coral tr_jelly tr_ruin tr_galleon tr_angler'],
+ ['Future · Haunted Grove',1,'tr_grave tr_wisp tr_ghost tr_banshee tr_face']].map(([n,c,l])=>({n,c,ids:l.split(' ').map(q=>q.split('|')[0]),nm:Object.fromEntries(l.split(' ').filter(q=>q.includes('|')).map(q=>{const [a,b]=q.split('|');return [a,b.replace(/_/g,' ')];}))}));
+// width of a model's place in Lineup (all others 22)
+const LWID=Object.fromEntries(Object.entries({11:'mwall_dunes mwall_crystal mwall_mine mwall_thorn crumb_dunes crumb_crystal crumb_mine crumb_thorn crumb_frost mwall_frost',14:'flag brazier',16:'cpil obel p_key lever plate pad_dunes pad_crystal pad_mine seal dkey gkey bp charm parcel idol oilcrate mitten f_cube f_socket v_sven v_olga v_nils snowman f_sled',18:'rune pad_thorn f_bell f_mirror f_prism pad_frost bannerQ bannerM bannerB',19:'momo rook rusty v_elder v_pip v_smith v_lila v_tamsin v_pell v_gus v_wren v_ivo v_nan v_zahra v_nima v_tarek v_brom v_lumi v_dorn v_fern',20:'heartpod f_banner f_lens p_spikes',24:'runeseal cage f_statue f_sledge e_rock t_fence',26:'owl puppet shard scorp firefly p_rift sh_momo sh_rook sh_rusty gmush portal portal2 portal3 portal4 portal5 mplat_crystal mplat_mine f_sramp f_srock mplat_frost tr_wisp wseg rhook',27:'slime1 bat1 burr1 owl1 slime2 bat2 burr2 owl2',28:'t_tree slime mplat_dunes mplat_thorn tr_grave',30:'f_cabin portal6 tr_imp t_well',32:'tr_jelly',34:'burr f_throne mplat_ember yeti tr_ghost',36:'tent beetle door_key_dunes door_gate_dunes door_key_crystal door_gate_crystal door_key_mine door_gate_mine door_key_thorn door_gate_thorn f_igloo door_key_frost door_gate_frost t_stump',38:'wolf f_fish tr_coral',40:'queen shardback t_house1 t_smithy bat f_lodge t_house2',42:'wyrm',44:'scorpk f_anchor wtail',46:'t_hut',48:'fmage f_mammoth e_furnace slime_crystal burr_crystal',50:'f_slog tr_banshee',52:'sungate greatdoor vaultdoor frostgate slime_fur burr_fur',54:'beetle_crystal slime_thorn',56:'matri djinn1 thornwall burr_fungus burr_statue tr_forge tr_airship',58:'tr_ruin',60:'titan1 f_wave e_hammer icebat burr_thorn beetle_fur',62:'beetle_fungus',64:'tr_ray',66:'tr_angler',68:'f_arch',70:'gloom bat_fungus',72:'bramble jarl tr_temple',76:'tr_colossus',84:'bat_crystal tr_anvil',92:'bat_thorn',100:'tr_face',104:'tr_galleon',130:'tr_griffin',150:'rimefang'}).flatMap(([w,l])=>l.split(' ').map(id=>[id,+w])));
+// the index with only the models that exist; whatever has a category but no place in it comes last
+function indexRows(){const seen=new Set(INDEX.flatMap(q=>q.ids)),rest=Object.keys(MODELS).filter(id=>MODELS[id].cat&&!seen.has(id));
+ return [...INDEX,...(rest.length?[{n:'Not sorted yet',c:1,ids:rest,nm:{}}]:[])].map(q=>({...q,ids:q.ids.filter(id=>MODELS[id])})).filter(q=>q.ids.length);}
+function sceneLineup(){insts=[];labels=[];
+ // two columns, each section a row of its own (long ones wrap); a row keeps its distance so that it does not hide the one behind it
+ const COLW=600,X0=[-70,130]/* right edge of the left column, left edge of the right one */,zc=[0,0],wid=id=>LWID[id]||(/^w_/.test(id)?ARMK[MODELS[id].opt]||MODELS[id].h>20?46:24:22);
+ for(const sec of indexRows()){const lines=[[]];let w=0;for(const id of sec.ids){const q=wid(id);if(w+q>COLW){lines.push([]);w=0;}lines[lines.length-1].push(id);w+=q;}
+  lines.forEach((ids,k)=>{const hi=Math.max(...ids.map(id=>MODELS[id].h)),dp=Math.max(...ids.map(wid));zc[sec.c]+=Math.max(k?26:40,Math.min(dp,90)*.42+hi*.62);const z=zc[sec.c];const wd=ids.reduce((a,id)=>a+wid(id),0);let x=X0[sec.c]-(sec.c?0:wd);
+   if(!k)labels.push({x:x-16-sec.n.length*4.2,y:2,z,txt:sec.n,row:1});
+   for(const id of ids){const q=wid(id),m=MODELS[id];x+=q/2;const an=m.kind==='hero'?'Idle':m.kind==='weapon'?'Spin':m.kind==='block'?'Still':m.kind==='bat'?'Idle':m.kind==='chest'?'Open':(m.anims||['Idle'])[0];
+    const I=inst(id,x,m.kind==='weapon'?3:0,z,0,an);if(m.kind==='hero'){I.wtype='blade';I.cycle=1;}if(id==='p_gem'||id==='p_heart')I.anim='Spin';labels.push({I,txt:m.name,id});x+=q/2;}
+   zc[sec.c]+=Math.min(dp,90)*.3;});}
+ const len=Math.max(...zc);sceneLineup.len=len;insts.unshift({m:floor,x:-3,y:0,z:len/2,ry:0,anim:'',t:0,s:1,sc:[27,1,(len+160)/75],stat:1});}
 
 let cur='momo',curW='twig',curMut=0;
 function sceneModel(){ICY.clear();SCY.clear();DAG.clear();sceneVer++;insts=[];labels=[];insts.push({m:floor,x:-3,y:0,z:-3,ry:0,anim:'',t:0,s:1,sc:[6,1,6],stat:1});
@@ -1280,7 +1308,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window.__
  for(const f of fx){f.t+=dt;f.x+=f.vel[0]*dt;f.y+=f.vel[1]*dt;f.z+=f.vel[2]*dt;}fx=fx.filter(f=>f.t<f.life);
  const sh=mode==='play'&&cam.sh?cam.sh:[0,0,0],ct=[cam.tgt[0]+sh[0],cam.tgt[1]+sh[1],cam.tgt[2]+sh[2]],asp=W/H,eye=[ct[0]+Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist,ct[1]+Math.sin(cam.pitch)*cam.dist,ct[2]+Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist];
  const VPm=M.mul(M.persp(cam.fov||.55,asp,2,3000),M.look(eye,ct,cam.roll?[Math.cos(cam.yaw)*Math.sin(cam.roll),Math.cos(cam.roll),-Math.sin(cam.yaw)*Math.sin(cam.roll)]:[0,1,0]));CAMR={eye,ct,asp};FOG=(mode==='play'||(window.TOUR&&TOUR.on))?(SOFT?[cam.dist+30,cam.dist+80]:[cam.dist+GQS[GQ].fog[0],cam.dist+GQS[GQ].fog[1]]):[1e5,2e5];FEYE=eye;
- const Lc=LIGHT[light],sdn=Lc.sd.map(x=>x/Math.hypot(...Lc.sd)),SZ=Math.max(60,cam.dist*.75),lc=cam.tgt,LV=M.mul(M.ortho(-SZ,SZ,-SZ,SZ,1,900),M.look([lc[0]+sdn[0]*400,lc[1]+sdn[1]*400,lc[2]+sdn[2]*400],lc,[0,1,0]));
+ const Lc=LIGHT[light],sdn=Lc.sd.map(x=>x/Math.hypot(...Lc.sd)),SZ=Math.max(60,cam.dist*.75),lc=cam.tgt,SD=Math.max(400,SZ*1.3),LV=M.mul(M.ortho(-SZ,SZ,-SZ,SZ,1,SD*2+100),M.look([lc[0]+sdn[0]*SD,lc[1]+sdn[1]*SD,lc[2]+sdn[2]*SD],lc,[0,1,0]));
  // collect draw list
  const draws=[],lights=[];
  const all=[...TL,...fx.map(f=>({m:f.m,x:f.x,y:f.y,z:f.z,ry:f.ry,s:(f.sc||1)*(f.m.id==='ring'?1+f.t/f.life*2.2:1),anim:'',t:f.t,fxc:1})),...(mode==='play'||(window.TOUR&&TOUR.on)?playExtras():[...ICY.list(),...SCY.list(),...DAG.list()])];
@@ -5829,10 +5857,10 @@ function makeLabels(){labBox.innerHTML='';for(const L of labels){const b=documen
 function setMode(m){if(mode==='play'&&m!=='play'&&G.state==='play'){G.state='paused';}mode=m;sceneVer++;hud(m==='play');$('hint').style.display=m==='play'?'none':'';for(const b of $('views')?$('views').children:[])b.setAttribute('aria-pressed',b.dataset.v===m);fx=[];cam.auto=true;
  if(m==='play'){if(!G.p){const l=SAVE.last;RUN.skip=1;newGame('momo');if(l!=null){SAVE.last=l;saveGear();}G.state='start';}insts=G.insts;labels=[];ov(G.state==='start'?'start':G.state==='paused'?'pause':G.state==='won'?'won':null);cam.auto=false;$('panel').classList.remove('on');makeLabels();return;}else ov(null);
  if(m==='diorama'){sceneDiorama();Object.assign(cam,{yaw:.7,pitch:.6,dist:Math.min(230,190*Math.max(1,1.1*H/W)),tgt:[0,12,0]});}
- if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.82,dist:W<600?1600:1350,tgt:[0,0,575]});cam.auto=false;}
+ if(m==='lineup'){if(!GDONE)galleryMeta();sceneLineup();Object.assign(cam,{yaw:0,pitch:.82,dist:W<600?2000:1680,tgt:[0,0,sceneLineup.len*.56]});cam.auto=false;}
  if(m==='model'){sceneModel();cam.yaw=.5;}
  $('panel').classList.toggle('on',m==='model');makeLabels();if(m==='model')panel();}
-const GCATS=['Heroes','Relics','Enemies','Enemy variants','Critters','Mini bosses','Bosses','Villagers','Town','Props','Portals','Chests & keys','Doors','Platforms','Items','Blocks'];let GDONE=false;
+let GDONE=false;
 function galleryMeta(){GDONE=true;const set=(id,cat,info,anims,name)=>{const m=MODELS[id];if(!m)return;m.cat=cat;if(info)m.info=info;if(anims)m.anims=anims;if(name)m.name=name;};
  set('queen','Bosses','Boss of Petal Meadow',['Idle','Hop']);set('matri','Bosses','Boss of Glowroot Mine · a great horned owl sorceress · glows purple at 66%, red at 33% · orb volley, moon nova, feather storm, hex-eye beam, summon, talon dive',['Idle','Move','Volley','Nova','Feathers','Beam','Summon','Dive','Hurt']);
  set('wyrm','Bosses','Boss of Thornwood Hollow · breath, tail whip, root eruptions',['Idle','Bite','Roar','Breath']);set('wtail','Bosses','Mossjaw\'s tail club',['Idle'],'Mossjaw tail');set('wseg','Bosses','Mossjaw body segment',['Idle'],'Mossjaw body');set('titan1','Bosses','Boss of Crystal Hollows · living crystal armour, three phases',['Idle','Charge','Roar','Gravity','Armour off'],'Prismarch');for(const k of ['titan2','titan3'])set(k,'Bosses',null,['Idle','Charge','Roar','Gravity','Armour off']);
@@ -5842,16 +5870,18 @@ function galleryMeta(){GDONE=true;const set=(id,cat,info,anims,name)=>{const m=M
  for(const k of ['gmush','gfern','groot'])set(k,'Props');for(const [k,n] of [['cart','Minecart'],['flag','Checkpoint'],['p_cauldron','Bog cauldron'],['bannerQ','Queen banner'],['bannerM','Vault banner'],['bannerB','Thornwood banner'],['cpil','Crystal pillar'],['rune','Travel orb']])set(k,'Props',null,null,n);
  for(const k of ['t_hut','t_stump'])set(k,'Town');for(const [k,n] of [['portal','Meadow portal'],['portal2','Mine portal'],['portal3','Bog portal'],['portal4','Crystal portal']])set(k,'Portals',null,null,n);
  for(const k of ['chest','chestb','chest_rare','chest_epic_moss','chest_epic_crystal','chest_epic_mush','chest_epic_sand','chest_boss'])set(k,'Chests & keys',null,['Closed','Open']);set('chest','Chests & keys','Common chest · opens in 1 s',['Closed','Open'],'Common chest');set('chestb','Chests & keys','Vault treasure chest',['Closed','Open'],'Vault chest');set('p_key','Chests & keys','Opens epic chests');
- for(const id in MODELS){const m=MODELS[id];if(m.cat&&!m.anims)m.anims=['Idle'];}}
+ for(const id in MODELS){const m=MODELS[id];if(m.cat&&!m.anims)m.anims=['Idle'];}
+ for(const q of indexRows())for(const id of q.ids){const m=MODELS[id];m.cat=q.n;if(q.nm[id])m.name=q.nm[id];}}
 function panel(){if(!GDONE)galleryMeta();const m=MODELS[cur];$('mn').textContent=m.name;$('md').textContent=(m.cat?m.cat+' · ':'')+(m.info||'');
  const I=insts.find(i=>i.m.id===cur||i.m===m);const an=I?I.anim:'';
  $('anims').innerHTML=(m.anims||['Idle']).map(a=>`<button aria-pressed="${a===an}" data-a="${a}">${a}</button>`).join('');
- let o='';if(m.kind==='hero'&&!m.shade)o=WPN.map(w=>`<button class="w" aria-pressed="${w.id===curW}" data-w="${w.id}">${w.n}</button>`).join('');
+ let o='';if(m.kind==='hero'&&!m.shade)o=INDEX.flatMap(q=>q.ids).filter(id=>/^w_/.test(id)).map(id=>WPN.find(w=>'w_'+w.id===id)).filter(Boolean).map(w=>`<button class="w" aria-pressed="${w.id===curW}" data-w="${w.id}">${w.n}</button>`).join('');
  const base=cur.replace(/[12]$/,'');if(['slime','bat','burr','owl'].includes(base))o=[['', 'Normal'],['1','Loop 5'],['2','Loop 10']].map(([k,n])=>`<button class="w" aria-pressed="${cur===base+k}" data-m="${base+k}">${n}</button>`).join('');
  if(/^djinn[123]$/.test(cur))o=[['djinn1','Phase 1'],['djinn2','Phase 2'],['djinn3','Phase 3']].map(([k,n])=>`<button class="w" aria-pressed="${cur===k}" data-m="${k}">${n}</button>`).join('');
  if(/^titan[123]$/.test(cur))o=[['titan1','Phase 1'],['titan2','Phase 2'],['titan3','Phase 3']].map(([k,n])=>`<button class="w" aria-pressed="${cur===k}" data-m="${k}">${n}</button>`).join('');
  $('opts').innerHTML=o;$('opts').style.display=o?'':'none';
- let cats='',lastC='';const ids=Object.keys(MODELS).filter(id=>{const q=MODELS[id];return q.cat&&q.cat!=='Mutated'&&id!=='titan2'&&id!=='titan3'&&id!=='djinn2'&&id!=='djinn3';}).sort((a,b)=>{const ca=GCATS.indexOf(MODELS[a].cat),cb=GCATS.indexOf(MODELS[b].cat);return (ca<0?99:ca)-(cb<0?99:cb);});for(const id of ids){const q=MODELS[id];if(q.cat!==lastC){cats+=`<em>${q.cat}</em>`;lastC=q.cat;}cats+=`<button aria-pressed="${id===cur.replace(/^(slime|bat|burr|owl)[12]$/,'$1').replace('king2','king').replace(/^titan[23]$/,'titan1').replace(/^djinn[23]$/,'djinn1')}" data-id="${id}">${q.name}</button>`;}
+ let cats='';const sel=cur.replace(/^(slime|bat|burr|owl)[12]$/,'$1').replace(/^titan[23]$/,'titan1').replace(/^djinn[23]$/,'djinn1');
+ for(const q of indexRows()){if(q.n==='Mutated')continue;const ids=q.ids.filter(id=>!/^(titan|djinn)[23]$/.test(id));cats+=`<em>${q.n}</em>`;for(const id of ids)cats+=`<button aria-pressed="${id===sel}" data-id="${id}">${MODELS[id].name}</button>`;}
  $('chips').innerHTML=cats;const on=$('chips').querySelector('[aria-pressed=true]');if(on)on.scrollIntoView({block:'nearest',inline:'center'});}
 $('anims').onclick=e=>{const a=e.target.dataset.a;if(!a)return;selAnim=a;const I=insts.find(i=>i.m.id===cur||i.m===MODELS[cur]);if(I){I.anim=a;I.t=0;}panel();};
 $('opts').onclick=e=>{const w=e.target.dataset.w,m=e.target.dataset.m;if(w){curW=w;}if(m){cur=m;}sceneModel();makeLabels();panel();};
@@ -6770,7 +6800,7 @@ LF.defs[5]=()=>({
    offer:['Please help! My brother Tarek went to the old glyph hall in the south-east and never came back.','People say bandits lock travellers in cages out there. Strike the lock to free him!'],
    mid:['Tarek is somewhere past the causeway, in the glyph hall. Hurry!'],done:['Tarek is home! You found him! Take this blueprint. Our family kept it for a hero.'],after:['Tarek will never wander off again. Probably.']}]});
 
-window.__vox={wep:id=>{curW=id;},AC:()=>AC,MUS,SND,sndPlace,sndSurf,AIM:()=>AIM,SETG:()=>SET,M:()=>MODELS,INS:()=>insts,GS:(n,d)=>{for(let i=0;i<n;i++)gameStep(d||1/30);},CH:()=>CHUNKS,TR:()=>TREES,AR:()=>AR,SHAFT:()=>SHAFT,SAVE:()=>SAVE,renderLo,G,IN,KEYS,TS,newGame,gget,SAMP:()=>SAMP,SB:()=>SAMPB,MX:()=>M,FL:()=>FALL,dims:()=>[LW,LL,LH],SH,ROUTE,count:()=>{const s=m=>m.parts.reduce((a,p)=>a+p.mesh.n,0);const o={};for(const k in MODELS)o[k]=s(MODELS[k]);o.terrain=s(terrain);o.floor=s(floor);return JSON.stringify(o);},setMode,setLight:l=>$('lights').querySelector(`[data-l=${l}]`).click(),cam,pick:(id,a,w)=>{cur=id;selAnim=a||null;if(w)curW=w;setMode('model');}};
+window.__vox={index:()=>INDEX,wep:id=>{curW=id;},AC:()=>AC,MUS,SND,sndPlace,sndSurf,AIM:()=>AIM,SETG:()=>SET,M:()=>MODELS,INS:()=>insts,GS:(n,d)=>{for(let i=0;i<n;i++)gameStep(d||1/30);},CH:()=>CHUNKS,TR:()=>TREES,AR:()=>AR,SHAFT:()=>SHAFT,SAVE:()=>SAVE,renderLo,G,IN,KEYS,TS,newGame,gget,SAMP:()=>SAMP,SB:()=>SAMPB,MX:()=>M,FL:()=>FALL,dims:()=>[LW,LL,LH],SH,ROUTE,count:()=>{const s=m=>m.parts.reduce((a,p)=>a+p.mesh.n,0);const o={};for(const k in MODELS)o[k]=s(MODELS[k]);o.terrain=s(terrain);o.floor=s(floor);return JSON.stringify(o);},setMode,setLight:l=>$('lights').querySelector(`[data-l=${l}]`).click(),cam,pick:(id,a,w)=>{cur=id;selAnim=a||null;if(w)curW=w;setMode('model');}};
 // ===== Boot / world loading screen: a scrolling pixel panorama of the six worlds, a real progress bar, then "press any key" =====
 const BOOT=(()=>{
  const WD=[{n:'Petal Meadow',acc:'#ff8fc0',side:'#8a5a3a'},{n:'Glowroot Mine',acc:'#6fe3c8',side:'#3a3058'},{n:'Thornwood Hollow',acc:'#c8ff6a',side:'#4a3a2a'},{n:'Crystal Hollows',acc:'#7ae8ff',side:'#4a3a7a'},{n:'Windy Dunes',acc:'#ffd34e',side:'#d49a50'},{n:'Frostbite Peaks',acc:'#9af0ff',side:'#8a9ab8'}];
