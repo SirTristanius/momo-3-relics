@@ -147,6 +147,14 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Spears: Ash = plain; Tide = lunge wave; Mossjaw Fang = poison; Prism Lance = lunge fires a fan of five shard bolts.
 - `stepWeaponFx` runs `G.later` (delayed hits), cyclones and glow pools; `arcFoes(range,ang)` lists the foes a swing reaches.
 
+- **Flails, scythes, daggers** (`js/arms.js`, loaded before momo.js on both pages; window.ARMS): entries for `WPN`, voxels (`build(id,P,part)`; parts `ball`, `link`, `hang`, `lay`, `L` = left dagger) and the icons of ALL weapons.
+  Looks are the owner's: a dark set (rust, skull, black star, bone, souls) was rejected as "too sinister". Flails match the worlds (`rootflail`, `roseflail`, `icestar`), scythes are friendly like the older weapons (`harvest`, `gale`, `lantern`), daggers are classic fantasy (`steeldag`, `silverdag`, `sunmoon`).
+  Shapes: "look at Minecraft Dungeons" = one big blocky silhouette with stepped edges and few colours: draw it as rows of letters with `flat`. No thin tubes, no copied designs. `node tools/weapon_parts.js` must report 0 loose pieces.
+  Icons: chunky 12x12 rows of letters (`IC`), **every weapon needs its own drawing** (a missing entry once crashed the Weapon tab; now it falls back to the twig). `lootModel` uses the same drawing.
+- Attacks (`stepArms`, block "flails, scythes and daggers"): flail = hold to whirl (`p.atk.hold`, full at .9 s), let go to crash (`rel`, `pw`); ball and chain are real swinging instances (`flailDraw`, `I.flail`, removed by `flailOff`). Scythe = three wide cuts that pull foes in; `gale` throws a blade that comes back, `lantern` frees fireflies on every kill (`armsFx`, `G.armF`).
+  Daggers = stab, stab, cross cut, dash; double damage from behind or on stunned foes (`behind`; silver triple); holding attack keeps the combo going. Poses `armsPose` (shared by hero, shadow and viewer), rest pose `armsHold`. The shadow uses them through `GH.arms`.
+  **A new weapon type needs**: `ARMK`, `WTN`, `WST`, `atkSlow`, a pose, `GH.arms`/`swing`/range `R`. `tools/arms_test.py` measures damage (`FILM=1 W=gale,icestar` makes pictures).
+
 ### Thornwood water and lily pads
 - Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush
   with the water) are drawn per cluster by `lilyBlock` from `LILY` (centres recorded in `buildLevel`): one round leaf with notch, veins, rim and sometimes a flower.

@@ -24,10 +24,10 @@ RULES = '''(lv)=>{const V=__vox,out={};localStorage.removeItem('momo3d-run');V.n
 FIGHT = '''([h,w,sec,dodge])=>{const V=__vox,G=V.G,SV=V.SAVE();localStorage.removeItem('momo3d-run');SV.eq.weapon=w;V.newGame(h,1);SV.eq.weapon=w;ov(null);G.state='play';G.gs=gearStats();for(const e of G.en)e.dead=true;
  const q=V.SAMP()[8],p=G.p;Object.assign(p,{x:q.x*6,z:q.z*6,y:groundAt(q.x*6,q.z*6,999)+.1});GH.hist=[];const e=GH.spawn(p.x+20,groundAt(p.x+20,p.z,999),p.z+10,h,{...SV.eq},10);
  const K=V.KEYS,st={},r={h,w,hits:0,specials:0,rolls:0,swings:0,shots:0,maxd:0,fell:0};let t=0,ph=0,la=null,lr=0,lh=null,air=0,tp=0;const y0=e.hy;
- for(;t<sec&&!e.dead;t+=1/60){if(G.state!=='play')G.state='play';const dx=e.x-p.x,dz=e.z-p.z,D=Math.hypot(dx,dz)||1,ty=GH.wep().type,R={blade:12,spear:19,hammer:13,bow:45}[ty];K.clear();
+ for(;t<sec&&!e.dead;t+=1/60){if(G.state!=='play')G.state='play';const dx=e.x-p.x,dz=e.z-p.z,D=Math.hypot(dx,dz)||1,ty=GH.wep().type,R={blade:12,spear:19,hammer:13,bow:45,flail:20,scythe:17,daggers:10}[ty];K.clear();
   // walk towards it in camera directions, swing in reach, sometimes roll when it winds up
   const f=[-Math.sin(V.cam.yaw),-Math.cos(V.cam.yaw)],rt=[-f[1],f[0]];let mx=0,mz=0;if(D>R){mx=dx/D;mz=dz/D;}const iy=mx*f[0]+mz*f[1],ix=mx*rt[0]+mz*rt[1];if(iy>.38)K.add('KeyW');if(iy<-.38)K.add('KeyS');if(ix>.38)K.add('KeyD');if(ix<-.38)K.add('KeyA');
-  if(D<R+3){p.ry=Math.atan2(dx,dz);tp+=1/60;if(ty==='bow'?(tp%1.0)<.75:(tp%.24)<.1)K.add('KeyJ');}
+  if(D<R+3){p.ry=Math.atan2(dx,dz);tp+=1/60;if(ty==='flail'?(tp%1.3)<.75:ty==='bow'?(tp%1.0)<.75:(tp%.24)<.1)K.add('KeyJ');}
   if(dodge&&e.q.atk&&!e.q.atk.hit&&e.q.atk.t>.1&&Math.random()<.04)K.add('KeyK');
   if(p.hp<3)p.hp=3;const h0=p.hp;gameStep(1/60);if(p.hp<h0)r.hits++;
   if(e.q.atk&&e.q.atk!==la){r.swings++;}la=e.q.atk;if(e.q.roll>0&&!(lr>0))r.rolls++;lr=e.q.roll;if((e.air||e.q.hk)&&!air)r.specials++;air=e.air||e.q.hk;st[e.state]=(st[e.state]||0)+1;r.maxd=Math.max(r.maxd,Math.round(Math.hypot(e.x-e.home[0],e.z-e.home[1])));if(e.y<y0-30)r.fell=1;}
