@@ -192,6 +192,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Done: map 110×620, `LH` 60 (`ROUTE7`, `BR7`, `emberCell`), blocks 40/41 basalt, 47 forge road, 65 ash, 66 iron plates, **15 = lava** (not solid, `EM.lavaC`), burning (`EM.burn` throws you back to the last firm ground), three lava rivers with iron plates (`EM.RIV`),
   tide canyon (`E.tide`, sheet mesh, iron blocks as refuge), pounding hammers (`e_hammer`), eruptions (`E.rocks`), light `ember`, sounds `lavahit/lavarumble/lavarise/forgehit`, checkpoints, furnaces as props.
 - Missing: ore cart (kind `cart` is still a causeway), chain lift (`shaft7` is still a slope), steam and gear puzzle (`steam`), water puzzle (`cool` is still stepping stones), villagers and quest, new foes and variants, Lava Hound, Basalt Wyrmling, Forge Colossus, upgrade forge, armour, Shifting sword, music, run save of its state, portal.
+- **Floor** (owner: "looks cheap and does not have lava cracks"): `EM.floor` = broken stone slabs, ash drifts and sunken glowing cracks with heated rims (`EM.HOT` = how hot each kind of place is), `EM.iron` = riveted plates, `EM.block` = ragged borders and scorched banks.
+  Narrow glowing cracks are harmless; only whole lava blocks (15) burn.
 - `tools/ember_walk.py` walks the whole level with real movement (must print `done:true`), `tools/ember_shots.py` takes pictures, `LVL=7 tools/map_png.py` draws the map.
 
 ### Thornwood water and lily pads
@@ -221,6 +223,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 - Fences hold enemies too (`eBar` in `eMove` and the shared enemy movement; bosses excluded): no enemy walks or flies onto a fenced cell.
   `eSafe` moves an enemy off a fenced cell: for every enemy after `LF.fence()` in `newGame`, and for later spawns (lock-ins, ambushes).
 - `EMK` (built at the end of `LF.fence`) = the spots of the playable area that Momo can stand on. Foes may only stand there (`eBar`), never with their body in a wall (`eClip`). `tools/foe_places.py` checks worlds 2–6 at the start and after a walk through the level.
+- **Gateways stay free**: `clearDoorways` (last terrain step) removes rock right before and behind every gate and gives the bramble gate a dry crossing; the bramble ring's fence leaves out the gateway
+  (it once ran straight across it, so the bog wyrm's arena could not be entered). `tools/bog_gate.py` walks every hero in, also after a knock-out and a reload.
 - Cells holding an object are never fenced. After changing terrain, doors or features run `tools/fence_check.py`,
   `tools/door_bypass3d.py` and `tools/reach_all.py` (both with `BASE=` an older build's index.html to compare).
 

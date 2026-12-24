@@ -2001,7 +2001,7 @@ function emberCell(x,z,s,d,hi,fr,edge){const k=s.kind,cx=x+.5,cz=z+.5,fn=(sn(x*.
   if(q<=s.r){col(hi,ash());return true;}}
  if(edge&&d>s.r){col(hi+7,40);return true;}
  if(d<=s.r){
-  if(k==='crack'){if(EM.river(s)){lava(hi);return true;}const [d1,gap,id]=vor(x,z,5.2,31);if(d>1.2&&gap<1.05&&id%3){lava(hi);return true;}col(hi,gap<1.9?41:hx(x>>1,z>>1,7)%3?40:65);if(d>s.r-1&&hx(x,z,9)%7===0)tree(hi,-53);return true;}
+  if(k==='crack'){if(EM.river(s)){lava(hi);return true;}const [d1,gap,id]=vor(x,z,5.2,31);if(d>1.2&&gap<1.5&&rnz(x,z,33,7)>.36){lava(hi);return true;}col(hi,gap<1.9?41:hx(x>>1,z>>1,7)%3?40:65);if(d>s.r-1&&hx(x,z,9)%7===0)tree(hi,-53);return true;}
   if(k==='tide'){hi=EM.TIDE;const off=(cx-s.x)*(-s.tz/L)+(cz-s.z)*(s.tx/L);if(d>s.r-1.7){lava(hi);return true;}const g=Math.floor((s.i+4)/34),u=(s.i+4)%34,at=(g%2?2.6:-2.6);if(u<13&&Math.abs(off-at)<2.1){col(hi+2,66,40);return true;}if(u<13&&Math.abs(off-at)<3.2){col(hi+1,40);return true;}col(hi,hx(x>>1,z>>1,6)%4===0?41:40);return true;}
   if(k==='works'){if(d>s.r-1.3){lava(hi);return true;}col(hi,d<4.6?((x+z)%6===0||x%4===0?47:66):47);return true;}
   if(k==='cart'){col(hi,d<1.3?66:47);return true;}
@@ -2015,11 +2015,37 @@ function emberCell(x,z,s,d,hi,fr,edge){const k=s.kind,cx=x+.5,cz=z+.5,fn=(sn(x*.
  const w=d-s.r,H=far?hi+Math.max(1,Math.min(11,Math.round(1+w*1.25+fn*2.2+hx(x>>1,z>>1,12)%3))):hi+Math.max(1,Math.min(4,Math.round(1+w*.55+fn)));
  if(w>4&&!far&&rnz(x,z,91,5)>.74){lava(hi);return true;}
  col(H,H>hi+3&&hx(x,z,15)%19===0?41:w<2.4&&!far?65:40);const q=hx(x,z,61)%100;if(q<4)tree(H,-53);else if(q<6)tree(H,-50);else if(q===7&&w>3)tree(H,-55);else if(q===8)tree(H,-56);return true;}
-/* blocks 65 ash, 66 iron floor plates */
-EM.block=(v,bx,by,bz,t,x0,y0,z0)=>{const open=!gget(bx,by+1,bz);for(let z=0;z<6;z++)for(let y=0;y<6;y++)for(let x=0;x<6;x++){const X=x0+x,Y=y0+y,Z=z0+z,h=hx(X,Y,Z)%100;let c,g=0;
-  if(t===65){const n=rnz(X,Z,41,5);c=y<4?(h<50?'#3a343c':'#322c34'):n>.62?(h<40?'#6a6068':'#5e555e'):n<.3?(h<50?'#443c44':'#3c353e'):(h<50?'#544b54':'#4c444d');if(open&&y===5&&h<1&&hx(X,Z,2)%3===0){c='#ff8a3a';g=1;}}
-  else{const e=X%12===0||Z%12===0,rv=(X%12===2||X%12===10)&&(Z%12===2||Z%12===10),q=hx(Math.floor(X/12),7,Math.floor(Z/12))%4;c=y<5?(h<50?'#2a2830':'#24222a'):e?'#1a181f':rv?'#8a8078':['#4a474f','#434049','#504c54','#3e3b44'][q];if(!e&&!rv&&y===5&&h<6)c='#6e4a36';}
-  put(v,X,Y,Z,c,g);}};
+/* The ground (owner: "The floor looks cheap and does not have lava cracks"): broken slabs of rock that run on over block borders, with sunken lava cracks between them.
+   Blocks: 40 rough basalt, 41 hot rock (wide cracks), 47 trodden trail (paler, clean), 65 rock with drifts of ash, 66 iron plates. Narrow cracks (up to 4 voxels) only look hot; what burns is lava a whole block wide (15). */
+EM.HOT={town:-.16,camp:-.12,erupt:.06,crack:.05,tide:.04,pit7:.06,furn:-.05,cart:0,arena:0};
+EM.floor=(X,Z,t,k)=>{// [height of the top voxel, colour, glow]
+ const wx=X+(rnz(X,Z,61,8)-.5)*9,wz=Z+(rnz(X,Z,62,8)-.5)*9,m=rnz(X,Z,73,46)*.7+rnz(X,Z,74,21)*.3+(EM.HOT[k]||0)+(t===41?.16:0),W=Math.max(0,Math.min(3.1,(m-.4)*11)),e=vor(wx,wz,37,71)[1]*.55,h=hx(X,Z,9)%100;
+ if(W>.5&&e<W*.5){const u=e/(W*.5);if(W<1.5)return [4,h<30?'#ffb02e':'#ff6a14',1];return [3,W>2.6&&hx(X>>1,Z>>1,4)%13===0?'#5a1c10':u<.36?(h<50?'#ffe27a':'#ffd050'):u<.72?'#ff8f22':'#e8500f',1];}
+ const near=W>.5?e-W*.5:9;if(near<.9)return [W>1.5&&h<45?4:5,h<55?'#8e3014':'#74240f',0];
+ const j=vor(wx,wz,14,81),j2=vor(wx-1.3,wz-1.3,14,81),dark=j[1]<1.25;if(e<.7&&W<=.5||dark)return [4,near<5||W<=.5&&m>.36&&e<.7?(h<14?'#ff6a14':'#3a1512'):'#17131a',near<5&&h<14?1:0];
+ const n=rnz(X,Z,41,11)*.75+rnz(X,Z,42,4)*.25,ash=t===65&&n>.57;if(ash)return [n>.7?6:5,n>.7?(h<50?'#77696a':'#6e6163'):n>.61?'#665a5e':'#584d53',0];
+ const T=t===47?['#6a5e60','#62575a','#726567','#5c5155']:t===40?['#39333d','#332d37','#403943','#2e2933']:['#4d444c','#463e47','#554b52','#403942'],E=t===47?['#85777a','#4a4146']:t===40?['#4c4550','#241f29']:['#675c64','#332c35'];
+ if(near<3.4)return [5,near<2?'#5c2a20':'#50302c',0];
+ const lit=j2[1]<1.5&&j2[2]!==j[2]||j2[1]<1.25,sh=j[1]<2.5;return [j[2]%6===0?4:5,lit?E[0]:sh?E[1]:h<5?E[1]:T[j[2]%4],0];};
+EM.iron=(X,Z)=>{// riveted plates in staggered rows, light edge above, dark edge below, deep seams that glow here and there
+ const S=18,r=Math.floor(Z/S),o=(r&1)*9,q=Math.floor((X+o)/S),x=X+o-q*S,z=Z-r*S,id=hx(q+300,r+300,8),h=hx(X,Z,3)%100;
+ if(!x||!z){const g=rnz(X,Z,75,16);return [3,g>.62?(h<40?'#ffb02e':'#ff6a14'):'#120f15',g>.62?1:0];}
+ if(x===1||z===1)return [5,'#7d7784',0];if(x===S-1||z===S-1)return [5,'#29262e',0];if((x===3||x===S-3)&&(z===3||z===S-3))return [6,'#a59c98',0];
+ const ru=rnz(X,Z,76,7);if(ru>.74)return [5,ru>.82?'#7a4630':'#63403a',0];if(id%5===0&&x>5&&x<S-5&&z>4&&z<S-4&&z%3===0)return [4,'#1c1920',0];
+ return [5,['#4b4752','#444049','#524e59','#403c46'][id%4],0];};
+EM.block=(v,bx,by,bz,t,x0,y0,z0)=>{const open=!gget(bx,by+1,bz),E={V,put,box,hx,sn,mix,ix,gget,water:()=>WATER};
+ if(t===66){for(let z=0;z<6;z++)for(let y=0;y<6;y++)for(let x=0;x<6;x++)put(v,x0+x,y0+y,z0+z,(y0+y)%6===5?'#4b4752':(y0+y)%6===0?'#1c1920':'#34313b',0);}
+ else{window.TOUR_BLOCK(v,bx,by,bz,40,x0,y0,z0,E);if(t===41)for(let z=0;z<6;z++)for(let y=0;y<6;y++)for(let x=0;x<6;x++){const X=x0+x,Y=y0+y,Z=z0+z,q=Math.abs(sn((X+Z)*.16+sn(Y*.19)*1.3+sn(Y*.07+X*.05)));if(q<.2)put(v,X,Y,Z,q<.09?'#ffb02e':'#e8500f',1);}}
+ if(!open)return;const C=CELL&&bx>=0&&bz>=0&&bx<LW&&bz<LL?CELL[bz*LW+bx]:null,k=C&&C.s?C.s.kind:'',wall=!C||!C.s||by+1>Math.floor(C.s.h)+1&&k!=='tide';
+ const nb=[];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if((a||b)&&gget(bx+a,by,bz+b)===15)nb.push([a,b]);
+ for(let z=0;z<6;z++)for(let x=0;x<6;x++){const X=x0+x,Z=z0+z;let f;
+  // the bank of real lava: it eats ragged bites out of the rock, the rim is scorched
+  let ld=9;for(const [a,b] of nb)ld=Math.min(ld,Math.hypot(a>0?6-x:a<0?x+1:0,b>0?6-z:b<0?z+1:0));const bite=t===66?0:rnz(X,Z,65,4)*4.4-.6;
+  if(ld<=bite){for(let y=5;y<=5;y++){const i=ix(v,X,y0+y,Z);if(i>=0)v.a[i]=0;}put(v,X,y0+4,Z,EM.lavaC(X,Z),1);continue;}
+  if(t===66)f=EM.iron(X,Z);else{// the kinds of ground run into each other with a ragged border
+   let u=t;const a=Math.floor((X+(rnz(X,Z,63,5)-.5)*9)/BS),b=Math.floor((Z+(rnz(X,Z,64,5)-.5)*9)/BS),q=gget(a,by,b);if((q===40||q===41||q===47||q===65)&&!gget(a,by+1,b))u=q;f=EM.floor(X,Z,u,wall?'town':k);}
+  if(ld<bite+2.6&&!f[2])f=[Math.min(5,f[0]),ld<bite+1.2?(t===66?'#a8441c':'#8e3014'):t===66?'#63403a':'#54261c',0];
+  for(let y=f[0]+1;y<=5;y++){const i=ix(v,X,y0+y,Z);if(i>=0)v.a[i]=0;}put(v,X,y0+f[0],Z,f[1],f[2]);if(f[0]===6)put(v,X,y0+5,Z,f[1]);}};
 // places on the route by segment and position: [blockX, blockZ, sample]
 EM.at=(seg,t)=>{let b=null;for(const s of SAMP)if(s.seg===seg&&(!b||Math.abs(s.t-t)<Math.abs(b.t-t)))b=s;return b;};
 EM.def=()=>{const pl=[];for(const [g,a,b] of EM.RIV){const p=EM.at(g,a-.01),q=EM.at(g,b+.01),L=Math.hypot(q.x-p.x,q.z-p.z),ux=(q.x-p.x)/L,uz=(q.z-p.z)/L,y=Math.floor(p.h)-1/6;
@@ -2346,7 +2372,7 @@ function blockVox(v,bx,by,bz,t){const x0=bx*BS,y0=by*BS,z0=bz*BS;if(t===30)retur
  if(t===8){box(v,x0,y0,z0,x0+5,y0+5,z0+5,(x,y,z)=>{const h=hx(x,y,z)%100;return h<4?'#ff9ec4':h<30?'#3f8a3a':h<45?'#6fd05a':'#4fa844';});return;}
  if(KIND[t])return block(v,x0,y0,z0,KIND[t],TH0);
  if(t>=51&&t<=60){FR.block(v,bx,by,bz,t,x0,y0,z0);return;}
- if(t===65||t===66){EM.block(v,bx,by,bz,t,x0,y0,z0);return;}
+ if(THEME==='ember'&&(t===40||t===41||t===47||t===65||t===66)){EM.block(v,bx,by,bz,t,x0,y0,z0);return;}
  if(t>=40&&window.TOUR_BLOCK)TOUR_BLOCK(v,bx,by,bz,t,x0,y0,z0,TENV);}
 // helpers for the blocks and plants of the world tour (js/tour.js)
 const TENV={put,box,ball,hx,sn,gget,water:()=>WATER};
@@ -2457,6 +2483,12 @@ function erodeEdges(){window.__eroC=[];ERO=new Uint8Array(LW*LL);if(THEME==='mea
   const target=base[c]+1+Math.floor((dist[c]-1)*1.7+rnz(x,z,57,2.2)*2.2);if(target>=Tw)continue;
   const body=gget(x,Math.max(0,Tw-2),z)||tt;for(let y=target;y<Tw;y++)gset(x,y,z,0);gset(x,target-1,z,tt);if(target>1&&!SH(gget(x,target-2,z)))gset(x,target-2,z,body);changed++;ERO[c]=1;if(window.__eroDbgOn)window.__eroC.push([x,z,Tw-target]);}
  window.__eroN=changed;}
+// the way through every gate stays free: rough terrain and forecourts may not leave rock right in front of or behind a doorway.
+// The bramble gate also gets a dry crossing, as wide as the gate, over the bog to Mossjaw's island.
+function clearDoorways(){const S=LF.spec;if(!S||THEME==='meadow')return;const cut=(x,z,y,fill)=>{const t=LF.top(x,z),W=x>=1&&z>=1&&x<LW-1&&z<LL-1;if(!W)return;
+  if(t>y+2){for(let q=y;q<LH;q++)gset(x,q,z,0);gset(x,y-1,z,LF.floor());if(ERO)ERO[z*LW+x]=0;}else if(fill){for(let q=0;q<LH;q++)gset(x,q,z,q<y-1?LF.base():q===y-1?LF.floor():0);if(ERO)ERO[z*LW+x]=0;}};
+ for(const d of S.doors||[])for(const sd of [-1,1])for(const [cx,cz] of d.cells){const n=d.kind==='thorn'&&sd>0?4:2;
+  for(let k=1;k<=n;k++)cut(d.ax==='x'?cx:cx+sd*k,d.ax==='x'?cz+sd*k:cz,d.y0,d.kind==='thorn'&&sd>0);}}
 function roughTerrain(){if(THEME==='meadow'||!CELL)return;const {keep,k}=natKeep(true);
  for(let z=1;z<LL-1;z++)for(let x=1;x<LW-1;x++){const C=CELL[z*LW+x];if(!C||!C.s||C.d<=C.s.r+.6||keep.has(k(x,z)))continue;
   let top=-1;for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t){top=y;break;}}if(top<0)continue;const tt=gget(x,top,z);if(!ROCKT.has(tt)||top+1<Math.floor(C.s.h)+3)continue;
@@ -6378,7 +6410,7 @@ LF.fence=()=>{const W=LW,L=LL,N=W*L,Lf=G.lf;EMK=null;FLO=new Uint16Array(N);FHI=
  for(const d of Lf?Lf.doors:[]){const half=(d.w-1)/2,fl=(d.fl??d.flank??3)+2;for(const sd of [-1,1])for(let q=1;q<=fl;q++)for(const t of [-1,0,1]){const o=sd*(half+q),cx=d.ax==='x'?Math.round(d.c[0]+o):d.c[0]+t,cz=d.ax==='z'?Math.round(d.c[1]+o):d.c[1]+t;
   if(!inb(cx,cz))continue;const c=idx(cx,cz);if(busy.has(c))continue;let top=0;for(let y=LH-1;y>=0;y--){const tt=gget(cx,y,cz);if(tt&&tt!==30&&SH(tt)){top=y+1;break;}}if(top>=d.y0+2&&(!FLO[c]||FLO[c]>top)){FLO[c]=top;FHI[c]=LH+40;FW[c]=3;}}}
  // the bramble ring around the Thornwood arena is a wall, never a path
- {const g=(LF.spec||{}).ring;if(g)for(let z=Math.floor(g.c[1]-g.r1-1);z<=g.c[1]+g.r1+1;z++)for(let x=Math.floor(g.c[0]-g.r1-1);x<=g.c[0]+g.r1+1;x++){if(!inb(x,z))continue;const q=Math.hypot(x+.5-g.c[0]-.5,z+.5-g.c[1]-.5);if(q<g.r0-.5||q>g.r1+.5)continue;const c=idx(x,z);if(busy.has(c))continue;let top=0;for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t&&t!==30&&SH(t)){top=y+1;break;}}if(top&&(!FLO[c]||FLO[c]>top)){FLO[c]=top;FHI[c]=LH+40;FW[c]=4;}}}
+ {const g=(LF.spec||{}).ring,gate=g&&Lf&&Lf.doors.find(d=>d.kind==='thorn');if(g)for(let z=Math.floor(g.c[1]-g.r1-1);z<=g.c[1]+g.r1+1;z++)for(let x=Math.floor(g.c[0]-g.r1-1);x<=g.c[0]+g.r1+1;x++){if(!inb(x,z))continue;const q=Math.hypot(x+.5-g.c[0]-.5,z+.5-g.c[1]-.5);if(q<g.r0-.5||q>g.r1+.5)continue;if(gate&&z<=gate.c[1]+4&&gate.cells.some(w=>w[0]===x))continue;/* the gateway itself stays open */const c=idx(x,z);if(busy.has(c))continue;let top=0;for(let y=LH-1;y>=0;y--){const t=gget(x,y,z);if(t&&t!==30&&SH(t)){top=y+1;break;}}if(top&&(!FLO[c]||FLO[c]>top)){FLO[c]=top;FHI[c]=LH+40;FW[c]=4;}}}
  // maze walls: always capped just above the wall top, so lowered walls can still be walked through
  for(const m of Lf?Lf.mazes:[])m.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const x=m.x0+i,z=m.z0+j,ch=row[i];if(!inb(x,z)||(ch!=='A'&&ch!=='B'&&ch!=='#'))continue;const c=idx(x,z);if(ch==='#'&&busy.has(c))continue;FLO[c]=m.y+(ch==='#'?LF.mzh(m,i,j):3);FHI[c]=LH+40;FW[c]=5;}});
  // doors closed: wherever Rook could climb from the start area onto a spot Momo cannot reach yet, fence that entry
@@ -6777,7 +6809,7 @@ function runSteps(steps,onP,done){const tot=steps.reduce((a,s)=>a+s.w,0);let i=0
    else{s.f();acc+=s.w;i++;}onP(acc/tot,steps[i]&&steps[i].msg);}}catch(err){console.error(err);$('bmsg').textContent='Something went wrong: '+err;return;}
   end=performance.now();if(i<steps.length)setTimeout(tick,0);else done();};setTimeout(tick,0);}
 function levelSteps(n){return [{f:()=>{LVL=n;ROUTE=[ROUTE0,ROUTE1,ROUTE2,ROUTE3,ROUTE4,ROUTE5,ROUTE6,ROUTE7][n];THEME=['meadow','meadow','mine','thorn','crystal','dunes','frost','ember'][n];LL=[112,292,300,290,480,312,476,620][n];LW=n===7?110:n===5?92:n===2||n===6?96:60;LH=n===7?60:n===6?34:22;OUTON=false;OUTH=new Map();GR=new Uint8Array(LW*LH*LL);FALL=new Uint8Array(LW*LL);},w:.2,msg:'Unrolling the map…'},
- {f:buildLevel,w:2,msg:'Raising the terrain…'},{f:()=>{if(LF)LF.build();},w:1,msg:'Hiding doors and treasure…'},{f:roughTerrain,w:1,msg:'Weathering the rock…'},{f:erodeEdges,w:1.5,msg:'Eroding the cliffs…'},{f:initChunks,w:.2,msg:'Waking the monsters…'}];}
+ {f:buildLevel,w:2,msg:'Raising the terrain…'},{f:()=>{if(LF)LF.build();},w:1,msg:'Hiding doors and treasure…'},{f:roughTerrain,w:1,msg:'Weathering the rock…'},{f:erodeEdges,w:1.5,msg:'Eroding the cliffs…'},{f:clearDoorways,w:.1,msg:'Clearing the gates…'},{f:initChunks,w:.2,msg:'Waking the monsters…'}];}
 // load a world behind the loading screen (that world's panorama), then run `then`
 // end of the loading flight: the firefly slows down while the picture fades out, so the pause of newGame happens in the dark
 function* tourLeave(){if(!window.TOUR||!TOUR.on||!TOUR.tilesReady)return;const t0=performance.now();while(performance.now()-Math.max(BOOT.t0,TOUR.bornAt||0)<1700&&performance.now()-t0<2500)yield;TOUR.out=performance.now();while(performance.now()-TOUR.out<650)yield;}
