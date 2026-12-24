@@ -3,7 +3,7 @@ import asyncio, os, io, json
 from pathlib import Path
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parent.parent
-IDS = os.environ.get('W', 'rootflail,roseflail,icestar,harvest,gale,lantern,steeldag,silverdag,sunmoon,twig,ember,clay,ash').split(',')
+IDS = os.environ.get('W', 'minerflail,geodeflail,icestar,harvest,gale,lantern,steeldag,silverdag,sunmoon,twig,ember,clay,ash').split(',')
 RUN = '''([w,h])=>{const V=__vox,G=V.G,S=V.SAVE();localStorage.removeItem('momo3d-run');S.eq.weapon=w;V.newGame(h,1);ov(null);G.state='play';G.gs=gearStats();for(const e of G.en){e.dead=true;e.I.s=0;}
  const q=V.SAMP()[44],p=G.p;Object.assign(p,{x:q.x*6,z:q.z*6,y:groundAt(q.x*6,q.z*6,999)+.1});const K=V.KEYS,ty=GH.wep().type,o={w};
  const E=[[0,13],[6,16],[-7,15]].map(([a,b])=>spawnEnemy('owl',p.x+a,p.z+b));for(const e of E){e.hp=e.max=60;e.sleep=1;e.cool=99;}const h0=E.map(e=>e.hp);let t=0;
@@ -25,7 +25,7 @@ async def main():
             for r, w in enumerate(IDS):
                 await pg.evaluate('''([w,h])=>{const V=__vox,G=V.G,S=V.SAVE();S.eq.weapon=w;V.newGame(h,1);ov(null);G.state='play';G.gs=gearStats();for(const e of G.en){e.dead=true;e.I.s=0;}for(const I of G.insts)if(I.m.kind==='villager')I.s=0;const q=V.SAMP()[17],p=G.p;Object.assign(p,{x:q.x*6,z:q.z*6,y:groundAt(q.x*6,q.z*6,999)+.1});window.__E=[[15,-3],[13,-11],[8,-15]].map(([a,b])=>spawnEnemy('slime',p.x+a,p.z+b));for(const e of __E){e.hp=e.max=50;}document.getElementById('hud').style.display='none';
                   const ty=GH.wep().type;window.__n=0;window.__S=n=>{G.state='play';for(let i=0;i<n;i++){__n++;p.inv=0;p.hp=5;p.ry=2.1;p.x=q.x*6;p.z=q.z*6;const K=V.KEYS;K.clear();if(ty==='flail'?__n<62:(__n%13)<6)K.add('KeyJ');for(const e of __E){e.x=e.home[0];e.z=e.home[1];}p.inv=.01;gameStep(1/60);p.inv=0;}G.state='paused';};window.__camHook=c=>{c.dist=74;c.tgt=[p.x+5,p.y+8,p.z-4];c.pitch=.55;c.yaw=3.93;};}''', [w, os.environ.get('HERO', 'momo')])
-                fl = 'flail' in w or w == 'icestar'
+                fl = 'flail' in w or w == 'icestar'; hold = w != 'icestar'
                 for c, n in enumerate([30, 26, 14, 6, 8, 16] if fl else [16, 6, 26, 14, 12, 12] if w in ('harvest', 'gale', 'lantern') else [5, 9, 12, 10, 8, 8]):
                     await pg.evaluate('n=>__S(n)', n); await pg.evaluate('()=>{window.__f=0;const g=()=>{window.__f++;requestAnimationFrame(g)};requestAnimationFrame(g)}'); await pg.wait_for_function('window.__f>2', timeout=60000)
                     im = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB').resize((W, H)); sheet.paste(im, (c * W, r * H))
