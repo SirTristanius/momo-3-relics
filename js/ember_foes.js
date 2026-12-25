@@ -227,7 +227,7 @@ window.emberFoesG=function*(A,K){window.__breg={};const {V,put,get,part,model}=A
 /* ---------- movement ---------- */
 const IDS=new Set(['e_pool','e_trail','e_boom','iguard','cimp','lcent','mortar','e_bomb','slime_ember','beetle_ember','lmage','e_fire','e_spout','e_wave']);
 window.EMBER_IDS=IDS;window.__lmg={};
-window.EMBER_POSE=(inst,S,t,a,m)=>{if(window.EBOSS_POSE&&EBOSS_POSE(inst,S,t,a,m))return true;if(!IDS.has(m.id))return false;const id=m.id,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),ez=x=>{x=cl(x);return x*x*(3-2*x);},Z=[.001,.001,.001],hu=a==='Hurt'?sn((t%1)*PI):0;
+window.EMBER_POSE=(inst,S,t,a,m)=>{if(inst.ig&&(!inst.tint||inst.tint.lm)&&a!=='Crumble'&&(m.id==='hound'||m.id==='wyrml'||m.id==='forge')){inst.tint=m.id==='hound'?[1,.55,.34,.2]:[1,.62,.42,.13];inst.tint.lm=1;}if(window.EBOSS_POSE&&EBOSS_POSE(inst,S,t,a,m))return true;if(!IDS.has(m.id))return false;const id=m.id,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),ez=x=>{x=cl(x);return x*x*(3-2*x);},Z=[.001,.001,.001],hu=a==='Hurt'?sn((t%1)*PI):0;
  const T2=(n,r,q=[0,0,0],s=[1,1,1])=>{S(n+'R',r,q,s);S(n+'L',[r[0],-r[1],-r[2]],[-q[0],q[1],q[2]],s);},kf=(p,K)=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const [a0,x0]=K[i],[a1,x1]=K[i+1],k=ez((p-a0)/(a1-a0));return x0+(x1-x0)*k;};
  // in the dark level the black stone needs light of its own, or he vanishes against the floor
  if(inst.ig&&(!inst.tint||inst.tint.lm)&&a!=='Crumble'){inst.tint=id==='lmage'?[1,.52,.3,.17]:[1,.6,.4,.1];inst.tint.lm=1;}
