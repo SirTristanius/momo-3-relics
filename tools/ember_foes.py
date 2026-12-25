@@ -15,7 +15,7 @@ JS='''()=>{const G=__vox.G,out=[];let ok=true;const say=(n,c,x='')=>{ok=ok&&c;ou
  for(const w of ['ember','clay','ash','icestar','molten','irondag','pebble']){let e=setE('mortar',80,w);const p=G.p,K=__vox.KEYS;let b=null,back=0,h0=e.hp,done=0;stepE(60*14,i=>{if(done)return;p.hp=5;p.inv=2;const s=G.em.shots.find(q=>q.k==='bomb');K.clear();if(s&&s.st==='back')back=1;if(back&&!s||e.dead)done=1;if(s&&s.st==='fuse'){const a=Math.atan2(e.x-s.x,e.z-s.z);p.x=s.x-Math.sin(a)*(w==='pebble'?22:9);p.z=s.z-Math.cos(a)*(w==='pebble'?22:9);p.y=groundAt(p.x,p.z,p.y+9);p.ry=a;if(i%14<5)K.add('KeyJ');}});K.clear();say('bomb knocked back with '+w,back&&(e.dead||e.hp<h0),'hp '+h0+' -> '+e.hp);}
  for(const t of ['iguard','cimp','lcent','mortar','lmage','slime','beetle']){const e=setE(t,40);stepE(30);e.open=1;const n=G.fxs.length;damage(e,99,0,0);say(t+' crumbles',e.dead&&G.fxs.some(f=>f.anim==='Crumble'));stepE(150);}
  return {ok,out};}'''
-FILM=[('iguard',26,'slam',1.0),('iguard',26,'bash',.75),('cimp',40,'throw',.62),('lcent',60,'roll',1.3),('mortar',70,'fire',.95),('lmage',45,'erupt',1.7),('lmage',45,'globs',1.6),('lmage',26,'wave',1.6),('beetle',18,None,1.4),('slime',22,None,1.5),('lmage',26,'die',.7),('iguard',26,'die',1.3)]
+FILM=[('iguard',30,'hot',.9),('iguard',26,'slam',1.08),('iguard',26,'bash',.75),('cimp',40,'throw',.62),('lcent',60,'roll',1.3),('mortar',70,'fire',.95),('lmage',45,'erupt',1.7),('lmage',45,'globs',1.6),('lmage',26,'wave',1.6),('beetle',18,None,1.4),('slime',22,None,1.5),('lmage',26,'die',.7),('iguard',26,'die',1.3)]
 async def main():
   async with async_playwright() as p:
     ex=os.environ.get('CHROME');b=await p.chromium.launch(**({'executable_path':ex} if ex else {}),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
@@ -25,9 +25,9 @@ async def main():
       from PIL import Image
       ims=[]
       for i,(t,D,st,at) in enumerate(FILM):
-        await pg.evaluate('''([t,D,st,at])=>{window.SIDE=1;const G=__vox.G,e=setE(t,D);G.p.inv=99;window.__camHook=c=>{const p=G.p,k=.72;c.tgt[0]=e.x*k+p.x*(1-k);c.tgt[1]=e.y+8;c.tgt[2]=e.z*k+p.z*(1-k);c.dist=st==='wave'?120:t==='iguard'||t==='mortar'?110:62;};if(t==='cimp')for(const o of [-14,14]){const q=spawnEnemy(t,e.x+o,e.z-o);q.cool=9;}stepE(20);if(st==='die'){e.open=1;damage(e,99,0,0);}else if(st){e.I.ry=Math.atan2(G.p.x-e.x,G.p.z-e.z);e.state=st;e.st=0;e.fired=0;e.I.t=0;}else if(t==='beetle'){e.state='fuse';e.st=0;}stepE(Math.round(at*60),()=>{G.p.inv=9;});G.state='paused';for(const q of ['pausebox','ov'])document.getElementById(q)&&0;for(const q of ['hud','gfx'])if(document.getElementById(q))document.getElementById(q).style.display='none';window.WG=[0,1,2,3,4,5,6,7].map(k=>Math.round(groundAt(e.x+Math.sin(k*.785)*26,e.z+Math.cos(k*.785)*26,e.y+20)-e.y));}''',[t,D,st,at])
+        await pg.evaluate('''([t,D,st,at])=>{window.SIDE=1;const G=__vox.G,e=setE(t,D);G.p.inv=99;window.__camHook=c=>{const p=G.p,k=.72;c.tgt[0]=e.x*k+p.x*(1-k);c.tgt[1]=e.y+8;c.tgt[2]=e.z*k+p.z*(1-k);c.dist=st==='wave'?120:t==='iguard'||t==='mortar'?110:62;};if(t==='cimp')for(const o of [-14,14]){const q=spawnEnemy(t,e.x+o,e.z-o);q.cool=9;}stepE(20);if(st==='hot'){e.hp=2;}else if(st==='die'){e.open=1;damage(e,99,0,0);}else if(st){e.I.ry=Math.atan2(G.p.x-e.x,G.p.z-e.z);e.state=st;e.st=0;e.fired=0;e.I.t=0;}else if(t==='beetle'){e.state='fuse';e.st=0;}stepE(Math.round(at*60),()=>{G.p.inv=9;});G.state='paused';for(const q of ['pausebox','ov'])document.getElementById(q)&&0;for(const q of ['hud','gfx'])if(document.getElementById(q))document.getElementById(q).style.display='none';window.WG=[0,1,2,3,4,5,6,7].map(k=>Math.round(groundAt(e.x+Math.sin(k*.785)*26,e.z+Math.cos(k*.785)*26,e.y+20)-e.y));}''',[t,D,st,at])
         await pg.wait_for_timeout(2500);print(t,st,await pg.evaluate('WG'));f=f'{OUT}/_ef{i}.png';await pg.screenshot(path=f);ims.append(Image.open(f).convert('RGB').resize((480,315)))
-      c=Image.new('RGB',(480*3,315*4))
+      c=Image.new('RGB',(480*3,315*-(-len(ims)//3)))
       for i,m in enumerate(ims):c.paste(m,(i%3*480,i//3*315))
       c.save(OUT+'/ember_foes.png');print('saved')
     else:
