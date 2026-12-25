@@ -3,11 +3,11 @@ and checks that being knocked out resets the fight and keeps the retry point out
 import os, asyncio, json
 from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-B = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6}
+B = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6,'hound':7,'wyrml':7,'forge':7}
 JS = """([t,lvl])=>{const V=__vox,G=V.G,TS=V.TS;newGame('momo',lvl);ov(null);G.state='play';TS.mx=TS.my=TS.jump=0;const p=G.p,A=V.AR();let e=G.en.find(q=>q.t===t);
- const c=t==='matriarch'?{x:G.vault.x,z:G.vault.z,r:G.vault.R}:e.home?(['gloom','shardback','scorpk','jarl'].includes(t)?{x:e.home[0],z:t==='jarl'?327.5*6:e.home[1],r:50}:{x:A.x*6,z:A.z*6,r:A.r*6}):0;
+ const c=t==='matriarch'?{x:G.vault.x,z:G.vault.z,r:G.vault.R}:e.home?(['gloom','shardback','scorpk','jarl','hound','wyrml'].includes(t)?{x:e.home[0],z:t==='jarl'?327.5*6:e.home[1],r:50}:{x:A.x*6,z:A.z*6,r:A.r*6}):0;
  // walk in from outside so a retry point exists
- const aE=t==='matriarch'||!['gloom','shardback','scorpk','jarl'].includes(t)?A.aE:-Math.PI/2;const S=V.SAMP().concat(V.SB());let bi=0,bd=1e9;S.forEach((s,i)=>{const d=Math.abs(Math.hypot(s.x*6-c.x,s.z*6-c.z)-(c.r+34));if(d<bd&&s.kind!=='pit'){bd=d;bi=i;}});const s0=S[bi];p.x=s0.x*6;p.z=s0.z*6;p.y=groundAt(p.x,p.z,240)+.1;p.hp=5;
+ const aE=t==='matriarch'||!['gloom','shardback','scorpk','jarl','hound','wyrml'].includes(t)?A.aE:-Math.PI/2;const S=V.SAMP().concat(V.SB());let bi=0,bd=1e9;S.forEach((s,i)=>{const d=Math.abs(Math.hypot(s.x*6-c.x,s.z*6-c.z)-(c.r+34));if(d<bd&&s.kind!=='pit'){bd=d;bi=i;}});const s0=S[bi];p.x=s0.x*6;p.z=s0.z*6;p.y=groundAt(p.x,p.z,240)+.1;p.hp=5;
  const step=()=>{p.hp=Math.max(p.hp,4);if(G.frost)G.frost.cold=0;if(G.fr&&G.fr.av)G.fr.av=null;if(G.state==='cine')V.KEYS.add('KeyE');gameStep(1/60);V.KEYS.clear();};
  for(let i=0;i<150;i++)step();const out0=BK.hist.length;p.x=c.x+Math.cos(aE)*c.r*.35;p.z=c.z+Math.sin(aE)*c.r*.35;p.y=groundAt(p.x,p.z,t==='jarl'?23*6:A.h*6+30)+.1;for(let i=0;i<30;i++)step();if(t==='matriarch')e=G.vault.boss;if(!e)return 'no boss';
  const seen={},cp=[G.cp.x,G.cp.z];let mv=0,lx=e.x,lz=e.z,n=0,breaks=0,was=0,lh=0,hits=0,maxd=0;const M=e.max;

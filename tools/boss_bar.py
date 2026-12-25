@@ -2,9 +2,9 @@
 import os, asyncio, json
 from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-LV = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6}
+LV = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6,'hound':7,'wyrml':7,'forge':7}
 JS = """([t,lvl,sh])=>{BK.f=null;const V=__vox,G=V.G;localStorage.removeItem('momo3d-run');newGame('momo',lvl);ov(null);G.state='play';G.gs=gearStats();const p=G.p,A=V.AR();let e=G.en.find(q=>q.t===t);const B=document.getElementById('boss'),N=document.getElementById('bossn');
- const mini=['gloom','shardback','scorpk','jarl'].includes(t),c=t==='matriarch'?{x:G.vault.x,z:G.vault.z}:mini?{x:e.home[0],z:t==='jarl'?325*6:e.home[1]}:{x:A.x*6,z:A.z*6};
+ const mini=['gloom','shardback','scorpk','jarl','hound','wyrml'].includes(t),c=t==='matriarch'?{x:G.vault.x,z:G.vault.z}:mini?{x:e.home[0],z:t==='jarl'?325*6:e.home[1]}:{x:A.x*6,z:A.z*6};
  const st=()=>{p.hp=5;p.inv=1;if(G.fr&&G.fr.av)G.fr.av=null;if(G.state==='cine')V.KEYS.add('KeyE');gameStep(1/60);V.KEYS.clear();};
  if(sh!=null){const s=GH.spawn(p.x+15,p.y,p.z,'momo',{...V.SAVE().eq},5);s.st=9;GH.wake(s);for(let k=0;k<sh;k++)st();}
  Object.assign(p,{x:c.x-14,z:c.z-10,vx:0,vy:0,vz:0});p.y=groundAt(p.x,p.z,t==='jarl'?23*6:A.h*6+30)+.1;if(sh!=null&&GH.cur){GH.cur.x=p.x+20;GH.cur.z=p.z;}

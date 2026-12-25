@@ -3,9 +3,9 @@ Prints per attack: seconds of warning now, extra seconds. The player only stands
 import os, asyncio, json
 from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-LV = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6}
+LV = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6,'hound':7,'wyrml':7,'forge':7}
 JS = """([t,lvl,sec])=>{BK.f=null;const V=__vox,G=V.G;localStorage.removeItem('momo3d-run');newGame('momo',lvl);ov(null);G.state='play';G.gs=gearStats();const p=G.p,A=V.AR();let e=G.en.find(q=>q.t===t);
- const mini=['gloom','shardback','scorpk','jarl'].includes(t),c=t==='matriarch'?{x:G.vault.x,z:G.vault.z}:mini?{x:e.home[0],z:t==='jarl'?325*6:e.home[1]}:{x:A.x*6,z:A.z*6};p.x=c.x-14;p.z=c.z-10;p.y=groundAt(p.x,p.z,t==='jarl'?23*6:A.h*6+30)+.1;
+ const mini=['gloom','shardback','scorpk','jarl','hound','wyrml'].includes(t),c=t==='matriarch'?{x:G.vault.x,z:G.vault.z}:mini?{x:e.home[0],z:t==='jarl'?325*6:e.home[1]}:{x:A.x*6,z:A.z*6};p.x=c.x-14;p.z=c.z-10;p.y=groundAt(p.x,p.z,t==='jarl'?23*6:A.h*6+30)+.1;
  const st=()=>{p.hp=5;p.inv=2;if(G.frost)G.frost.cold=0;if(G.fr&&G.fr.av)G.fr.av=null;if(G.state==='cine')V.KEYS.add('KeyE');G.hitstop=0;BK.slow=0;gameStep(1/60);V.KEYS.clear();};
  for(let k=0;k<1500;k++){st();if(t==='matriarch'&&!e)e=G.vault.boss;if(BK.f&&G.state==='play'&&!['wait','intro','cine'].includes(e.state))break;}
  const sig={},rests=[],bad=[];let run=0,name='',r=0,maxu=0,last='',same=0;

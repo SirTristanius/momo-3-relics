@@ -5,7 +5,7 @@
 (()=>{
 const PI=Math.PI,sn=Math.sin,cs=Math.cos,hx=(a,b,c=0)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483647);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;};
 const SEG=9,GAP=5;
-window.emberFoesG=function*(A,K){const {V,put,get,part,model,reg}=A,{pt,el,flesh}=K;
+window.emberFoesG=function*(A,K){window.__breg={};const {V,put,get,part,model}=A,reg=(id,o)=>{window.__breg[id]=o;return A.reg(id,o);},{pt,el,flesh}=K;
  const horn=(v,a,b,c,r0,r1,f,g)=>{K.horn(v,a,b,c,r0,r1,f,g);const n=Math.ceil((Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])+Math.hypot(c[0]-b[0],c[1]-b[1],c[2]-b[2]))*2)+1;for(let i=0;i<=n;i++){const t=i/n,u=1-t,p=k=>u*u*a[k]+2*u*t*b[k]+t*t*c[k];pt(v,p(0),p(1),p(2),typeof f==='function'?(x,y,z)=>f(x,y,z,t):f,g);}},seg=(v,a,b,r0,r1,f,g)=>horn(v,a,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],b,r0,r1,f,g);
  const G=()=>V(-3,-4,-34,38,64,34),P=(n,v,piv=[0,0,0],par=-1,o={})=>part(n,v,piv,par,{noise:.03,...o});
  const cut=f=>{const t=G(),L=[];f(t);for(let z=-34;z<=34;z++)for(let y=-4;y<=64;y++)for(let x=0;x<=38;x++){const c=get(t,x,y,z);if(c==null||c===0)continue;L.push([x,y,z,...(typeof c==='number'?['#'+(c&0xffffff).toString(16).padStart(6,'0'),c>>24&1]:[c,0])]);}return L;};
@@ -220,13 +220,14 @@ window.emberFoesG=function*(A,K){const {V,put,get,part,model,reg}=A,{pt,el,flesh
   [[0,0,9],[3.4,2,6.6],[3,-3,7.4],[0,4.4,5.6],[0,-4.6,5]].forEach(([x,z,h],i)=>parts.push(W('fl'+i,[0,0,z],0,t=>horn(t,[x,0,z],[x+.8,h*.45,z],[x*.7,h,z],1.9,.45,(a,b,c,q)=>[q<.25?HT[2]:q<.6?HT[3]:HT[4],1]),{noise:0})));
   reg('e_fire',model('Burning ground','mobv',10,parts,{cat:'Traps & machines',info:'Emberforge Depths · left behind by hot coals and lava',anims:['Idle'],lights:[[0,5,0,'#ff8a2a',34,0]]}));}yield;
  {const LMG=window.__lmg;reg('e_wave',LMG.wv=model('Lava wave','mobv',14,[0,1,2,3].map(k=>{const v=V(-7,0,-10,7,18,9);for(let x=-7;x<=7;x++){const h=5.5+2.6*sn(x*.75+k*1.9)+1.7*sn(x*1.7-k*2.3)+(hx(x,k)%7===0?3:0),lean=.35+.12*sn(x*.6+k);for(let y=0;y<=h;y++){const u=y/h,zc=u*u*h*lean,w=2.9*(1-u*.8);for(let z=-10;z<=9;z++){const d=z-zc;if(d<-w-(y<2?1.5:0)||d>w)continue;const c=d>w-1.1&&u<.6&&hx(x>>1,y>>1,k)%4===0;put(v,x,y,z,c?'#332c35':u>.82?HT[4]:u>.55?HT[3]:u>.2?HT[2]:'#c4360c',c?0:1);}}for(let z=-10;z<=-3;z++)if(hx(x,z,k)%3)put(v,x,0,z,z<-6?'#332c35':'#a8380e',z<-6?0:1);if(hx(x,k,3)%5===0)put(v,x,Math.round(h)+2,Math.round(h*lean)+1,HT[2],1);}return P('x0w'+k,v,[0,0,0],-1,{noise:0});}),{cat:'Traps & machines',info:'Emberforge Depths · one piece of the ring that runs out from the Lava warlock. Jump over it',anims:['Burst'],lights:[]}));if(LMG.later)LMG.later({e_wave:LMG.wv,iguard:LMG.ig});}yield;
+ if(window.emberBossesG)yield*window.emberBossesG(A,K,{REG:window.__breg});
  if(window.CRUMBLE)yield*window.CRUMBLE.build();
 };
 
 /* ---------- movement ---------- */
 const IDS=new Set(['e_pool','e_trail','e_boom','iguard','cimp','lcent','mortar','e_bomb','slime_ember','beetle_ember','lmage','e_fire','e_spout','e_wave']);
 window.EMBER_IDS=IDS;window.__lmg={};
-window.EMBER_POSE=(inst,S,t,a,m)=>{if(!IDS.has(m.id))return false;const id=m.id,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),ez=x=>{x=cl(x);return x*x*(3-2*x);},Z=[.001,.001,.001],hu=a==='Hurt'?sn((t%1)*PI):0;
+window.EMBER_POSE=(inst,S,t,a,m)=>{if(window.EBOSS_POSE&&EBOSS_POSE(inst,S,t,a,m))return true;if(!IDS.has(m.id))return false;const id=m.id,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),ez=x=>{x=cl(x);return x*x*(3-2*x);},Z=[.001,.001,.001],hu=a==='Hurt'?sn((t%1)*PI):0;
  const T2=(n,r,q=[0,0,0],s=[1,1,1])=>{S(n+'R',r,q,s);S(n+'L',[r[0],-r[1],-r[2]],[-q[0],q[1],q[2]],s);},kf=(p,K)=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const [a0,x0]=K[i],[a1,x1]=K[i+1],k=ez((p-a0)/(a1-a0));return x0+(x1-x0)*k;};
  // in the dark level the black stone needs light of its own, or he vanishes against the floor
  if(inst.ig&&(!inst.tint||inst.tint.lm)&&a!=='Crumble'){inst.tint=id==='lmage'?[1,.52,.3,.17]:[1,.6,.4,.1];inst.tint.lm=1;}
