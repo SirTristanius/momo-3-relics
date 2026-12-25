@@ -44,10 +44,10 @@ const C=window.CRUMBLE={env:null,q:[],L4,add(id,m,parts){this.q.push([id,m,parts
   return true;},
  rot(ax,a){const c=Math.cos(a),s=Math.sin(a),t=1-c,[x,y,z]=ax;return [t*x*x+c,t*x*y+s*z,t*x*z-s*y,0,t*x*y-s*z,t*y*y+c,t*y*z+s*x,0,t*x*z+s*y,t*y*z-s*x,t*z*z+c,0,0,0,0,1];},
  draw(I,draws,lights){const {M}=this.env,Q=I.m.crum,T=I.cr?I.t:I.t%5.2;let S=I.cr||I.cr0;if(!S||!this.step(S,T)){S=this.start(I);I.cr0=S;this.step(S,T);}
-  const R=M.mul(M.T(I.x,I.y,I.z),M.mul(M.RY(I.ry||0),M.S(I.s||1,I.s||1,I.s||1))),out=(mh,mt,tint)=>draws.push([mh,M.mul(R,mt),tint||null,0,false,I,undefined]),sh=T>.62&&T<.98?(T-.62)*.9:0;
+  const R=M.mul(M.T(I.x,I.y,I.z),M.mul(M.RY(I.ry||0),M.S(I.s||1,I.s||1,I.s||1))),out=(mh,mt,tint)=>draws.push([mh,M.mul(R,mt),tint||(I.cr?[.8,.68,.62,.2]:null),0,false,I,undefined]),sh=T>.62&&T<.98?(T-.62)*.9:0;
   for(const k of S.ks){if(k.dead)continue;const e=k.e,liv=T<k.ts,mh=liv?(S.hot&&e.hot||e.live):T<k.ta?e.st:T<k.ta+.22?e.a1:e.a2,j=k.go?0:sh,jx=j?(hx(k.i,Math.floor(T*40))%7-3)*.09*j*3:0,jz=j?(hx(k.i+9,Math.floor(T*40))%7-3)*.09*j*3:0,L=[...k.m];
    // turn the piece round its own middle, on top of the pose it died in
-   L[12]=L[13]=L[14]=0;const mt=M.mul(M.T(k.p[0]+jx,k.p[1],k.p[2]+jz),M.mul(this.rot(k.ax,k.an),M.mul(L,M.T(-e.c[0],-e.c[1],-e.c[2]))));out(mh,mt,!liv&&T<k.ts+.09?[1,.42,.1,.55*(1-(T-k.ts)/.09)]:null);
+   L[12]=L[13]=L[14]=0;const mt=M.mul(M.T(k.p[0]+jx,k.p[1],k.p[2]+jz),M.mul(this.rot(k.ax,k.an),M.mul(L,M.T(-e.c[0],-e.c[1],-e.c[2]))));out(mh,mt,!liv&&T<k.ts+.09?[1,.42,.1,.55*(1-(T-k.ts)/.09)]:I.cr&&!liv?[.86,.7,.64,.3]:null);
    if(!liv&&T>=k.ta+.2){const u=T-k.ta-.2;for(let q=0;q<2;q++)out(this.bit[2+q],M.T(k.p[0]+Math.sin(u*5+k.i+q*3)*2+u*9,k.p[1]+u*(17+q*9),k.p[2]+Math.cos(u*4+k.i+q*2)*2));}}
   for(const c of S.cr)if(T>=c.t0&&T<c.t0+1.7){if(c.g&&T<c.t0+.8)out(this.emb[c.q],M.T(...c.p));else out(this.bit[c.q],M.T(...c.p));}
   // dust where the pieces come down
