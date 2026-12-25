@@ -84,7 +84,7 @@ const DKN='#120a0e',i2=o=>sn(o*3.7);
 window.EBOSS.lib={PI,sn,cs,hx,cl,ez,mix,HT,VW};
 /* ================= poses ================= */
 const NO=[0,0,0],ON=[1,1,1];
-window.EBOSS_POSE=(inst,S,t,a,m)=>{const id=m.id;if(id==='e_breath'){const b=Math.floor(t*14)%4;for(let q=0;q<4;q++)S('b'+q,[0,0,0],[0,0,0],q===b?[1,1,1]:[0,0,0]);return true;}if(id==='e_col'||id==='e_ring'){if(id==='e_ring')S('r',[inst.ig?0:0,t*2,0],[0,inst.ig?0:11,0]);return true;}if(id==='hound')houndPose(inst,S,t,a,m);else if(id==='wyrml')wyrmPose(inst,S,t,a,m);else if(id==='forge'&&window.FORGE_POSE)FORGE_POSE(inst,S,t,a,m);else return false;return true;};
+window.EBOSS_POSE=(inst,S,t,a,m)=>{const id=m.id;if(id==='e_breath'){const b=Math.floor(t*14)%4;for(let q=0;q<4;q++)S('b'+q,[0,0,0],[0,0,0],q===b?[1,1,1]:[0,0,0]);return true;}if(id==='e_lake'){const c=t%5,q=c<.3?0:c<.5?1:c<4?2+Math.floor(t*4)%3:c<4.3?1:0;for(let i=0;i<5;i++)S('x8c'+i,[0,0,0],[0,0,0],i===q?[1,1,1]:[0,0,0]);return true;}if(id==='e_anvil'||id==='e_link')return true;if(id==='e_slag'){const o=inst.ig?(inst.x|0)%2:0;S('r'+o,[inst.ig?0:t*2,t,0],[0,inst.ig?0:9,0]);S('r'+(1-o),[0,0,0],[0,0,0],[0,0,0]);return true;}if(id==='e_col'||id==='e_ring'){if(id==='e_ring')S('r',[inst.ig?0:0,t*2,0],[0,inst.ig?0:11,0]);return true;}if(id==='hound')houndPose(inst,S,t,a,m);else if(id==='wyrml')wyrmPose(inst,S,t,a,m);else if(id.startsWith('forge')&&window.FORGE_POSE)FORGE_POSE(inst,S,t,a,m);else return false;return true;};
 const kf=(p,K)=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const [a0,x0]=K[i],[a1,x1]=K[i+1];return x0+(x1-x0)*ez((p-a0)/(a1-a0));};
 window.EBOSS.kf=kf;
 function houndPose(inst,S,t,a,m){const ig=inst.ig,on=(n,c,q=NO,r=NO)=>S(n,r,q,c?ON:NO),hu=a==='Hurt'?sn((t%1)*PI):0;
