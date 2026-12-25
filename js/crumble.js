@@ -5,7 +5,7 @@
    momo.js sets CRUMBLE.env and calls draw() for every instance with anim 'Crumble'; start() freezes the pose of a beaten enemy. */
 (()=>{
 const hx=(a,b,c=0)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483647);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;},rn=(a,b)=>hx(a,b,7)%1000/1000;
-const CS={iguard:7,cimp:4.2,lcent:6,mortar:6.4,slime_ember:5.4,beetle_ember:5,lmage:8.6,hound:8.4,wyrml:8,forge3:15},ON=1<<25,GL=1<<24,L4=4.7,DG=-150;
+const CS={iguard:7,cimp:4.2,lcent:6,mortar:6.4,slime_ember:5.4,beetle_ember:5,lmage:8.6,hound:8.4,wyrml:8,forge3:18},ON=1<<25,GL=1<<24,L4=4.7,DG=-150;
 const C=window.CRUMBLE={env:null,q:[],L4,add(id,m,parts){this.q.push([id,m,parts]);},
  *build(){const E=this.env;if(!E){this.q=[];return;}const {V,put,upload}=E,one=(c,g,n=1)=>{const v=V(-1,-1,-1,1,1,1);put(v,0,0,0,c,g);if(n>1)put(v,1,0,0,c,g);return upload(v,.03);};
   this.bit=[one('#4d4549',0),one('#3b3539',0,2),one('#7a7174',0),one('#8d8487',0)];this.emb=[one('#f0601a',1),one('#ffa82e',1)];
