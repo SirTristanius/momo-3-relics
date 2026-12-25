@@ -15,7 +15,7 @@ window.emberFoesG=function*(A,K){const {V,put,get,part,model,reg}=A,{pt,el,flesh
  const T=(n,piv,par,f,o)=>{const L=cut(f);return [['R',1],['L',-1]].map(([s,q])=>P(n+s,lay(L,[q]),[q*piv[0],piv[1],piv[2]],typeof par==='string'&&par[0]==='*'?par.slice(1)+s:par,o));};
  const bx=(t,x0,x1,y0,y1,z0,z1,f,g)=>{for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)pt(t,x,y,z,f,g);};
  const front=(t,x,y,z1=30)=>{for(let z=z1;z>-10;z--)if(get(t,x,y,z))return z;return 0;};
- const mk=(id,name,h,parts,info,lights,anims,cat='Enemies')=>reg(id,model(name,'mobv',h,parts,{cat,info,anims,lights:lights.map(l=>[...l.slice(0,5),typeof l[5]==='string'?Math.max(0,parts.findIndex(p=>p.n===l[5])):l[5]])}));
+ const mk=(id,name,h,parts,info,lights,anims,cat='Enemies')=>{const o=model(name,'mobv',h,parts,{cat,info,anims,lights:lights.map(l=>[...l.slice(0,5),typeof l[5]==='string'?Math.max(0,parts.findIndex(p=>p.n===l[5])):l[5]])});reg(id,o);return o;};
  /* materials: few flat colours, light above, dark below */
  const IR=(x,y,z)=>{const h=hx(x>>1,y>>1,z>>1)%9;return h===0?'#46424d':h<3?'#2b2930':'#37343d';},IL='#5d5864',IE='#7d7784',RV='#a89e98',DK='#17151b';
  const HT=['#5a1c10','#a8380e','#f0601a','#ffa82e','#ffe9a0'],LV=(x,y,z)=>{const w=sn(x*.8+sn(y*.6)*1.4)+sn(z*.75-y*.45);return [w>1.1?HT[4]:w>.3?HT[3]:w>-.9?HT[2]:'#d8480e',1];};
@@ -119,10 +119,26 @@ window.emberFoesG=function*(A,K){const {V,put,get,part,model,reg}=A,{pt,el,flesh
    W('stk',[0,14,-10],'body',t=>{for(let y=14;y<=23;y++)for(let x=0;x<=2;x++)for(let z=-12;z<=-8;z++){const r=Math.hypot(x,z+10);if(r>(y>21?2.6:1.9))continue;if(y>21&&r<1.2)continue;put(t,x,y,z,y>21?IL:IR(x,y,z));}})];
   for(const [n,z,q] of [['f',4.6,1],['b',-4.6,-1]])parts.push(...T(n,[6.4,10,z],'body',t=>{el(t,6.8,10,z,2.4,2.4,2.4,IL);seg(t,[7,10.4,z],[12.6,14.4,z+q*4],1.9,1.6,IR);el(t,12.6,14.4,z+q*4,2.2,2.2,2.2,IL);put(t,13,14,z+q*4+2*q,RV);}),
    ...T(n+'2',[12.6,14.4,z+q*4],'*'+n,t=>{seg(t,[12.6,14,z+q*4],[14,8,z+q*5.4],1.7,1.7,IR);seg(t,[14,8,z+q*5.4],[14.8,2.4,z+q*6.4],1.05,1.05,IE);for(let x=11;x<=18;x++)for(let k=-4;k<=4;k++){const r=Math.hypot(x-14.8,k);if(r<3.5)for(let y=0;y<=(r<2?2:1);y++)put(t,x,y,Math.round(z+q*6.4)+k,y===0?DK:IL);}}));
-  mk('mortar','Mortar walker',38,parts,'Emberforge Depths · a siege mortar that got up and walked. It lobs coal bombs from far away. Strike a bomb before it goes off and it flies back at them',[[0,30,0,'#ffa82e',44,'gun'],[0,11,-13,'#ff7a1e',22,0]],['Idle','Walk','Fire','Hurt','Crumble']);
+  // fire and smoke out of the barrel
+  for(let k=0;k<3;k++){const v=V(-9,31,-9,9,58,9);[[0,0,18,3.4],[2.6,1,12,2.2],[-2.4,1.6,13,2.2],[.8,-2.6,11,2.2],[-1.4,-2,9,2]].forEach(([x0,z0,h0,w0],i)=>{const H=h0*[.8,1.15,.7][k]+hx(i,k)%4;for(let y=0;y<=H;y++){const u=y/H,w=w0*(1-u*.9),cx=x0*(1+u*.8)+sn(y*.5+i+k*2)*u,cz=z0*(1+u*.8)+cs(y*.5+i+k)*u;for(let x=-9;x<=9;x++)for(let z=-9;z<=9;z++){const r=Math.hypot(x-cx,z-cz);if(r>Math.max(.55,w))continue;const h=u*.95+r/w0*.1;put(v,x,33+y,z,h<.2?HT[4]:h<.5?HT[3]:h<.76?HT[2]:'#c4360c',1);}}});parts.push(P('x1f'+k,v,[0,15,0],'gun',{noise:0}));}
+  [[5,0],[6.6,12],[7.6,45],[8,76]].forEach(([Q,sp],k)=>{const v=V(-13,-13,-13,13,13,13),B=[[0,0,0,1],[.6,.25,.3,.66],[-.6,.2,-.3,.64],[.1,.5,-.45,.6],[-.2,-.3,.6,.6]];for(let x=-13;x<=13;x++)for(let y=-13;y<=13;y++)for(let z=-13;z<=13;z++){let q=9,up=0;for(const [a,b,c,r] of B){const d=Math.hypot(x-a*Q,y-b*Q,z-c*Q)/(Q*r);if(d<q){q=d;up=(y-b*Q)/(Q*r);}}if(q>1||hx(x>>1,y>>1,z>>1)%100<sp)continue;put(v,x,y,z,k===0&&up<0?HT[1]:up>.35?'#6a6066':up>-.3?'#4e464c':'#38323a',k===0&&up<0?1:0);}parts.push(P('x4s'+k,v,[0,0,0],-1,{noise:0}));});
+  const MO=mk('mortar','Mortar walker',38,parts,'Emberforge Depths · a siege mortar that got up and walked. It lobs coal bombs from far away. Strike a bomb before it goes off and it flies back at them',[[0,30,0,'#ffa82e',44,'gun'],[0,11,-13,'#ff7a1e',22,0]],['Idle','Walk','Fire','Hurt','Crumble']);
   const b=V(-6,0,-6,6,16,6);for(let z=-6;z<=6;z++)for(let y=0;y<=11;y++)for(let x=-6;x<=6;x++){const r=Math.hypot(x,y-5.5,z);if(r>5.6)continue;const c=CK(x,y,z,.2),e=y===5||y===6;put(b,x,y,z,e?((x+z+40)%4===0?RV:IL):c?HT[2]:hx(x>>1,y>>1,z>>1)%3?'#1f1b20':'#352f37',c&&!e?1:0);}for(let y=11;y<=12;y++)for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)put(b,x,y,z,IE);
   const f=V(-3,11,-3,3,17,3);horn(f,[0,12,0],[0,14.6,0],[1.6,15.4,0],.5,.5,'#8a7258');el(f,1.8,15.6,0,1,1,1,[HT[4],1]);
-  reg('e_bomb',model('Coal bomb','mobv',16,[P('ball',b,[0,5.5,0],-1),P('fuse',f,[0,12,0],0,{noise:0})],{cat:'Traps & machines',info:'Emberforge Depths · fired by the Mortar walker. Knock it back with any weapon',anims:['Roll','Idle'],lights:[[1,15,0,'#ffb02e',26,1]]}));}yield;
+  const BO=model('Coal bomb','mobv',16,[P('ball',b,[0,5.5,0],-1),P('fuse',f,[0,12,0],0,{noise:0})],{cat:'Traps & machines',info:'Emberforge Depths · fired by the Mortar walker. Knock it back with any weapon',anims:['Roll','Idle'],lights:[[1,15,0,'#ffb02e',26,1]]});reg('e_bomb',BO);yield;
+  /* the end of a bomb: first everything is sucked in (x8i), then it bursts (x8b): white-hot ball, orange lumps, dark smoke that comes apart; lumps of coal fly, the floor stays scorched */
+  const bp=[];{const v=V(-13,0,-13,13,1,13);for(let z=-13;z<=13;z++)for(let x=-13;x<=13;x++){const r=Math.hypot(x,z)+hx(x>>1,z>>1)%4*.9;if(r<13)put(v,x,0,z,r<5?'#17151b':hx(x,z)%7===0?HT[1]:r<9?'#211c20':'#2e272b',hx(x,z)%7===0&&r>=5?1:0);}bp.push(P('x8s',v,[0,0,0],-1,{noise:0}));}
+  [[17,10],[12,5.5],[7.5,2.5]].forEach(([a,b],k)=>{const v=V(-18,0,-18,18,26,18);for(let i=0;i<30;i++){const y=1-(i+.5)/30*1.45,r=Math.sqrt(1-y*y),t=i*2.4+k*.35;for(let q=0;q<=1;q+=.08){const d=b+(a-b)*q;put(v,cs(t)*r*d,6+y*d,sn(t)*r*d,q<.25?HT[4]:q<.55?HT[3]:q<.8?HT[2]:'#c4360c',1);}}bp.push(P('x8i'+k,v,[0,0,0],-1,{noise:0}));});
+  const LB=[[0,0,0]];for(let i=0;i<12;i++){const y=1-(i+.5)/12*1.35,r=Math.sqrt(1-y*y);LB.push([cs(i*2.4)*r,y,sn(i*2.4)*r]);}
+  const BC=[HT[4],HT[3],HT[2],'#c4360c','#6a2418','#3a3034','#4c444a','#5e565c'];
+  for(let k=0;k<9;k++){const Q=[6,12,16,18,19,19.5,19.5,19,18.5][k],sp=[0,0,0,4,16,34,54,73,88][k],yc=[6,8,10,12,14,16,18,20,22][k],v=V(-24,0,-24,24,44,24);
+    for(let z=-24;z<=24;z++)for(let y=0;y<=44;y++)for(let x=-24;x<=24;x++){if(Math.hypot(x,y-yc,z)>Q*1.16)continue;let d=9,up=0;LB.forEach(([a,b,c],i)=>{const l=i?.58:0,r=(i?.46+hx(i,3)%5*.035:.72)*Q,D=Math.hypot(x-a*Q*l,y-yc-b*Q*l,z-c*Q*l)/r;if(D<d){d=D;up=(y-yc-b*Q*l)/r;}});if(d>1||d<.5&&k<5||hx(x>>1,y>>1,z>>1)%100<sp)continue;
+      const h=k*.115+up*.13+(sn(x*.42+k)+sn(y*.5-z*.3)+sn(z*.45+1))*.055+.02,c=Math.max(0,Math.min(7,Math.floor(h*8)));put(v,x,y,z,BC[c],c<4?1:0);}
+    bp.push(P('x8b'+k,v,[0,0,0],-1,{noise:0}));yield;}
+  for(let i=0;i<9;i++){const v=V(-2,-2,-2,2,2,2);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)if(Math.abs(x)+Math.abs(y)+Math.abs(z)<(i%3?2:3)&&hx(x+i,y,z)%5)put(v,x,y,z,(x+y+z)%2?HT[2]:'#2b2329',(x+y+z)%2?1:0);put(v,0,0,0,HT[2],1);bp.push(P('x9d'+i,v,[0,0,0],-1,{noise:0}));}
+  const BM=model('Bomb blast','mobv',34,bp,{cat:'Traps & machines',info:'Emberforge Depths · what is left of a coal bomb: it draws all the fire in and bursts',anims:['Burst'],lights:[[0,12,0,'#ff9a2a',70,0]]});reg('e_boom',BM);
+  // in the viewer the Mortar walker shows the whole shot, so he carries the bomb and its blast (same meshes, not built twice)
+  for(const [o,q] of [[BO,'x7'],[BM,'']]){const n=MO.parts.length;for(const p of o.parts)MO.parts.push({...p,n:q+p.n,par:typeof p.par==='number'&&p.par>=0?p.par+n:p.par});}}yield;
 
  /* ===== CRUSTED SLIME: a lump of lava that is cooling from outside. Thick crust plates ride on it; every hop throws them apart ===== */
  {const C=[0,6.4,0],q=(x,y,z,g=0)=>Math.sqrt((x/(9.4+g))**2+(Math.max(0,y-C[1])/(8.4+g))**2+(Math.max(0,C[1]-y)/(9+g))**2+(z/(9.4+g))**2);
@@ -175,7 +191,7 @@ window.emberFoesG=function*(A,K){const {V,put,get,part,model,reg}=A,{pt,el,flesh
 };
 
 /* ---------- movement ---------- */
-const IDS=new Set(['iguard','cimp','lcent','mortar','e_bomb','slime_ember','beetle_ember','lmage','e_fire','e_spout','e_wave']);
+const IDS=new Set(['e_boom','iguard','cimp','lcent','mortar','e_bomb','slime_ember','beetle_ember','lmage','e_fire','e_spout','e_wave']);
 window.EMBER_IDS=IDS;
 window.EMBER_POSE=(inst,S,t,a,m)=>{if(!IDS.has(m.id))return false;const id=m.id,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),ez=x=>{x=cl(x);return x*x*(3-2*x);},Z=[.001,.001,.001],hu=a==='Hurt'?sn((t%1)*PI):0;
  const T2=(n,r,q=[0,0,0],s=[1,1,1])=>{S(n+'R',r,q,s);S(n+'L',[r[0],-r[1],-r[2]],[-q[0],q[1],q[2]],s);},kf=(p,K)=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const [a0,x0]=K[i],[a1,x1]=K[i+1],k=ez((p-a0)/(a1-a0));return x0+(x1-x0)*k;};
@@ -187,8 +203,12 @@ window.EMBER_POSE=(inst,S,t,a,m)=>{if(!IDS.has(m.id))return false;const id=m.id,
   const d=2*PI/SEG*cu,R=[],dir=o.lift||0;let y=0,z=0,f=ph;for(let i=0;i<SEG;i++){const fi=f-d*i+(i<3?-dir*(3-i)*.32:0);R.push([y,z,fi]);const g=fi-d/2+(i<3?0:0);y+=sn(g)*GAP;z-=cs(g)*GAP;}
   const my=Math.min(...R.map(q=>q[0]+(cu>.5?0:0))),mz=R.reduce((q,r)=>q+r[1],0)/SEG;R.forEach(([yy,zz,fi],i)=>{const w=wave*sn(t*(o.sp||7)-i*.85),wy=wave*cs(t*(o.sp||7)-i*.85)*.16;S('s'+i,[fi,wy+(o.turn||0)*(4-i)*.05,(o.roll||0)],[w*1.7,yy-my+(o.y||0)+Math.abs(o.bob||0)*sn(t*9-i),zz-mz-(20-GAP*i)+(o.z||0)]);
    if(i)T2('g'+i,[0,-sn(t*(o.leg||0)-i*1.1)*.42*(1-cu),cu*-1.1+Math.max(0,cs(t*(o.leg||0)-i*1.1))*.3*(o.leg?1:0)*(1-cu)+(o.kick?sn(t*17+i)*.4:0)]);});}
+ // a bomb's end, T = time since it began to draw in; burst at .17
+ function boom(T,ox,oz){const no=[0,0,0],on=(n,s,q=no,r=no)=>S(n,r,q,s?[1,1,1]:no),O=[ox,0,oz],B=[.17,.23,.3,.38,.48,.6,.74,.9,1.07,1.25];for(let k=0;k<3;k++)on('x8i'+k,T>=k*.057&&T<(k+1)*.057,O,[0,T*3,0]);for(let k=0;k<9;k++)on('x8b'+k,T>=B[k]&&T<B[k+1],O);on('x8s',T>=.2&&T<1.7,O);
+  for(let i=0;i<9;i++){const u=T-.17,an=i*2.4+.5,v=26+hx(i,1)%18,y=8+(46+hx(i,2)%26)*u-75*u*u;on('x9d'+i,u>0&&u<1.4&&y>0,[ox+cs(an)*v*u*1.3,y,oz+sn(an)*v*u*1.3],[u*9,u*7,0]);}}
  switch(id){
  case 'e_bomb':{const r=inst.rl??t*5;S('ball',[a==='Roll'?r:0,0,0],[0,a==='Roll'?0:0,0],[1,1,1].map(q=>q*(1+(inst.hot||0)*.12*sn(t*40))));if(inst.hot)inst.tint=[1,.35,.1,inst.hot*(.4+.4*sn(t*36))];S('fuse',[0,0,sn(t*20)*.1]);return true;}
+ case 'e_boom':boom(t%1.9,0,0);return true;
  case 'e_spout':{const p=(inst.fxd?t:t%1.1)/.8,k=p<.18?ez(p/.18):p<.45?1:Math.max(.001,1-ez((p-.45)/.5));S('c',[0,t*2,0],[0,-(1-k)*5,0],[.7+.3*k,Math.max(.001,k*(1+.06*sn(t*40))),.7+.3*k]);S('r',[0,0,0],[0,0,0],[k,1,k].map(q=>Math.max(.001,q)));return true;}
  case 'e_wave':{const k=inst.fxd?1:.8+.2*sn(t*5);S('w',[inst.fxd?0:.06*sn(t*5),0,0],[0,0,0],[1,k,1]);return true;}
  case 'e_fire':{const g=inst.gr??1;S('base',[0,0,0],[0,0,0],[g,1,g]);for(let i=0;i<5;i++)S('fl'+i,[sn(t*7+i*2)*.12,0,sn(t*9+i)*.14],[0,0,0],[1,(.75+.35*sn(t*(9+i)+i*1.7))*g,1]);return true;}
@@ -232,9 +252,13 @@ window.EMBER_POSE=(inst,S,t,a,m)=>{if(!IDS.has(m.id))return false;const id=m.id,
   if(a==='Roll'){const D=3.2,T=inst.once?t:t%D,cu=T<.7?ez(T/.7):inst.once?1:T>2.7?1-ez((T-2.7)/.5):1,ph=inst.rl??(Math.max(0,T-.55)*9);lcent(cu,cu>=1||inst.rl!=null?ph:ph*(cu),0,{y:T<.7?0:Math.abs(sn(ph*4.5))*.5});mn=.1;an=[1.5*cu,0,0];}
   if(a==='Dazed'){const k=sn(t*2)*.08;lcent(.0,0,.5,{sp:3,roll:PI+k,y:3.6,kick:1});mn=.6+sn(t*9)*.2;}
   if(hu)lcent(0,0,.6,{sp:12,lift:hu*.4});T2('man',[0,mn,0]);T2('ant',an);return true;}
- case 'mortar':{let by=sn(t*1.8)*.4,rx=0,rz=0,g=.42+sn(t*.8)*.05,gz=0,li=bl*1.9,sq=1;const F=[['f',0],['b',PI]],w=t*7;let wk=0;if(a==='Walk'){wk=1;by=Math.abs(sn(w))*1.3-.4;rz=sn(w)*.05;g=.3+sn(w*2)*.05;}
-  if(a==='Fire'){const p=inst.once?t/1.6:(t%2.3)/1.6,k=kf(p,[[0,0],[.4,1],[.5,1.05],[.55,-1.3],[.72,-.5],[1,0]]);const u=Math.max(0,k),d=Math.max(0,-k);by=-u*2.4-d*2.6;g=.42-u*.2-d*.1;gz=-d*5;sq=1+u*.09-d*.06;rx=-d*.12+u*.03;li=u*1.6-d*1;if(p<.52)by+=sn(t*60)*.25*u;}
+ case 'mortar':{const SH=a==='Fire'&&!inst.ig,ts=SH?t%5.8:t;let by=sn(t*1.8)*.4,rx=0,rz=0,g=.42+sn(t*.8)*.05,gz=0,li=bl*1.9,sq=1;const F=[['f',0],['b',PI]],w=t*7;let wk=0;if(a==='Walk'){wk=1;by=Math.abs(sn(w))*1.3-.4;rz=sn(w)*.05;g=.3+sn(w*2)*.05;}
+  if(a==='Fire'){const p=SH?Math.min(1,ts/1.6):inst.ig?Math.min(1,t/1.6):(t%2.3)/1.6,k=kf(p,[[0,0],[.4,1],[.5,1.05],[.55,-1.3],[.72,-.5],[1,0]]);const u=Math.max(0,k),d=Math.max(0,-k);by=-u*2.4-d*2.6;g=.42-u*.2-d*.1;gz=-d*5;sq=1+u*.09-d*.06;rx=-d*.12+u*.03;li=u*1.6-d*1;if(p<.52)by+=sn(t*60)*.25*u;}
   S('body',[rx-hu*.25,inst.aim||0,rz],[0,by-hu,-hu*2]);S('gun',[g+hu*.2,0,0],[0,gz*.45*-1*-1,gz*.6],[2-sq,sq,2-sq]);S('stk',[0,0,0],[0,0,0],[1,1+(a==='Fire'?.06*sn(t*30):0),1]);T2('eye',[0,0,0],[0,0,0],[1+hu*.12,1+hu*.12,1]);T2('lid',[0,0,0],[0,-li,0]);
+  {/* flame and smoke from the barrel; in the viewer also the whole life of the bomb: shot, arc, landing, burning fuse, drawing in, burst */
+   const no=[0,0,0],on=(n,c,q=no,r=no)=>S(n,r,q,c?[1,1,1]:no),u=a==='Fire'?ts-.87:9;for(let k=0;k<3;k++)on('x1f'+k,u>=0&&u<.24&&Math.floor(u*24)%3===k);const E=[.06,.3,.6,.95,1.35];for(let k=0;k<4;k++)on('x4s'+k,u>=E[k]&&u<E[k+1],[0,38+u*20-u*u*4,8+u*7]);
+   const b=SH?ts-.88:9,L=1.2,D=72-10*Math.exp(-Math.max(0,b-L)*2.4),bz=b<L?8+54*b/L:D,byy=b<L?31+111*b-114*b*b:Math.max(0,sn(Math.min(1,(b-L)/.28)*PI)*5*(b-L<.28?1:0)),im=b-L-1.33,sh=im>0?Math.max(.01,1-im*3.2):1,live=SH&&b>=0&&im<.17,ho=b>L?cl((b-L)/1.5):0,g2=live?sh*(1+ho*.12*sn(t*40)):0;
+   S('x7ball',[b<L?b*8:9.6+(D-62)/5.5,0,0],[0,byy-.0,bz],[g2,g2,g2]);S('x7fuse',[0,0,sn(t*20)*.1],no,live?[1,1,1]:no);boom(SH&&im>=0?im:9,0,72);}
   for(const [n,o] of F)for(const [s,q] of [['R',1],['L',-1]]){const f=w+o+(q>0?0:PI),l=wk*Math.max(0,cs(f)),y=-by;S(n+s,[0,-q*sn(f)*.3*wk,q*(y*.045+l*.24)]);S(n+'2'+s,[0,0,q*(-y*.06-l*.12)]);}return true;}
  case 'slime_ember':{const D=a==='Move'?1:1.4,p=(t%D)/D,mv=a==='Move'||a==='Attack';let y=0,z=0,sq=1,op=0,ln=0;if(mv){if(p<.25)sq=1-ez(p/.25)*.3;else if(p<.75){const k=(p-.25)/.5;y=sn(k*PI)*(a==='Move'?8:13);sq=1.2-k*.2;op=sn(k*PI)*1;ln=.18-k*.34;if(a==='Attack')z=sn(p*PI)*9;}else{const k=(p-.75)/.25;sq=1-sn(k*PI)*.34;op=(1-k)*.9;}}else{sq=1+sn(t*1.6)*.04;op=.12+.12*sn(t*1.6);}
   sq*=1-hu*.2;op+=hu*.7;const iv=1/Math.sqrt(sq);S('core',[ln,0,0],[0,y,z-hu*2],[iv,sq,iv]);const g=1+.05*sn(t*9)*op;S('top',[-op*.16,sn(t*.7)*.06,op*.1],[0,op*2.6,-op*.6]);T2('pf',[-op*.1,op*.12,-op*.08],[op*1.7,op*.3,op*1.7]);T2('pb',[op*.14,-op*.12,-op*.08],[op*1.9,op*.5,-op*1.9]);T2('eye',[0,0,0],[op*1.4,op*.3,op*1.2],[1,g*(1-bl*.9),1]);S('foot',[0,0,0],[0,-y*0,0],y>1?Z:[1+op*.15,1,1+op*.15]);return true;}
