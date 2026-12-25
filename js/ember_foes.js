@@ -15,7 +15,7 @@ window.emberFoesG=function*(A,K){const {V,put,get,part,model,reg}=A,{pt,el,flesh
  const T=(n,piv,par,f,o)=>{const L=cut(f);return [['R',1],['L',-1]].map(([s,q])=>P(n+s,lay(L,[q]),[q*piv[0],piv[1],piv[2]],typeof par==='string'&&par[0]==='*'?par.slice(1)+s:par,o));};
  const bx=(t,x0,x1,y0,y1,z0,z1,f,g)=>{for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)pt(t,x,y,z,f,g);};
  const front=(t,x,y,z1=30)=>{for(let z=z1;z>-10;z--)if(get(t,x,y,z))return z;return 0;};
- const mk=(id,name,h,parts,info,lights,anims,cat='Enemies')=>{const o=model(name,'mobv',h,parts,{cat,info,anims,lights:lights.map(l=>[...l.slice(0,5),typeof l[5]==='string'?Math.max(0,parts.findIndex(p=>p.n===l[5])):l[5]])});reg(id,o);return o;};
+ const mk=(id,name,h,parts,info,lights,anims,cat='Enemies')=>{const o=model(name,'mobv',h,parts,{cat,info,anims,lights:lights.map(l=>[...l.slice(0,5),typeof l[5]==='string'?Math.max(0,parts.findIndex(p=>p.n===l[5])):l[5]])});reg(id,o);if(anims.includes('Crumble')&&window.CRUMBLE)window.CRUMBLE.add(id,o,parts.slice());return o;};
  /* materials: few flat colours, light above, dark below */
  const IR=(x,y,z)=>{const h=hx(x>>1,y>>1,z>>1)%9;return h===0?'#46424d':h<3?'#2b2930':'#37343d';},IL='#5d5864',IE='#7d7784',RV='#a89e98',DK='#17151b';
  const HT=['#5a1c10','#a8380e','#f0601a','#ffa82e','#ffe9a0'],LV=(x,y,z)=>{const w=sn(x*.8+sn(y*.6)*1.4)+sn(z*.75-y*.45);return [w>1.1?HT[4]:w>.3?HT[3]:w>-.9?HT[2]:'#d8480e',1];};
@@ -220,6 +220,7 @@ window.emberFoesG=function*(A,K){const {V,put,get,part,model,reg}=A,{pt,el,flesh
   [[0,0,9],[3.4,2,6.6],[3,-3,7.4],[0,4.4,5.6],[0,-4.6,5]].forEach(([x,z,h],i)=>parts.push(W('fl'+i,[0,0,z],0,t=>horn(t,[x,0,z],[x+.8,h*.45,z],[x*.7,h,z],1.9,.45,(a,b,c,q)=>[q<.25?HT[2]:q<.6?HT[3]:HT[4],1]),{noise:0})));
   reg('e_fire',model('Burning ground','mobv',10,parts,{cat:'Traps & machines',info:'Emberforge Depths · left behind by hot coals and lava',anims:['Idle'],lights:[[0,5,0,'#ff8a2a',34,0]]}));}yield;
  {const LMG=window.__lmg;reg('e_wave',LMG.wv=model('Lava wave','mobv',14,[0,1,2,3].map(k=>{const v=V(-7,0,-10,7,18,9);for(let x=-7;x<=7;x++){const h=5.5+2.6*sn(x*.75+k*1.9)+1.7*sn(x*1.7-k*2.3)+(hx(x,k)%7===0?3:0),lean=.35+.12*sn(x*.6+k);for(let y=0;y<=h;y++){const u=y/h,zc=u*u*h*lean,w=2.9*(1-u*.8);for(let z=-10;z<=9;z++){const d=z-zc;if(d<-w-(y<2?1.5:0)||d>w)continue;const c=d>w-1.1&&u<.6&&hx(x>>1,y>>1,k)%4===0;put(v,x,y,z,c?'#332c35':u>.82?HT[4]:u>.55?HT[3]:u>.2?HT[2]:'#c4360c',c?0:1);}}for(let z=-10;z<=-3;z++)if(hx(x,z,k)%3)put(v,x,0,z,z<-6?'#332c35':'#a8380e',z<-6?0:1);if(hx(x,k,3)%5===0)put(v,x,Math.round(h)+2,Math.round(h*lean)+1,HT[2],1);}return P('x0w'+k,v,[0,0,0],-1,{noise:0});}),{cat:'Traps & machines',info:'Emberforge Depths · one piece of the ring that runs out from the Lava warlock. Jump over it',anims:['Burst'],lights:[]}));if(LMG.later)LMG.later({e_wave:LMG.wv,iguard:LMG.ig});}yield;
+ if(window.CRUMBLE)yield*window.CRUMBLE.build();
 };
 
 /* ---------- movement ---------- */
@@ -230,8 +231,7 @@ window.EMBER_POSE=(inst,S,t,a,m)=>{if(!IDS.has(m.id))return false;const id=m.id,
  // in the dark level the black stone needs light of its own, or he vanishes against the floor
  if(inst.ig&&(!inst.tint||inst.tint.lm)&&a!=='Crumble'){inst.tint=id==='lmage'?[1,.52,.3,.17]:[1,.6,.4,.1];inst.tint.lm=1;}
  if(hu)inst.tint=[1,1,1,hu*.6];
- /* hardens to dark stone, stands a moment, then falls to pieces of ash */
- if(a==='Crumble'){const T=inst.once?t:t%2.8,h=ez(T/.55),f=T-.8;inst.tint=[.17,.155,.17,h*.96];if(id==='lcent')lcent(0,0,0);m.parts.forEach(p=>{if(/^x\d/.test(p.n))S(p.n,[0,0,0],[0,0,0],[0,0,0]);});if(id==='lmage'){const k=Math.max(.001,1-Math.max(0,f-.1)*1.3);S('x1c0',[0,0,0],[0,0,0],[1+Math.max(0,f)*.3,k,1+Math.max(0,f)*.3]);}if(f>0)m.parts.forEach((p,i)=>{if(/^x\d/.test(p.n))return;if(p.par!==-1&&p.par!=null){const k=Math.max(.001,1-Math.max(0,f-hx(i,3)%10*.03)*1.7);S(p.n,[f*(hx(i,1)%7-3)*.35,0,f*(hx(i,2)%7-3)*.35],[0,-f*2,0],[k,k,k]);}else{const k=Math.max(.001,1-Math.max(0,f-.25)*1.15),y=-Math.min(1,f*f*1.6)*(p.piv?p.piv[1]:6)*.85;S(p.n,[f*.25*(i%2?1:-1),0,f*.18],[0,y,0],[1+f*.25,k,1+f*.25].map(q=>f>1.5?.001:q));}});return true;}
+ // 'Crumble' (hardens to stone, breaks, rots to ash) is js/crumble.js
  const bl=(t%4.1)>3.95?1:0;
  function lcent(cu,ph,wave,o={}){// chain of rings: cu 0 = stretched out, 1 = wheel
   const d=2*PI/SEG*cu,R=[],dir=o.lift||0;let y=0,z=0,f=ph;for(let i=0;i<SEG;i++){const fi=f-d*i+(i<3?-dir*(3-i)*.32:0);R.push([y,z,fi]);const g=fi-d/2+(i<3?0:0);y+=sn(g)*GAP;z-=cs(g)*GAP;}
