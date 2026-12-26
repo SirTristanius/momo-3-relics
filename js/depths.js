@@ -35,19 +35,104 @@ window.depthsG=function*(A){const {V,put:put0,box,get,part,model,reg}=A,R=Math.r
   if(K==='dragon'){for(const q of [-1,1]){horn(v,[cx+q*3*s,cy+5*s,cz+3*s],[cx+q*6*s,cy+11*s,cz+7*s],[cx+q*5*s,cy+12*s,cz+15*s],1.9*s,.6*s,ringHorn);horn(v,[cx+q*5*s,cy+0*s,cz+4*s],[cx+q*9*s,cy+1*s,cz+7*s],[cx+q*9*s,cy+4*s,cz+12*s],1.3*s,.5*s,ringHorn);}}
   if(K!=='ram')for(const q of [-1,1])for(const [z,h] of [[-8.6,2.6],[-6,1.8]])for(let y=0;y<h*s;y++)put(v,cx+q*2.6*s,cy-4.6*s-y,cz+z*s,'#efe6d0');};
  yield;
- /* ore wagon: flat bed with a low wall (y = 0 is the floor), an iron ram at the bow, cogs on the wheels, chimney and lanterns behind */
- {const b=V(-30,-14,-40,30,30,46);for(let x=-16;x<=16;x++)for(let z=-23;z<=23;z++){const ax=Math.abs(x),az=Math.abs(z);if(ax+az>36)continue;const e=ax+az>34||ax===16||az===23,pl=(x+100)%8===0||(z+100)%12===0,riv=((x+100)%8===1||(x+100)%8===7)&&((z+100)%12===1||(z+100)%12===11);for(let y=-3;y<0;y++)put(b,x,y,z,y===-1?(pl?IR[0]:riv?IR[5]:Math.hypot(x,z)<7&&Math.hypot(x,z)>5.4?gold:hx(x,z)%31===0?CO[0]:iron):y===-3?IR[0]:dark);
-    if(e)for(let y=0;y<=5;y++){const po=ax===16&&(z+24)%12<2||az===23&&(x+24)%12<2;put(b,x,y,z,y===5?gold:y===0?goldD:po?(y===3?OG[4]:OG[2]):y===1||y===4?IR[1]:iron);}}
-  for(const s of [-1,1]){for(const [z,k] of [[-17,0],[-7,1],[3,2],[13,3]])rune(b,s*17,1,z+1,k+(s>0?2:0),'x',HOT[2],1);for(let z=-21;z<=21;z++)for(let y=-8;y<=-4;y++)put(b,s*10,y,z,y===-4?gold:iron);for(const z of [-13,13])for(let k=0;k<3;k++)bx(b,s*10-1,-6+k,z-2,s*10+1,-6+k,z+2,IR[1]);}
-  {const t=V(-30,-14,-40,30,30,46);beast(t,0,0,-10,1.05,{k:'ram'});for(let z=t.z0;z<t.z0+t.d;z++)for(let y=t.y0;y<t.y0+t.h;y++)for(let x=t.x0;x<t.x0+t.w;x++){const c=get(t,x,y,z);if(c&&-z+16>17)raw(b,x,y+3,-z+19,c);}}
-  // chimney and boiler at the stern
-  el(b,9,6,-19,5,6,4,iron);bx(b,7,10,-21,11,22,-17,(x,y,z)=>y===13||y===21||y===22?gold(x,y,z):(x===9&&z===-19)?null:iron(x,y,z));for(let y=3;y<=8;y++)for(let x=7;x<=11;x++)put(b,x,y,-15,(x+y)%2?HOT[3]:HOT[2],1);coal(b,-14,-6,1,-21,-14,20,4);
-  const w=[];for(const [i,z] of [[0,-13],[1,13]]){const v=V(-18,-17,z-10,18,3,z+10);for(const s of [-1,1]){cog(v,'x',[s*13,-8,z],6,9,1,{s:2,t:1.6});cog(v,'x',[s*11,-8,z],4.6,1,0,{});}bx(v,-12,-9,z-1,12,-7,z+1,IR[1]);w.push(P('w'+i,v,[0,-8,z]));}
-  const mid=V(-20,-14,-8,20,2,8);for(const s of [-1,1])cog(mid,'x',[s*13,-6,0],4.4,8,1,{t:1.5});w.push(P('m0',mid,[0,-6,0]));
-  const L=[-1,1].map((s,i)=>{const v=V(s*13-4,4,-26,s*13+4,20,-18);for(let y=12;y<=17;y++)put(v,s*13,y,-22,y%2?OG[2]:OG[1]);bx(v,s*13-2,6,-24,s*13+2,11,-20,(x,y,z)=>y===6||y===11||(Math.abs(x-s*13)===2&&Math.abs(z+22)===2)?gold(x,y,z):[HOT[y>9?1:2],1]);return P('l'+i,v,[s*13,17,-22]);});
-  for(const s of [-1,1]){bx(b,s*13,5,-23,s*13,18,-23,IR[3]);put(b,s*13,18,-22,OG[3]);}
-  const Sm=[0,1,2,3].map(f=>{const v=V(-6,22,-34,24,56,-4);smoke(v,f,4,9,24,-19,15,2.2);return P('s'+f,v);}),St=[0,1,2].map(f=>{const v=V(-14,-8,20,14,12,48);for(const s of [-1,1])smoke(v,f,3,s*2,1,33,3,1.6,['#ffffff','#e4ecf4','#c4d0dc']);return P('n'+f,v);});
-  mk('e_wagon','Ore wagon',34,[P('b',b),...w,...L,...Sm,...St],'an iron ram on wheels. It carries the hero over the lava sea; goblins jump on, a second wagon rides beside it',[[0,6,34,'#ff9a3a',50,0],[9,6,-14,'#ff8a2a',34,0]],['Ride','Still'],'Carts');}yield;
+ // ---------- layers: the second look (owner: "still not detailed enough"; same pixel size; depth and layers, small working parts, things lying around) ----------
+ // no noise on the surfaces: every plate has a bright upper edge, a dark lower one, a quiet middle, rivets that stick out; plates lie over plates
+ const ax3=(ax,c,u,w)=>ax==='x'?[c,w,u]:ax==='y'?[u,c,w]:[u,w,c],
+  // material by distance from the edge: M = [dark, low, mid, light, bright]
+  FE=[IR[0],IR[1],IR[2],IR[3],IR[4]],AU=OG,ST2=['#2b2831','#45404c','#6a6472','#8f8897','#c4bec9'],WD=['#2a1c14','#3f2a1c','#573a26','#6d4a30','#8a6040'],CU=['#4a2010','#7a3818','#a8522a','#cf7440','#f0a878'],
+  // a raised plate on a wall: from u0,w0 to u1,w1, its outer face lies at c, n = direction it faces, th = thickness; o.m material, o.r rivets every r pixels, o.cut = corners cut off
+  slab=(v,ax,c,n,u0,w0,u1,w1,o={})=>{const M=o.m||FE,th=o.th||1,cu=o.cut||0;for(let w=w0;w<=w1;w++)for(let u=u0;u<=u1;u++){const a=u-u0,b=u1-u,d=w-w0,e=w1-w;if(Math.min(a,b)+Math.min(d,e)<cu)continue;const E=Math.min(a,b,d,e,cu?Math.min(a,b)+Math.min(d,e)-cu:9);
+     const col=E===0?(e===0?M[4]:d===0?M[0]:a===0?M[3]:M[1]):E===1&&e===1?M[3]:hx(u+w1,w,c)%37===0?M[3]:o.rust&&d<3&&hx(u>>1,w,7)%4===0?RU[1]:M[2];
+     for(let k=0;k<th;k++)put(v,...ax3(ax,c-n*k,u,w),k?M[1]:col);
+     if(o.r&&E===1&&((e===1||d===1)?a%o.r===1:d%o.r===1))put(v,...ax3(ax,c+n,u,w),o.rm||OG[3]);}},
+  // a round bar, pipe or boiler along an axis, lit from above; o.b = rings every b pixels
+  tube=(v,ax,a,b,p,q,r,o={})=>{const M=o.m||FE,lo=Math.min(a,b),hi=Math.max(a,b);for(let t=lo;t<=hi;t++){const rg=o.b&&(t-lo)%o.b===(o.o||0)||(t===lo||t===hi)&&o.cap,R1=r+(rg?1:0),N=rg?(o.bm||AU):M;for(let i=-Math.ceil(R1);i<=R1;i++)for(let j=-Math.ceil(R1);j<=R1;j++){const d=Math.hypot(i,j);if(d>R1+.25||o.h&&d<r-1.1)continue;const f=ax==='y'?(-i-j*.6)/(R1||1):j/(R1||1),c=f>.62?N[4]:f>.15?N[3]:f>-.45?N[2]:N[1];
+     put(v,...(ax==='x'?[t,q+j,p+i]:ax==='z'?[p+i,q+j,t]:[p+i,t,q+j]),c);}
+     if(rg&&o.rv)for(const [i,j] of [[0,R1+1],[0,-R1-1],[R1+1,0],[-R1-1,0]])put(v,...(ax==='x'?[t,q+j,p+i]:ax==='z'?[p+i,q+j,t]:[p+i,t,q+j]),OG[4]);}},
+  // a chain that hangs down from x,y,z
+  chain=(v,x,y,z,n)=>{for(let k=0;k<n;k++){const y0=y-k*3;if(k%2)for(const s of [-1,1]){put(v,x,y0-1,z+s,IR[4]);put(v,x,y0-2,z+s,IR[3]);}else for(const s of [-1,1]){put(v,x+s,y0-1,z,IR[4]);put(v,x+s,y0-2,z,IR[3]);}put(v,x,y0,z,IR[5]);put(v,x,y0-3,z,IR[2]);}},
+  // a spoked wheel with teeth and a hub that stands out; ax = 'x'
+  wheel=(v,x,y,z,r,n,s)=>{for(let a=-r-2;a<=r+2;a++)for(let b=-r-2;b<=r+2;b++){const q=Math.hypot(a,b),an=Math.atan2(b,a),f=((an/(2*PI/n))%1+1)%1;if(q>r+(f<.5?1.6:.3))continue;const rim=q>r-1.8,sp=Math.min(...[0,1,2].map(k=>Math.abs(sn(an+k*PI/3))*q))<.75,hub=q<2.5;if(!rim&&!sp&&!hub)continue;
+     put(v,x,y+a,z+b,rim?(q>r-.6?ST2[3]:ST2[1]):hub?AU[2]:FE[3]);put(v,x-s,y+a,z+b,rim?ST2[1]:FE[1]);if(rim&&q>r-1.2&&q<r+.2)put(v,x+s,y+a,z+b,f<.5?AU[3]:AU[1]);if(hub)put(v,x+s,y+a,z+b,q<1.2?AU[4]:AU[2]);if(q<1.2)put(v,x+2*s,y+a,z+b,q<.5?ST2[4]:AU[3]);}};
+ /* ore wagon: a small armoured steam engine you stand on (y = 0 is the floor, bow at +z).
+    Below: girders, leaf springs, spoked wheels with coupling rods and steam cylinders. Sides: ribs over frames over sunken panels. Bow: an iron ram in layered armour above a plough.
+    Stern: riveted boiler with fire door, gauge, valve wheel and pipes, chimney with a flapping lid. Coal box, shovel, pickaxe, bucket, rope, crate with ore. */
+ {const D=()=>V(-30,-18,-40,30,34,50),b=D();
+  // floor: bevelled tread plates on a dark frame, in the middle a sunken grate over the fire
+  for(let x=-15;x<=15;x++)for(let z=-22;z<=22;z++){const cu=Math.abs(x)+Math.abs(z);if(cu>34)continue;for(let y=-4;y<=-2;y++)put(b,x,y,z,FE[y===-2?0:1]);
+    const px=((x+15)%10+10)%10,pz=((z+22)%9+9)%9,E=Math.min(px,9-px,pz,8-pz),q=Math.hypot(x,z);
+    if(q<6.4){if(q>4.9)put(b,x,-1,z,(x+z)%3?AU[3]:AU[2]);else if(x%2===0)put(b,x,-1,z,FE[3]);else{put(b,x,-1,z,null);put(b,x,-2,z,hx(x,z)%2?HOT[3]:HOT[4],1);}continue;}
+    if(px===0||pz===0){put(b,x,-1,z,IR[0]);continue;}
+    const tr=E>1&&((x+z)&3)===0&&(x&1),tl=E>1&&((x-z)&3)===2&&(x&1);put(b,x,-1,z,px===1||pz===8?FE[4]:px===9||pz===1?FE[1]:tr||tl?FE[4]:hx(x>>2,z>>2)%9===0?RU[0]:FE[2]);
+    if((px===2||px===8)&&(pz===2||pz===7))put(b,x,-1,z,AU[3]);}
+  // a hatch with hinges and a ring
+  for(let x=-13;x<=-7;x++)for(let z=8;z<=14;z++){const e=Math.min(x+13,-7-x,z-8,14-z);put(b,x,-1,z,e===0?AU[1]:(z&1)?WD[2]:WD[3]);}for(const z of [9,13])bx(b,-13,0,z,-11,0,z,FE[3]);for(const [x,z] of [[-9,10],[-8,11],[-9,12]])put(b,x,0,z,ST2[4]);
+  // side walls in layers: sunken panel, frame, rib, cap rail
+  for(const s of [-1,1]){for(let z=-18;z<=18;z++)for(let y=-3;y<=5;y++){put(b,s*16,y,z,FE[1]);}
+    for(let k=0;k<4;k++){const z0=-18+k*9;slab(b,'x',s*17,s,z0+1,-2,z0+8,4,{m:FE,rust:1});for(let z=z0+2;z<=z0+7;z++)for(let y=-1;y<=3;y++)put(b,s*17,y,z,null);for(let z=z0+2;z<=z0+7;z++)for(let y=-1;y<=3;y++)put(b,s*16,y,z,y===-1?FE[0]:z===z0+2?FE[0]:FE[1]);
+      rune(b,s*16,0,z0+4+(s>0?0:1),k+(s>0?2:0),'x',HOT[2],1);slab(b,'x',s*15,-s,z0+1,0,z0+8,4,{m:FE,r:3});}
+    for(let k=0;k<=4;k++){const z=-18+k*9;slab(b,'x',s*18,s,z-1,-4,z+1,5,{m:AU,th:2});put(b,s*19,4,z,OG[4]);put(b,s*19,-3,z,OG[4]);put(b,s*19,1,z,OG[2]);slab(b,'x',s*15,-s,z,0,z,5,{m:AU});}
+    for(let z=-19;z<=19;z++){for(let x=15;x<=18;x++)put(b,s*x,6,z,x===18?AU[2]:x===15?AU[1]:AU[3]);if((z+19)%9===1)put(b,s*17,7,z,OG[2]);}}
+  // cut corners and the two short walls
+  for(const e of [-1,1]){for(let x=-15;x<=15;x++){const ax=Math.abs(x),z=ax<=11?22:22-(ax-11);for(let y=-3;y<=5;y++){put(b,x,y,e*z,FE[1]);put(b,x,y,e*(z-1),y<0?FE[0]:FE[1]);}put(b,x,6,e*z,AU[3]);put(b,x,6,e*(z-1),AU[1]);put(b,x,6,e*(z+1),AU[2]);if(ax>11&&ax%2)for(const y of [-1,2,4])put(b,x,y,e*(z+1),OG[3]);}
+    for(let k=0;k<3;k++)slab(b,'z',e*20,-e,-11+k*8,0,-5+k*8,5,{m:FE,r:3});
+    for(let k=0;k<3;k++)slab(b,'z',e*23,e,-11+k*8,-2,-5+k*8,4,{m:FE,r:3,rust:1});}
+  // girders with flanges, cross beams, springs
+  for(const s of [-1,1]){for(let z=-21;z<=21;z++){for(let x=8;x<=12;x++){put(b,s*x,-5,z,x===12?FE[4]:FE[2]);put(b,s*x,-9,z,x===12?FE[3]:FE[1]);}for(let y=-8;y<=-6;y++)put(b,s*10,y,z,(z+21)%7===0?AU[2]:FE[y===-6?1:2]);}
+    for(const z of [-13,13]){for(let k=0;k<4;k++)for(let i=-8+k*2;i<=8-k*2;i++)put(b,s*12,-5-k-(Math.abs(i)>5-k?-1:0),z+i,k%2?ST2[1]:ST2[3]);slab(b,'x',s*12,s,z-1,-11,z+1,-5,{m:AU});}}
+  for(let z=-18;z<=18;z+=9)bx(b,-8,-7,z,8,-5,z,(x,y)=>y===-5?FE[3]:FE[1]);
+  // steam cylinders at the bow, with bands, covers and a feed pipe
+  for(const s of [-1,1]){tube(b,'z',15,23,s*16,-7,2.6,{b:4,bm:AU,cap:1});tube(b,'z',24,25,s*16,-7,1.2,{m:AU});for(let y=-4;y<=0;y++)put(b,s*17,y,21,y%2?CU[3]:CU[2]);put(b,s*17,1,21,CU[4]);put(b,s*17,-4,17,ST2[4]);put(b,s*17,-3,17,HOT[3],1);}
+  // bow: plough of slats, then the ram in layered armour
+  for(let k=0;k<=8;k++)for(let y=-14;y<=-5;y++){const x=k*2,z=34-k*1.4-(y+14)*.35;for(const s of [-1,1]){put(b,s*x,y,z,y===-5||y===-14?AU[2]:k%2?FE[3]:FE[1]);put(b,s*(x+1),y,z-1,y===-14?AU[1]:FE[0]);}}
+  {const t=D(),e=(x,y,z,a,q,c,m,g)=>el(t,x,y,z,a,q,c,m,g);// drawn looking to +z
+   const sh=(cx,cy,cz)=>(x,y,z)=>{const d=(y-cy)*.8+(z-cz)*.35;return d>3.4?FE[4]:d>.8?FE[3]:d>-2.4?FE[2]:FE[1];};
+   e(0,5,25,7,7,6,sh(0,5,25));e(0,3,32,5,5,6,sh(0,3,32));e(0,1.6,37,4,3.4,3,sh(0,2,37));e(0,-3,32,3.6,2,5.6,FE[1]);// skull, muzzle, nose, lower jaw
+   for(let i=0;i<5;i++)for(let x=-3+(i>>1);x<=3-(i>>1);x++){const z=26+i*2.6,y=12.4-i*1.55;put(t,x,y,z,Math.abs(x)===3-(i>>1)?AU[1]:AU[3]);put(t,x,y,z+1,AU[2]);put(t,x,y-1,z+1.6,AU[0]);if(!x)put(t,0,y+1,z,OG[4]);}// overlapping plates down the nose
+   for(const s of [-1,1]){for(let k=0;k<3;k++)for(let i=-2;i<=2;i++)for(let j=0;j<2;j++)put(t,s*(6.6-k*.1),3-k*3+j,24+i+k*1.5,j?AU[3-(k&1)]:AU[1]);// cheek plates
+    e(s*4.4,6.8,29.4,2.4,1.3,2,AU[2]);bx(t,Math.min(s*3,s*5),5,31,Math.max(s*3,s*5),5,31,HOT[1],1);put(t,s*4,4,31,HOT[3],1);put(t,s*5,6,31,AU[4]);// brow, sunken eye
+    put(t,s*2,1,39.4,HOT[3],1);put(t,s*2,2,39,FE[0]);for(const z of [33,35,37])put(t,s*3,-1,z,'#efe6d0');
+    horn(t,[s*5,9,24],[s*17,15,20],[s*15,2,28],2.7,1.1,(x,y,z,q)=>q>.9?OG[4]:Math.floor(q*13)%2?AU[y%2?3:2]:AU[1]);horn(t,[s*15,2,28],[s*13,-3,33],[s*17,-2,36],1.2,.6,(x,y,z,q)=>q>.6?'#fff4d0':AU[3]);}
+   for(let a=0;a<24;a++)put(t,cs(a*PI/12)*2.4,-1.2+sn(a*PI/12)*2.4,40,a%6?AU[3]:OG[4]);// ring in the nose
+   for(let z=t.z0;z<t.z0+t.d;z++)for(let y=t.y0;y<t.y0+t.h;y++)for(let x=t.x0;x<t.x0+t.w;x++){const c=get(t,x,y,z);if(c&&z>22)raw(b,x,y,z,c);else if(c&&y>6&&z>17)raw(b,x,y,z,c);}}
+  // stern: the boiler lies across, bands and rivets, a fire door that stands open a hand wide
+  tube(b,'x',-3,14,-18,5,4.4,{m:FE,b:6,o:1,bm:AU,rv:1});for(const x of [-1,5,12])bx(b,x,0,-21,x+1,1,-15,FE[1]);
+  for(const [x,m] of [[-4,AU],[15,AU]])for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)if(i*i+j*j<20)put(b,x,5+j,-18+i,i*i+j*j>13?m[2]:FE[2]);
+  slab(b,'z',-13,1,3,1,10,8,{m:FE,r:3,cut:1,th:2});for(let x=5;x<=8;x++)for(let y=3;y<=6;y++)put(b,x,y,-13,y&1?HOT[x&1?2:3]:FE[0],y&1?1:0);bx(b,10,3,-12,10,6,-12,AU[2]);put(b,9,5,-12,OG[4]);put(b,4,3,-12,AU[3]);put(b,4,6,-12,AU[3]);
+  // chimney: stepped foot, bands, crown
+  for(let y=9;y<=26;y++){const r=y<11?3.4:y<13?2.8:y>23?3.4:2.3;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const q=Math.hypot(i,j);if(q>r+.2||y>13&&q<r-1.3)continue;const f=(-i-j*.6)/r,M=y===12||y===19||y===24||y===26?AU:FE;put(b,10+i,y,-18+j,f>.6?M[4]:f>.1?M[3]:f>-.5?M[2]:M[1]);}}for(const [i,j] of [[4,0],[-4,0],[0,4],[0,-4]])put(b,10+i,24,-18+j,OG[4]);
+  // copper pipes: from the boiler up into the chimney, along the wall, down to the cylinders; a safety valve
+  for(let x=1;x<=7;x++)put(b,x,16,-18,x===4?AU[3]:CU[3]);for(let y=10;y<=16;y++)put(b,0,y,-18,y===13?AU[3]:y&1?CU[3]:CU[2]);put(b,0,16,-18,CU[4]);put(b,8,16,-18,AU[2]);for(let y=9;y<=12;y++)put(b,-2,y,-18,y===12?ST2[4]:AU[2]);bx(b,-3,11,-18,-1,11,-18,AU[3]);
+  for(let z=-16;z<=16;z++)put(b,14,1,z,(z+16)%8===0?AU[3]:CU[(z&1)+2]);
+  // coal box with boards, shovel stuck in it
+  bx(b,-14,0,-20,-6,4,-12,(x,y,z)=>x===-14||x===-6||z===-12||z===-20?(y===4?WD[4]:x===-6&&(z===-12||z===-16||z===-20)||z===-12&&(x===-14||x===-10||x===-6)?FE[3]:y&1?WD[2]:WD[3]):CO[1]);
+  for(let k=0;k<14;k++){const x=-13+hx(k,1)%7,z=-19+hx(k,2)%7,g=k%5===0;el(b,x,4+hx(k,3)%3,z,1.4,1.2,1.4,(p,q,r)=>g?[q>5?HOT[2]:HOT[4],1]:q>5?'#4a4650':CO[hx(p,q,r)%3]);}
+  for(let k=0;k<=11;k++)put(b,-9+k*.45,6+k,-15,k>9?AU[2]:WD[k%3?3:4]);bx(b,-5,18,-15,-3,18,-15,WD[2]);
+  // tools on the inside of the wall: pickaxe, rope, bucket, crate with ore
+  for(let k=0;k<10;k++)put(b,13,k,6+k*.35,WD[k%3?3:2]);for(let i=-4;i<=4;i++)put(b,13,10-Math.abs(i)*.45,9+i,Math.abs(i)===4?ST2[4]:ST2[2]);
+  for(let a=0;a<20;a++)for(const [r,y] of [[2.6,0],[2.6,1],[1.7,1]])put(b,-12.5+cs(a*PI/10)*r,y,-6+sn(a*PI/10)*r,(a+y)&1?'#c8a870':'#9a7a48');
+  bx(b,9,0,15,13,3,19,(x,y,z)=>(x===9||x===13)&&(z===15||z===19)?FE[3]:y===3||y===0?WD[4]:WD[1+(x+z&1)]);for(const [x,y,z,c] of [[10,4,16,'#7ae8ff'],[11,4,18,'#ff7a3a'],[12,4,17,'#c46bff'],[10,4,18,'#ffd34e'],[11,5,17,'#7ae8ff'],[12,5,16,'#ff7a3a']]){put(b,x,y,z,c,1);}
+  // outside: rope and hook at the stern, buffers, a spare cog on the wall
+  for(const s of [-1,1]){tube(b,'z',-28,-24,s*10,-2,1.3,{m:ST2});for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(i*i+j*j<7)put(b,s*10+i,-2+j,-29,i*i+j*j<2?AU[4]:AU[2]);}
+  cog(b,'z',[0,1,-25],3,7,1,{t:1.4,sw:1});bx(b,-1,-3,-28,1,-2,-23,AU[2]);
+  // ---------- everything that moves ----------
+  const w=[];for(const [i,z] of [[0,-13],[1,13]]){const v=V(-18,-20,z-10,18,3,z+10);for(const s of [-1,1]){wheel(v,s*14,-9,z,6,12,s);put(v,s*16,-9,z+4,AU[4]);put(v,s*17,-9,z+4,AU[3]);}tube(v,'x',-12,12,z,-9,1,{m:ST2,b:6});w.push(P('w'+i,v,[0,-9,z]));}
+  // coupling rods (they go round with the pin, always level) and piston rods
+  const rod=[-1,1].map((s,i)=>{const v=V(-20,-12,-24,20,-4,26);for(let z=-15;z<=15;z++)for(let y=-10;y<=-8;y++){const e=Math.abs(Math.abs(z)-13)<2.2;if(e||y!==-9||1)if(e||y===-9||y===-8&&Math.abs(z)<11)put(v,s*17,y,z,e?(y===-9&&Math.abs(z)===13?ST2[4]:AU[2]):y===-8?ST2[4]:ST2[2]);}return P('cr'+i,v,NO);}),
+   pis=[-1,1].map((s,i)=>{const v=V(-20,-12,0,20,-4,26);for(let z=6;z<=16;z++)put(v,s*16,-7,z,z===6?AU[3]:ST2[z&1?3:4]);bx(v,Math.min(s*15,s*17),-8,5,Math.max(s*15,s*17),-6,6,AU[2]);return P('pi'+i,v,NO);}),
+   lid=(()=>{const v=V(4,24,-26,16,31,-10);for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const q=Math.hypot(i,j);if(q<=4.2)put(v,10+i,q<2?28:27,-18+j,q>3.2?AU[2]:q<1?OG[4]:FE[q<2.4?4:3]);}put(v,10,27,-23,AU[3]);return P('lid',v,[10,27,-22]);})(),
+   valve=(()=>{const v=V(-10,2,-26,-2,16,-10);for(let a=0;a<20;a++)put(v,-6,7+cs(a*PI/10)*3,-18+sn(a*PI/10)*3,a%5?'#b8301e':'#e8584a');for(let k=-2;k<=2;k++){put(v,-6,7+k,-18,'#8a2416');put(v,-6,7,-18+k,'#8a2416');}put(v,-6,7,-18,OG[4]);put(v,-5,7,-18,AU[2]);return P('va',v,[-6,7,-18]);})(),
+   needle=(()=>{const v=V(-3,8,-16,5,18,-10);for(let k=0;k<=2;k++)put(v,1,12+k,-11,k?'#e03a2a':'#2a2630');return P('nd',v,[1,12,-11]);})(),
+   hook=(()=>{const v=V(-4,-18,-32,4,4,-24);chain(v,0,-3,-28,4);for(const [y,z] of [[-15,-28],[-16,-27],[-17,-28],[-16,-29]])put(v,0,y,z,AU[3]);return P('hk',v,[0,-3,-28]);})(),
+   buck=(()=>{const v=V(-26,-12,-14,-14,8,2);for(let y=-6;y<=-1;y++)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const q=Math.hypot(i,j),r=1.8+(y+6)*.25;if(q>r+.3||y>-6&&q<r-.9)continue;put(v,-22+i,y,-4+j,y===-4||y===-1?FE[4]:WD[(i+j)&1?2:3]);}for(let a=0;a<=24;a++)put(v,-22,-1+sn(a*PI/24)*4,-4+cs(a*PI/24)*3,ST2[3]);return P('bu',v,[-22,3,-4]);})();
+  bx(b,-22,4,-4,-17,4,-4,FE[3]);put(b,-22,5,-4,AU[3]);
+  // the gauge
+  tube(b,'y',9,10,1,-14,.8,{m:CU});for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const q=Math.hypot(i,j);if(q<=3.2){put(b,1+i,13+j,-13,AU[1]);put(b,1+i,13+j,-12,q>2.3?AU[3]:j<0&&!i?FE[2]:'#fff6e0',q>2.3?0:1);}}
+  // lanterns: roof, cage of bars, a small flame in glass; they swing on their posts
+  const L=[-1,1].map((s,i)=>{const X=s*14,Z=-23,v=V(X-5,4,Z-5,X+5,24,Z+5);put(v,X,18,Z,ST2[3]);put(v,X,17,Z,ST2[2]);for(let k=0;k<3;k++)for(let q=-k;q<=k;q++)for(let j=-k;j<=k;j++)put(v,X+q,16-k,Z+j,k===2?AU[2]:k?AU[3]:OG[4]);for(let y=9;y<=13;y++)for(let q=-2;q<=2;q++)for(let j=-2;j<=2;j++){const e=Math.max(Math.abs(q),Math.abs(j));if(e===2){if(Math.abs(q)===2&&Math.abs(j)===2||y===9)put(v,X+q,y,Z+j,AU[1]);}else if(e<2&&y<13)put(v,X+q,y,Z+j,y>11?HOT[2]:q||j?HOT[2]:HOT[0],1);}bx(v,X-1,8,Z-1,X+1,8,Z+1,AU[3]);return P('l'+i,v,[X,19,Z]);});
+  for(const s of [-1,1]){bx(b,Math.min(s*16,s*18),3,-22,Math.max(s*16,s*18),5,-18,(x,y,z)=>y===5?AU[3]:y===3?AU[1]:AU[2]);for(let y=6;y<=19;y++)put(b,s*17,y,-21,(y-6)%5===0?AU[3]:FE[y&1?3:2]);for(let k=0;k<=3;k++)put(b,s*(17-k),20,-21-Math.min(k,2),AU[2]);put(b,s*16,19,-21,FE[3]);put(b,s*17,21,-21,OG[4]);}
+  const Sm=[0,1,2,3].map(f=>{const v=V(-4,26,-34,26,60,-4);smoke(v,f,4,10,28,-19,15,2.2);return P('s'+f,v);}),St=[0,1,2].map(f=>{const v=V(-26,-14,20,26,8,48);for(const s of [-1,1])smoke(v,f,3,s*17,-7,28,7,1.7,['#ffffff','#e4ecf4','#c4d0dc']);return P('n'+f,v);});
+  mk('e_wagon','Ore wagon',34,[P('b',b,NO,-1,{noise:.012}),...w,...rod,...pis,lid,valve,needle,hook,buck,...L,...Sm,...St],'an iron ram on wheels: a small armoured steam engine. It carries the hero over the lava sea; goblins jump on, a second wagon rides beside it',[[0,5,32,'#ff9a3a',46,0],[7,5,-10,'#ff8a2a',34,0]],['Ride','Still'],'Carts');}yield;
  /* rails with a toothed bar on trestles */
  {const v=V(-19,-34,-10,19,4,10);for(let z=-9;z<=8;z++){for(const s of [-1,1]){put(v,s*13,-1,z,IR[1]);put(v,s*13,0,z,hx(s,z)%5?IR[5]:'#c8c2cc');put(v,s*14,-1,z,IR[2]);put(v,s*12,-1,z,IR[2]);}put(v,0,-1,z,IR[2]);if((z+9)%3<2)for(let x=-1;x<=1;x++)put(v,x,0,z,x?OG[2]:OG[3]);}
   for(const z of [-8,-2,4])for(let x=-17;x<=17;x++)for(let d=0;d<4;d++){if(Math.abs(x)===17&&hx(x,z,d)%2)continue;put(v,x,-2,z+d,Math.abs(x)===15&&(d===1||d===2)?gold:hx(x>>2,z,d)%4===0?'#3a2a22':hx(x>>1,z,d)%3?'#4f392c':'#644a38');put(v,x,-3,z+d,'#2c2019');}
@@ -147,7 +232,8 @@ window.depthsG=function*(A){const {V,put:put0,box,get,part,model,reg}=A,R=Math.r
 };
 /* ---------- movement ---------- */
 window.DEP_POSE=(I,S,t,a,m)=>{const id=m.id;if(m.kind!=='dep')return false;const on=(n,k)=>S(n,NO,NO,k?ON:OF),pic=(n,c,f,k=1)=>{const q=Math.floor(t*f)%c;for(let i=0;i<c;i++)on(n+i,k&&i===q);},V0=!I.ig;
- if(id==='e_wagon'){const w=I.ws??t*7,r=I.ig&&a!=='Ride'?0:a==='Still'?0:1,up=V0&&document.documentElement.dataset.app==='viewer'?17:0;S('w0',[w,0,0]);S('w1',[w,0,0]);S('m0',[-w*1.35,0,0]);S('root',[sn(t*9)*.007*r,0,sn(t*5.3)*.009*r],[0,up+Math.abs(sn(t*11))*.3*r,0]);for(let i=0;i<2;i++)S('l'+i,[(sn(t*4.2+i)*.3+.1)*r,0,sn(t*3.1+i*2)*.24*r]);pic('s',4,7,r);pic('n',3,5,r&&t%2.4<.9);return true;}
+ if(id==='e_wagon'){const w=I.ws??t*7,r=I.ig&&a!=='Ride'?0:a==='Still'?0:1,up=V0&&document.documentElement.dataset.app==='viewer'?17:0;S('w0',[w,0,0]);S('w1',[w,0,0]);const cy=-sn(w)*4,cz=cs(w)*4;for(const q of [0,1]){S('cr'+q,NO,[0,cy,cz]);S('pi'+q,NO,[0,0,cz]);}/* rods follow the pin of the wheels */
+  S('lid',[-Math.max(0,sn(t*13))*.55*r-(r?.1:0),0,0]);S('va',[t*.5*r,0,0]);S('nd',[0,0,.5+sn(t*3.1)*.25*r+sn(t*23)*.08*r]);S('hk',[(.25+sn(t*3.7)*.2)*r,0,sn(t*2.9)*.15*r]);S('bu',[sn(t*4.6)*.28*r,0,sn(t*3.3)*.12*r]);S('root',[sn(t*9)*.007*r,0,sn(t*5.3)*.009*r],[0,up+Math.abs(sn(t*11))*.3*r,0]);for(let i=0;i<2;i++)S('l'+i,[(sn(t*4.2+i)*.3+.1)*r,0,sn(t*3.1+i*2)*.24*r]);pic('s',4,7,r);pic('n',3,5,r&&t%2.4<.9);return true;}
  if(id==='e_track'){S('root',NO,[0,V0&&document.documentElement.dataset.app==='viewer'?34:0,0]);return true;}
  if(id==='e_lift'){const g=I.ig?I.lit:a!=='Cold',v=I.ig?I.mv||0:g?1:0,up=V0?14:0;on('u0',!g);on('u1',g);pic('f',4,10,g);S('g',[0,t*(g?.5+v*1.4:0),0]);S('root',[sn(t*1.3)*.005*v,0,sn(t*1.7+1)*.005*v],[0,up,0]);for(let k=0;k<8;k++)S('c'+k,[sn(t*2+k)*.004*v,0,cs(t*1.7+k)*.004*v],[0,-((t*(v?8:0))%16),0]);return true;}
  if(id==='e_gearv'){const q=I.ig?I.q:(a==='Right'?0:Math.floor(t/1.1)+ez((t%1.1)/.28)),ok=I.ig?I.ok:Math.round(q)%4===0,mv=I.ig?Math.abs((I.a0??q)-q)>.001:a!=='Right'&&t%1.1<.3;I.a0=q;S('g',[0,0,-q*PI/2+(mv?0:sn(t*1.7)*.012)]);S('p0',[0,0,q*PI/2*12/7+.2]);S('p1',[0,0,q*PI/2*12/7+.2]);on('l0',!ok);on('l1',ok);pic('s',3,8,mv||t%3.7<.5);return true;}
