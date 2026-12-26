@@ -19,9 +19,9 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 | --- | --- | --- |
 | Small enemy | 1 to 2 | never taller than a hero **(new)** |
 | Normal enemy | 2 to 3 | **(new)** |
-| Heavy enemy | 3 to 4 | few of them, never more than 2 at once **(new)** |
+| Heavy enemy | 3 to 4 | few of them, never more than 2 at once **(new)**; the Frost warlock may be 5 **(you)** |
 | Mini boss | up to 6 (Tuskbreaker may be 7½) | **(you)** |
-| Boss | up to 9 | **(you)** |
+| Boss | up to 9 (Matriarch, Prismarch, Sirocco and Rimefang stay at 10 to 11) | **(you)** |
 | Last form of a final boss | up to 13 | **(you)** |
 
 1. More power comes from attacks, weight, sound and effects, never from more height. **(new)**
@@ -90,7 +90,7 @@ This table is confirmed. **(you)**
 
 1. Each world has four to six kinds, and each kind asks for a different answer: jump, wait, go behind, hit back, keep away. **(new)**
 2. Each has one clear weak moment. **(new)**
-3. A whole group may attack at the same time. **(you)**
+3. A whole group attacks together, about a quarter of a second apart, then it circles again. **(you)**
 4. No foe stands in a wall, on a border or in the air. **(you)**
 5. Special versions of known enemies are built from scratch: other shape, same feeling. A bat stays a bat. **(you)**
 6. When beaten they break in a way that fits their world. They never shrink or get flattened. **(you)**
@@ -152,7 +152,7 @@ This table is confirmed. **(you)**
 ## 15. Loot, hearts and dying
 
 1. Weapons drop more often while you are missing some. **(you)**
-2. A checkpoint every four to five minutes, and always right before a boss. **(you)**
+2. A checkpoint every four to five minutes, three to five per world, and always right before a boss. **(you)** Whoever falls into a pit still comes back close by. **(new)**
 3. A heart shortly before each hard part. **(new)**
 4. Dying costs: foes return, one heart less until the next checkpoint, a shadow holds your gems. **(you)**
 5. All progress is saved, also in the middle of a level. **(you)**
@@ -245,7 +245,7 @@ Every topic is asked in this order. Steps that are already clear are skipped.
 | Mini boss | One sentence: who is it? · Which three attacks? · What does it guard? · How tall, up to 6? |
 | Boss: body | One sentence: who is it? · What is the armour made of? · How does each phase look? · How tall, up to 9, last form 13? |
 | Boss: movement | How does it move: machine, beast, calm, wild? · What does it do between attacks? |
-| Boss: attacks | Which three or four per phase? · Which is the ultimate? · How does each one end? · How long is the signal, now [x] seconds? |
+| Boss: attacks | Which three to five per phase? · Which is the ultimate? · How does each one end? · How long is the signal, now [x] seconds? |
 | Arena | How wide, now [x] blocks? · Which two to four dangers? · What changes per phase? |
 | Camera | How close, near, middle or far? · Which moment gets its own scene? |
 | Effects | Which element? · How long does it stay, now [x] seconds? · Does it hurt on the ground? |

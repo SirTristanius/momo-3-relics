@@ -13,6 +13,8 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 
 5. **`RULES.md` holds the rules for every part of a level (sizes, playtime, map, foes, bosses, arena, movement, effects, weapons, music, sound, menus) and the question formula.** Read it before designing anything; ask with that formula (place + thing, what it is now with a number, one decision, best choice first).
    Size limits (owner): mini boss 6 blocks (Tuskbreaker 7.5, `FR.JS`), boss 9, last form of a final boss 13; a hero is 2. Rules marked (you) were confirmed by him; old worlds: list what breaks a rule, ask, then change.
+   Checked on Dec 26, his answers: Matriarch, Prismarch, Sirocco (10–11 blocks), Rimefang (10) and the Frost warlock (5) **stay as they are**; worlds 2–6 now have 4–5 checkpoints: `CPKEEP` lists which places keep their flag, the others are quiet (`G.fps`, no flag, only the return point `G.fp` after a fall into a pit; braziers there stay);
+   groups attack together: `packCall` (wolves, goblins): the first one calls all others near the hero, .25 s apart, then a pause of 2.6 s. Emberforge still has nine checkpoints: choose 4–5 when its rides and puzzles are built.
 
 ## Index of the models
 
