@@ -104,7 +104,9 @@ function upload(v,noise){if(SOFT){const q=mesh(v,noise,1);return {q,nq:q.length/
 
 /* ================= model building ================= */
 // a model = {name,kind,h,parts:[{n,mesh,alt,piv,par}],lights:[[x,y,z,'#col',r,part]]}
-function model(name,kind,h,parts,extra={}){const ps=parts.map(p=>({n:p.n,mesh:p.bk?uploadB(p):upload(p.v,p.noise??.08),alt:p.alt?upload(p.alt,p.noise??.08):null,piv:p.piv||[0,0,0],par:p.par??-1,scp:p.scp,nx:p.nx}));
+// old village props get their details from js/props.js before they are meshed
+function model(name,kind,h,parts,extra){const f=window.DRESS&&['prop','town','cauldron','brazier','cart','chest'].includes(kind)&&name!=='pose'&&DRESS[name];if(!f)return model0(name,kind,h,parts,extra);const p=f(parts,{V,put,get}),m=model0(name,kind,h,p,extra),dr=p.map(q=>q.n).filter(n=>/^(sw|sp[xyz]|sm|fl|wv)\d$/.test(n));if(dr.length)m.dr=dr;return m;}
+function model0(name,kind,h,parts,extra={}){const ps=parts.map(p=>({n:p.n,mesh:p.bk?uploadB(p):upload(p.v,p.noise??.08),alt:p.alt?upload(p.alt,p.noise??.08):null,piv:p.piv||[0,0,0],par:p.par??-1,scp:p.scp,nx:p.nx}));
  ps.forEach(p=>{if(typeof p.par==='string')p.par=ps.findIndex(q=>q.n===p.par);});return {name,kind,h,parts:ps,lights:extra.lights||[],info:extra.info||'',anims:extra.anims,cat:extra.cat,opt:extra.opt};}
 const part=(n,v,piv,par,o={})=>({n,v,piv,par,...o});
 
@@ -732,7 +734,7 @@ const P0=()=>({});
 const sn=Math.sin,cs=Math.cos,PI=Math.PI,ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 // Rusty is broader than the others and stoops a little; his fire flickers, the hanging hook is hidden while it flies
 const NOPE={r:[0,0,0],t:[0,0,0],s:[.001,.001,.001]};
-function pose(inst){const o=pose0(inst),m=inst.m;if(o.turn&&o.turn.r)o.turn=o.turn.r[0];fgRig(inst,o);if(o.sev)scyView(inst,o);if(m.rig&&m.kind==='hero'&&/^(Run|Walk|Jump)$/.test(inst.anim))flailRun((k,r)=>{o[k]={r,t:[0,0,0],s:[1,1,1]};},m.rig,inst.t*11);if(m.shade){const t=inst.t,q=inst.shade&&inst.shade.q,sp=q?Math.min(1,(q.hs||0)/60)+(q.roll>0?.8:0):inst.anim==='Run'?.8:0;for(let i=0;i<SHN;i++){const c=t*(.5+hx(i,1)%5*.05)+i/SHN*1.7,k=c%1,g=hx(i,Math.floor(c)),a=g%628/100,r=1.5+(g>>9)%30/10,y=(g>>4)%16,z=k<.75?.35+k*.95:Math.max(.02,(1-k)*4.2);
+function pose(inst){const o=pose0(inst),m=inst.m;if(m.dr)DRESS.pose(inst,(k,r,t,s)=>{o[k]={r:r||[0,0,0],t:t||[0,0,0],s:s||[1,1,1]};},inst.t,m);if(o.turn&&o.turn.r)o.turn=o.turn.r[0];fgRig(inst,o);if(o.sev)scyView(inst,o);if(m.rig&&m.kind==='hero'&&/^(Run|Walk|Jump)$/.test(inst.anim))flailRun((k,r)=>{o[k]={r,t:[0,0,0],s:[1,1,1]};},m.rig,inst.t*11);if(m.shade){const t=inst.t,q=inst.shade&&inst.shade.q,sp=q?Math.min(1,(q.hs||0)/60)+(q.roll>0?.8:0):inst.anim==='Run'?.8:0;for(let i=0;i<SHN;i++){const c=t*(.5+hx(i,1)%5*.05)+i/SHN*1.7,k=c%1,g=hx(i,Math.floor(c)),a=g%628/100,r=1.5+(g>>9)%30/10,y=(g>>4)%16,z=k<.75?.35+k*.95:Math.max(.02,(1-k)*4.2);
    o['s'+i]={r:[0,a+t*.6,0],t:[Math.cos(a)*r*(1+k*.5)+Math.sin(t*2+i)*k*1.4,y+k*(8-sp*3),Math.sin(a)*r-1-k*(1.5+sp*13)],s:[z,z,z]};}}if(m.rusty==null)m.rusty=m.kind==='hero'&&m.parts.some(p=>p.n==='coal');if(m.rusty){const t=inst.t,f=.85+.3*Math.sin(t*11)+.15*Math.sin(t*23+1),r=o.root||(o.root={r:[0,0,0],t:[0,0,0],s:[1,1,1]}),b=o.body||(o.body={r:[0,0,0],t:[0,0,0],s:[1,1,1]}),h=o.head||(o.head={r:[0,0,0],t:[0,0,0],s:[1,1,1]});
   r.s=[r.s[0]*1.16,r.s[1]*1.08,r.s[2]*1.16];b.r=[b.r[0]+.05,b.r[1],b.r[2]];h.r=[h.r[0]-.02,h.r[1],h.r[2]];o.coal={r:[0,0,0],t:[0,0,0],s:[1,f,1]};const out=inst.player?G.p&&G.p.hk:o.cn||o.cw;if(!o.cn)o.cn=NOPE;if(!o.cw)o.cw=NOPE;o.hk=out?NOPE:{r:[Math.sin(t*3)*.15,0,Math.sin(t*2.3)*.1],t:[0,0,0],s:[1,1,1]};}
  if(m.rusty)oneHand(inst,o);
@@ -2569,7 +2571,7 @@ EM.cell2=(x,z,s,d,hi,cx,cz,col,lava,ash,far,edge)=>{// terrain of cart, lake and
  if(q<=lr){col(ll-2,40);return true;}
  if(s.seg===34&&!s.br){const up=(cx-28)*(lx-28)+(cz-512)*(lz-512);if(d<=3.6&&up<24.6*17&&s.t<.8){col(lh,d<1.2?47:66);return true;}if(s.t>.15){if(!far||q>lr+16){if(cx+cz<lx+lz+4){lava(4);return true;}}const H=cx+cz>lx+lz?Math.min(lh+4,ll+4+Math.round((q-lr)*2.2+hx(x>>1,z>>1,12)%3)):4;H>4?col(H,40):lava(4);return true;}}
  if(s.br)return false;
- if(s.seg>=23&&s.seg<=28&&s.i>T.a-17&&s.i<T.b+17&&!edge){if(d<=s.r+17){if(d>s.r+12&&hx(x>>1,z>>1,19)%9===0){col(hi+hx(x>>1,z>>1,4)%(far?6:2),40);return true;}lava(hi-3);return true;}return false;}
+ if(s.seg>=23&&s.seg<=28&&s.i>T.a-17&&s.i<T.b+17&&!edge){if(d<=s.r+17){if(d>s.r+12&&hx(x>>1,z>>1,19)%9===0){col(hi+hx(x>>1,z>>1,4)%(far?6:2),40);return true;}lava(hi-5);return true;}return false;}
  const K=EM.LAKE();if(s.i>K[0]&&s.i<K[3]&&!edge&&d<=s.r+7){for(const k of [1,2]){const n=SAMP[K[k]],w=Math.hypot(cx-n.x,cz-n.z);if(w<=4.3){col(hi,w>3.3?40:hx(x,z,3)%3?47:65);return true;}}if(s.i-K[0]<6&&d<=s.r&&Math.hypot(cx-SAMP[K[0]].x,cz-SAMP[K[0]].z)>30)return false;if(d>s.r+3&&hx(x>>1,z>>1,19)%15===0){col(hi+1+hx(x>>1,z>>1,4)%(far?6:2),40);return true;}lava(hi);return true;}
  return false;};
 let DK=null;
@@ -2579,9 +2581,11 @@ EM.links=()=>{const T=EM.TR(),K=EM.LAKE(),[lx,lz,lr,lh,ll]=EM.LIFT,c=(s,h)=>[Mat
 // --- placing everything (after the level has been built)
 EM.rideSetup=add=>{const E=G.em,T=EM.TR(),K=EM.LAKE(),gy=(x,z)=>groundAt(x,z,LH*BS),wy=i=>Math.floor(SAMP[i].h)*BS,A=SAMP[T.a],B=SAMP[T.b];
  const W=E.wag={a:T.a,b:T.b,ga:wy(T.a-22),gb:wy(T.b+22),i:T.a,at:0,st:'dock',v:0,dir:1,t:0,wv:0,box:{x0:0,x1:0,y0:0,y1:0,z0:0,z1:0},I:add(mkInst('e_wagon',A.x*BS,A.h*BS,A.z*BS,0,'Still',{ig:1,ws:0})),w2:null,ft:[]};EM.wagPut();
- // tracks: the main one, and two stretches on which the second wagon comes alongside
- const lay=(i0,i1,o)=>{let L=99;for(let i=i0;i<=i1;i++){const s=SAMP[i],q=SAMP[i-1],n=Math.hypot(s.tx,s.tz)||1;L+=Math.hypot(s.x-q.x,s.z-q.z)*BS;if(L<17.5)continue;L=0;add(mkInst('e_track',(s.x-s.tz/n*o)*BS,EM.wagY(i)-13,(s.z+s.tx/n*o)*BS,Math.atan2(s.tx,s.tz),'Still',{s:1}));}};
- lay(T.a-14,T.b+14,0);const N=T.b-T.a,fr=f=>Math.round(T.a+N*f);W.enc=[[fr(.13),fr(.44),-7.6],[fr(.6),fr(.92),7.6]];for(const [a,b,o] of W.enc)lay(a,b,o);
+ // tracks: the main one, and a side track on which the second wagon comes alongside
+ const lay=(i0,i1,o)=>{const P=[];let L=0;for(let i=i0;i<=i1;i++){const s=EM.rp(i),w=o?EM.side(o,i):0,x=(s.x-s.tz*w)*BS,z=(s.z+s.tx*w)*BS,y=EM.wagY(i)-15,q=P[P.length-1];if(q){const l=Math.hypot(x-q.x,z-q.z);if(l<.05)continue;L+=l;}P.push({x,y,z,L});}
+  const at=l=>{let k=1;while(k<P.length-1&&P[k].L<l)k++;const a=P[k-1],b=P[k],f=clamp((l-a.L)/(b.L-a.L||1),0,1);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f+(o?.08:0),z:a.z+(b.z-a.z)*f};},put=(id,l,r,dy,fl)=>{const c=at(l),a=at(Math.max(0,l-r)),b=at(Math.min(L,l+r)),h=Math.hypot(b.x-a.x,b.z-a.z)||1,I=mkInst(id,c.x,c.y+dy,c.z,Math.atan2(b.x-a.x,b.z-a.z)+(fl?PI:0),'Still',{s:1});I.rx=-Math.atan2(b.y-a.y,h)*(fl?-1:1);add(I);};
+  for(let l=0,k=0;l<=L;l+=9,k++)put('e_rail',l,5,k%2?.04:0);for(let l=4.5,k=0;l<=L;l+=18,k++)put('e_bed'+(k%7===3&&!o?1:k%7===5?2:0),l,9,k%2?-.3:0,k%4===2&&k%7!==3);};
+ lay(T.a-14,T.b+14,0);const N=T.b-T.a,fr=f=>Math.round(T.a+N*f);W.enc=[[fr(.2),fr(.46)],[fr(.62),fr(.85)]];W.sd=[W.enc[0][0],W.enc[1][1],7.6];lay(W.sd[0]-80,W.sd[1]+73,W.sd);// one side track on the outside of the bends (inside there is no room for it)
  // the lift
  {const [x,z,r,h,l]=EM.LIFT;E.lift={x:x*BS,z:z*BS,y:h*BS,st:'top',v:0,box:{x0:x*BS-48,x1:x*BS+48,z0:z*BS-48,z1:z*BS+48,y0:0,y1:0},I:add(mkInst('e_lift',x*BS,h*BS,z*BS,0,'Cold',{ig:1,lit:0,mv:0}))};EM.liftPut();}
  // furnaces and their guards
@@ -2596,8 +2600,16 @@ EM.rideSetup=add=>{const E=G.em,T=EM.TR(),K=EM.LAKE(),gy=(x,z)=>groundAt(x,z,LH*
   const P=[path(0),path(1),path(2)];E.crust=[];E.tow=at.map((i,k)=>{const s=SAMP[i],w=Math.hypot(s.tx,s.tz)||1,o=k===0||k===3?4.6:2.7,x=s.x*BS-s.tz/w*o,z=s.z*BS+s.tx/w*o,y=gy(x,z);return {x,z,y,k,run:0,I:add(mkInst('e_water',x,y,z,Math.atan2(s.tx,s.tz)+PI+(k===3?PI:0),'Play',{ig:1,run:0,tw:0,s:.62})),box:{x0:x-6,x1:x+6,z0:z-6,z1:z+6,y0:y,y1:y+90},P:[k>0?P[k-1].slice().reverse():null,k<3?P[k]:null].filter(Boolean)};});}
 };
 EM.late=()=>{const E=G.em;if(!E||!E.wag)return;for(const b of [E.wag.box,E.lift.box,...E.gate.bx,...E.gear.map(g=>g.box),...E.tow.map(t=>t.box)])G.dyn.push(b);};
-EM.wagY=i=>{const W=G.em.wag,u=clamp((i-W.a)/(W.b-W.a),0,1),h=SAMP[clamp(Math.round(i),0,SAMP.length-1)].h*BS;return u<.12?W.ga+(h-W.ga)*u/.12:u>.88?W.gb+(h-W.gb)*(1-u)/.12:h;};
-EM.wagPut=()=>{const W=G.em.wag,k=Math.floor(W.i),f=W.i-k,a=SAMP[k],b=SAMP[k+1],q=SAMP[Math.min(SAMP.length-1,k+9)],w=SAMP[Math.max(0,k-9)];W.x=(a.x+(b.x-a.x)*f)*BS;W.z=(a.z+(b.z-a.z)*f)*BS;W.y=EM.wagY(k)*(1-f)+EM.wagY(k+1)*f;W.ry=Math.atan2(q.x-w.x,q.z-w.z);const s=Math.abs(Math.sin(W.ry)),c=Math.abs(Math.cos(W.ry)),hx2=14*c+21*s,hz=14*s+21*c;Object.assign(W.box,{x0:W.x-hx2,x1:W.x+hx2,z0:W.z-hz,z1:W.z+hz,y0:W.y-3,y1:W.y});Object.assign(W.I,{x:W.x,y:W.y,z:W.z,ry:W.ry});};
+// the rails: the path without its sharp corners (every point is the mean of its surroundings; close to the two stations it stays where it was). Rails and wagons use this line
+// how far the side track lies from the main one at sample i: it leaves the main track over a switch and comes back over another; e = [from, to, offset]
+EM.sd=()=>G.em.wag.sd;
+EM.side=(e,i)=>e[2]*ease(clamp((i-e[0]+80)/68,0,1))*ease(clamp((e[1]+73-i)/68,0,1));
+EM.rl=()=>EM._rl||(EM._rl=(()=>{const T=EM.TR(),i0=T.a-60,i1=T.b+60,A=[0],o=[];for(let i=i0+1;i<=i1;i++)A.push(A[A.length-1]+Math.hypot(SAMP[i].x-SAMP[i-1].x,SAMP[i].z-SAMP[i-1].z));const a=A[60],b=A[T.b-i0];
+ for(let k=0;k<A.length;k++){const w=ease(clamp(Math.min(A[k]-a,b-A[k])/16,0,1)),g=.8+w*4.9;let x=0,z=0,h=0,n=0;for(let q=0;q<A.length;q++){const d=A[q]-A[k];if(Math.abs(d)>g*3)continue;const m=Math.exp(-d*d/(2*g*g))*((A[Math.min(q+1,A.length-1)]-A[Math.max(q-1,0)])||1e-6);x+=SAMP[i0+q].x*m;z+=SAMP[i0+q].z*m;h+=SAMP[i0+q].h*m;n+=m;}o.push({x:x/n,z:z/n,h:h/n});}
+ o.forEach((s,k)=>{let u=k,v=k;while(u>0&&A[k]-A[u]<.6)u--;while(v<o.length-1&&A[v]-A[k]<.6)v++;const dx=o[v].x-o[u].x,dz=o[v].z-o[u].z,l=Math.hypot(dx,dz)||1;s.tx=dx/l;s.tz=dz/l;});o.i0=i0;return o;})());
+EM.rp=i=>{const o=EM.rl();return o[clamp(Math.round(i)-o.i0,0,o.length-1)];};
+EM.wagY=i=>{const W=G.em.wag,u=clamp((i-W.a)/(W.b-W.a),0,1),h=EM.rp(i).h*BS;return u<.12?W.ga+(h-W.ga)*u/.12:u>.88?W.gb+(h-W.gb)*(1-u)/.12:h;};
+EM.wagPut=()=>{const W=G.em.wag,k=Math.floor(W.i),f=W.i-k,a=EM.rp(k),b=EM.rp(k+1),q=EM.rp(k+9),w=EM.rp(k-9);W.x=(a.x+(b.x-a.x)*f)*BS;W.z=(a.z+(b.z-a.z)*f)*BS;W.y=EM.wagY(k)*(1-f)+EM.wagY(k+1)*f;W.ry=Math.atan2(q.x-w.x,q.z-w.z);const s=Math.abs(Math.sin(W.ry)),c=Math.abs(Math.cos(W.ry)),hx2=14*c+21*s,hz=14*s+21*c;Object.assign(W.box,{x0:W.x-hx2,x1:W.x+hx2,z0:W.z-hz,z1:W.z+hz,y0:W.y-3,y1:W.y});Object.assign(W.I,{x:W.x,y:W.y,z:W.z,ry:W.ry});};
 EM.liftPut=()=>{const L=G.em.lift;L.box.y0=L.y-6;L.box.y1=L.y;L.I.y=L.y;};
 // local place on the wagon (u across, v along) and back
 EM.loc=(W,x,z)=>{const s=Math.sin(W.ry),c=Math.cos(W.ry),dx=x-W.x,dz=z-W.z;return [dx*c-dz*s,dx*s+dz*c];};
@@ -2612,7 +2624,7 @@ EM.wagReset=()=>{const W=G.em.wag;for(const e of G.en)if(e.car&&e.car!==G.em.lif
 // before the hero moves: decks carry him and everybody on them, jumping or not
 EM.pre=d=>{const E=G.em,p=G.p;if(!E.wag)return;const W=E.wag,L=E.lift;DK=null;
  if(W.st==='go'){const on=EM.onWag();if(!on){W.off=(W.off||0)+d;if(W.off>.6||p.hp<=0){W.off=0;EM.wagReset();}}else{W.off=0;const [u,v]=EM.loc(W,p.x,p.z),r0=W.ry,n=(W.i-W.a)/(W.b-W.a),left=W.dir>0?1-n:n,foes=G.en.some(e=>!e.dead&&e.car===W);
-   const vt=W.dir<0?62:left<.06&&foes?5:left<.05?16:30;W.v+=(vt-W.v)*Math.min(1,d*1.4);const k=Math.floor(W.i),l=Math.hypot(SAMP[k+1].x-SAMP[k].x,SAMP[k+1].z-SAMP[k].z)*BS||1;W.i=clamp(W.i+W.dir*W.v*d/l,W.a,W.b);W.I.ws+=W.v*d/5*W.dir;W.I.anim='Ride';EM.wagPut();
+   const vt=W.dir<0?62:left<.06&&foes?5:left<.05?16:W.w2&&W.w2.st!=='out'?20:30;W.v+=(vt-W.v)*Math.min(1,d*1.4);const k=Math.floor(W.i),l=Math.max(.05,Math.hypot(EM.rp(k+1).x-EM.rp(k).x,EM.rp(k+1).z-EM.rp(k).z)*BS);W.i=clamp(W.i+W.dir*W.v*d/l,W.a,W.b);W.I.ws+=W.v*d/5*W.dir;W.I.anim='Ride';EM.wagPut();
    const [x,z]=EM.glo(W,clamp(u,-12.6,12.6),clamp(v,-19,19));p.x=x;p.z=z;p.ry+=W.ry-r0;if(p.y<W.y+.6)p.y=W.y;W.sn=(W.sn||0)-d;if(W.sn<=0){W.sn=.46;sfx('ratch',.22);if(Math.random()<.3)shake(.12);}
    if(G.pt.length<215)for(const s of [-1,1])if(Math.random()<d*14){const [a,b]=EM.glo(W,s*11,-13);G.pt.push({x:a,y:W.y-12,z:b,vx:-Math.sin(W.ry)*30,vy:10+Math.random()*24,vz:-Math.cos(W.ry)*30,life:.35,max:.35,c:[1,.8,.35],s:1,g:90});}
    if(W.i>=W.b-.01&&W.dir>0||W.i<=W.a+.01&&W.dir<0){const first=W.dir>0;W.at=first?1:0;W.st='dock';W.v=0;W.I.anim='Still';if(W.w2)EM.wagDrop();for(const e of G.en)if(e.car===W)EM.gone(e);SND&&SND.play('wbell');if(first&&!W.done){W.done=1;toast('End of the line! You are over the lava sea.',2.6);for(let q=0;q<10;q++){addPk('gem',p.x,p.y+8,p.z);const g=G.pk[G.pk.length-1],a=q/10*6.283;g.vx=Math.cos(a)*18;g.vz=Math.sin(a)*18;g.vy=50;G.gemTotal++;}}}
@@ -2631,13 +2643,13 @@ EM.rider=(e,d)=>{const W=e.car,I=e.I,p=G.p,E=G.em,go=m=>{e.md=m;e.st=0;e.fired=0
  if(!(W===M&&M.st==='go'||W===M.w2)){EM.gone(e);return;}
  if(e.md==='air'){// over the gap onto the other wagon
   an('Leap');const k=Math.min(1,e.st/.85),[x1,z1]=EM.glo(M,e.tu,e.tv);e.x=e.x0+(x1-e.x0)*k;e.z=e.z0+(z1-e.z0)*k;e.y=e.y0+(M.y-e.y0)*k+Math.sin(k*PI)*24;I.ry=Math.atan2(x1-e.x0,z1-e.z0);if(k>=1){e.car=M;e.u=e.tu;e.v=e.tv;e.h=0;e.y=M.y;go('idle');e.cool=.5+Math.random();EM.puff(e.x,e.y+1,e.z,8,34,1.2);shake(.25);sfx('thud',.5);}Object.assign(I,{x:e.x,y:e.y,z:e.z});return;}
- if(e.md==='fall'){e.vy-=150*d;e.y+=e.vy*d;e.x+=e.fx*d;e.z+=e.fz*d;I.rx=e.st*7;an('Leap');Object.assign(I,{x:e.x,y:e.y,z:e.z});if(e.y<W.y-24){EM.puff(e.x,e.y+4,e.z,24,70,1.8);EM.snd(e,'lavahit',.7);I.rx=0;damage(e,999,0,0,1);if(!e.dead)EM.gone(e);}return;}
+ if(e.md==='fall'){e.vy-=150*d;e.y+=e.vy*d;e.x+=e.fx*d;e.z+=e.fz*d;I.rx=e.st*7;an('Leap');Object.assign(I,{x:e.x,y:e.y,z:e.z});if(e.y<W.y-34){EM.puff(e.x,e.y+4,e.z,24,70,1.8);EM.snd(e,'lavahit',.7);I.rx=0;damage(e,999,0,0,1);if(!e.dead)EM.gone(e);}return;}
  const k=Math.hypot(e.kx,e.kz);if(k>3){const s=Math.sin(W.ry),c=Math.cos(W.ry);e.u+=(e.kx*c-e.kz*s)*d*.8;e.v+=(e.kx*s+e.kz*c)*d*.8;}
  if(Math.abs(e.u)>14.5||Math.abs(e.v)>21.5){if(k>26){const s=Math.sin(W.ry),c=Math.cos(W.ry);e.vy=46;e.fx=e.kx*.55+s*M.v*.6;e.fz=e.kz*.55+c*M.v*.6;go('fall');if(!E.tipR){E.tipR=1;toast('Over the side!',1.2);}return;}e.u=clamp(e.u,-13.5,13.5);e.v=clamp(e.v,-20,20);}
  const walk=(a,v)=>{e.u=clamp(e.u+Math.sin(a)*v*d,-13,13);e.v=clamp(e.v+Math.cos(a)*v*d,-19.5,19.5);};
  if(!own){// on the second wagon: throws coal, then jumps over
   if(e.md==='throw'){an('Throw');turn(to,7);if(e.st>.6&&!e.fired){e.fired=1;const T=.95,vx=Math.sin(M.ry)*M.v,vz=Math.cos(M.ry)*M.v;EM.lob('coal',e.x,e.y+13,e.z,p.x+vx*T+p.vx*.35,p.y+1,p.z+vz*T+p.vz*.35,T);sfx('hook',.4);e.n=(e.n||0)+1;}if(e.st>1.05){e.cool=1+Math.random();go('idle');}}
-  else{an('Idle');turn(to,6);if(e.cool<=0&&W.st==='side'){const full=G.en.filter(q=>!q.dead&&q.car===M&&q.t==='cimp').length;if((e.n||0)>=e.lim&&full<2){Object.assign(e,{x0:e.x,z0:e.z,y0:e.y,tu:clamp(-Math.sign(W.o)*4+Math.random()*6-3,-9,9),tv:clamp(e.v,-14,14)});go('air');sfx('hook',.5);return;}go('throw');}}}
+  else{an('Idle');turn(to,6);if(e.cool<=0&&W.st==='side'){const full=G.en.filter(q=>!q.dead&&q.car===M&&q.t==='cimp').length;if((e.n||0)>=e.lim&&full<2){Object.assign(e,{x0:e.x,z0:e.z,y0:e.y,tu:clamp(-4+Math.random()*6-3,-9,9),tv:clamp(e.v,-14,14)});go('air');sfx('hook',.5);return;}go('throw');}}}
  else if(e.md==='leap'){an('Leap');if(e.st<.33)turn(to,8),e.la=to,e.lv=Math.min(60,D*2);else if(e.st<.8)walk(e.la,e.lv);if(e.st>.55&&!e.fired&&D<8&&p.y-W.y<9&&p.roll<=0){e.fired=1;hurt(1,e.x,e.z);}if(e.st>1.1){e.cool=1.1+Math.random()*1.3;e.od=Math.random()<.5?1:-1;go('idle');}}
  else{for(const o of G.en)if(o!==e&&!o.dead&&o.car===W){const a=e.u-o.u,b=e.v-o.v,q=Math.hypot(a,b);if(q<8&&q>.1){e.u+=a/q*16*d;e.v+=b/q*16*d;}}e.od=e.od||1;if(D>14){an('Run');turn(to,9);walk(to,24);}else{an(D<11?'Run':'Idle');turn(to,9);if(D<11)walk(to+PI*.6*e.od,16);}
   if(e.cool<=0&&(E.impT||0)<=E.t){E.impT=E.t+1.1;go('leap');}}
@@ -2647,9 +2659,9 @@ EM.acts=(d,struck)=>{const E=G.em,p=G.p;if(!E||!E.wag)return null;let out=null;c
  // wagon
  if(W.st==='dock'){if(EM.onWag())out={t:W.at?'Ride back over the lava':'Start the ore wagon',f:EM.wagStart};}
  else if(W.dir>0){const n=(W.i-W.a)/(W.b-W.a);if(W.wv===0&&n>.035){W.wv=1;for(const [u,v,s] of [[-7,12,-1],[7,16,1]]){const e=EM.goblin(W,u,v),[x,z]=EM.glo(W,s*52,v+40);Object.assign(e,{md:'air',st:0,x0:x,z0:z,y0:W.y+10,tu:u,tv:v,x,z});}sfx('hook',.6);}
-  const enc=W.wv===1&&W.i>W.enc[0][0]?W.enc[0]:W.wv===2&&W.i>W.enc[1][0]?W.enc[1]:null;if(enc&&!W.w2){W.wv++;const w=W.w2={o:enc[2],e1:enc[1],st:'in',t:0,ry:W.ry,v0:-170,x:0,y:W.y,z:0,I:mkInst('e_wagon',W.x,W.y,W.z,W.ry,'Ride',{ig:1,ws:0})};G.insts.push(w.I);insts=G.insts;for(let k=0;k<3;k++)EM.goblin(w,[-6,6,0][k],[8,2,-9][k],{lim:1+(k>1?1:0),cool:2+k*.5});SND&&SND.play('wbell');toast('A second wagon! Watch the coal!',1.8);}}
+  const enc=W.wv===1&&W.i>W.enc[0][0]?W.enc[0]:W.wv===2&&W.i>W.enc[1][0]?W.enc[1]:null;if(enc&&!W.w2){W.wv++;const w=W.w2={en:enc,e1:enc[1],st:'in',t:0,ry:W.ry,v0:-170,x:0,y:W.y,z:0,I:mkInst('e_wagon',W.x,W.y,W.z,W.ry,'Ride',{ig:1,ws:0})};G.insts.push(w.I);insts=G.insts;for(let k=0;k<3;k++)EM.goblin(w,[-6,6,0][k],[8,2,-9][k],{lim:1+(k>1?1:0),cool:2+k*.5});SND&&SND.play('wbell');toast('A second wagon! Watch the coal!',1.8);}}
  if(W.w2&&W.st==='go'){const w=W.w2,left=G.en.some(e=>!e.dead&&e.car===w);w.t+=d;if(w.st==='in'){w.v0+=(0-w.v0)*Math.min(1,d*1.5)+8*d;if(w.v0>-7)w.st='side';}else if(w.st==='side'){w.v0*=1-d;if(!left||W.i>w.e1-10)w.st='out';}else{w.vo=(w.vo||0)+d*46;w.v0-=w.vo*d;}
-  const l=.25*BS,k=clamp(Math.round(W.i+w.v0/l),2,SAMP.length-12),s=SAMP[k],q=Math.hypot(s.tx,s.tz)||1,ox=w.x,oz=w.z;const X=(s.x-s.tz/q*w.o)*BS,Z=(s.z+s.tx/q*w.o)*BS;w.x=w.t<=d?X:ox+(X-ox)*Math.min(1,d*9);w.z=w.t<=d?Z:oz+(Z-oz)*Math.min(1,d*9);w.y=EM.wagY(k);w.ry=Math.atan2(SAMP[k+9].x-SAMP[Math.max(0,k-9)].x,SAMP[k+9].z-SAMP[Math.max(0,k-9)].z);w.I.ws=(w.I.ws||0)+W.v*d/5;Object.assign(w.I,{x:w.x,y:w.y,z:w.z,ry:w.ry});if(w.v0<-210)EM.wagDrop();}
+  const l=.25*BS,k=clamp(Math.round(W.i+w.v0/l),EM.TR().a-50,SAMP.length-12),s=EM.rp(k),q=Math.hypot(s.tx,s.tz)||1,ox=w.x,oz=w.z;const sd=EM.side(EM.sd(),k),X=(s.x-s.tz/q*sd)*BS,Z=(s.z+s.tx/q*sd)*BS;w.x=w.t<=d?X:ox+(X-ox)*Math.min(1,d*9);w.z=w.t<=d?Z:oz+(Z-oz)*Math.min(1,d*9);w.y=EM.wagY(k);w.ry=Math.atan2(EM.rp(k+9).x-EM.rp(k-9).x,EM.rp(k+9).z-EM.rp(k-9).z);w.I.ws=(w.I.ws||0)+W.v*d/5;Object.assign(w.I,{x:w.x,y:w.y,z:w.z,ry:w.ry});if(w.v0<-210)EM.wagDrop();}
  // furnaces
  for(const f of E.fur){if(f.lit)continue;if(!near(f,46)&&!near({x:f.x,y:f.y,z:f.z-22},34))continue;const g=f.g.some(e=>!e.dead&&Math.hypot(e.x-f.x,e.z-f.z)<150),hit=struck(f.x,f.z-20,f.y);if(near({x:f.x,y:f.y,z:f.z-20},20)){out=out||{t:g?'Beat the guards first':'Light the great furnace',f:()=>{if(!g)EM.light(f);else toast('The guards will not let you near it!',1.6);}};if(hit){if(!g)EM.light(f);else toast('Beat the guards first!',1.4);}}}
  // gears
@@ -2766,7 +2778,7 @@ function frostTree(v,x,y,z,k){
  if(k===-44){const R=3+hx(x,z,5)%3;for(let dz=-R;dz<=R;dz++)for(let dx=-R-1;dx<=R+1;dx++){const r=Math.hypot(dx*.8,dz);if(r>R)continue;const h=Math.round((1-r/R)*2.2);for(let dy=0;dy<=h;dy++)put(v,x+dx,y+dy,z+dz,dy===h?(hx(dx,dz,6)%5?'#f4f8ff':'#ffffff'):'#dce8f6',dy===h&&hx(dx,dz,6)%23===0?1:0);}
   if(hx(x,z,7)%2)for(let q=0;q<3;q++)put(v,x+1,y+2+q,z,'#7a6a50');return;}}
 let LILY=[];
-function buildLevel(){GR.fill(0);EM._tr=EM._lk=null;LILY=[];SAMP=[];DFN5=(LVL>=2)?[...ROUTE,...(BRANCHES[LVL]||[]).flat()].filter(n=>['hub','lockin','plates','shrine','room','hall'].includes(n[4])):null;TREES=[];RAILS=[];BEAMS=[];RUNS=[];const mine=THEME==='mine';
+function buildLevel(){GR.fill(0);EM._tr=EM._lk=EM._rl=null;LILY=[];SAMP=[];DFN5=(LVL>=2)?[...ROUTE,...(BRANCHES[LVL]||[]).flat()].filter(n=>['hub','lockin','plates','shrine','room','hall'].includes(n[4])):null;TREES=[];RAILS=[];BEAMS=[];RUNS=[];const mine=THEME==='mine';
  for(let i=1;i<ROUTE.length;i++){const a=ROUTE[i-1],b=ROUTE[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L*4),railish=b[4]==='rail'||b[4]==='trestle';
   for(let k=0;k<=n;k++){const t=k/n,u=railish||LVL===6&&FR.STR.has(b[4])?0:sn(t*PI)*(hx(i,3)%2?1:-1)*Math.min(3,L*.12);const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;
    SAMP.push({x:a[0]+(b[0]-a[0])*t+nx*u,z:a[1]+(b[1]-a[1])*t+nz*u,h:a[2]+(b[2]-a[2])*(railish?t:ease(t)),r:(t<.15?a[3]:t>.85?b[3]:Math.min(a[3],b[3])+(a[4]==='lake'&&b[4]==='lake'?Math.max(a[3],b[3])-Math.min(a[3],b[3]):0))+sn(k*.37+i)*.6,kind:(t>.85?b[4]:t<.15&&!CHASM(a[4])&&!(railish&&a[4]!=='rail')?a[4]:b[4]),seg:i,t});}}
@@ -2870,7 +2882,7 @@ function buildLevel(){GR.fill(0);EM._tr=EM._lk=null;LILY=[];SAMP=[];DFN5=(LVL>=2
  if(mine)buildShaft();else SHAFT=null;
  OUTON=true;OUTH=new Map();
  for(let z=-EXT;z<LL+EXT;z++)for(let x=-EXT;x<LW+EXT;x++){if(x>=0&&x<LW&&z>=0&&z<LL)continue;const h=outH(x,z);if(h<0)continue;const q=hx(x,z,7)%100;
-  if(THEME==='ember'){if(q<7)TREES.push([x*BS+3,h*BS,z*BS+3,q<5?-53:-50]);}else if(mine){if(q<9)TREES.push([x*BS+3,h*BS,z*BS+3,q<6?-3:-2]);}else if(THEME==='crystal'){if(q<6)TREES.push([x*BS+3,h*BS,z*BS+3,q<2?-21:-20]);}else if(THEME==='thorn'){if(q<3)TREES.push([x*BS+3,h*BS,z*BS+3,-10]);}else if(THEME==='frost'){if(q<9)TREES.push([x*BS+3,h*BS,z*BS+3,q<7?-40:-41]);}else if(q<16)TREES.push([x*BS+3,h*BS,z*BS+3,hx(x,z,8)%10]);else if(q<22)TREES.push([x*BS+3,h*BS,z*BS+3,-1]);}
+  if(THEME==='ember'){if(q<7)TREES.push([x*BS+3,h*BS,z*BS+3,q<5?-53:-50]);}else if(mine){if(q<9)TREES.push([x*BS+3,h*BS,z*BS+3,q<6?-3:-2]);}else if(THEME==='crystal'){if(q<6)TREES.push([x*BS+3,h*BS,z*BS+3,q<2?-21:-20]);}else if(THEME==='thorn'){if(q<3)TREES.push([x*BS+3,h*BS,z*BS+3,-10]);}else if(THEME==='frost'){if(q<9)TREES.push([x*BS+3,h*BS,z*BS+3,q<7?-40:-41]);}else if(THEME==='dunes'){if(q<7)TREES.push([x*BS+3,h*BS,z*BS+3,q<4?-30:q<6?-33:-32]);}else if(q<16)TREES.push([x*BS+3,h*BS,z*BS+3,hx(x,z,8)%10]);else if(q<22)TREES.push([x*BS+3,h*BS,z*BS+3,-1]);}
  G.spouts=[];for(let i=0;i<SAMP.length;i+=9){const s=SAMP[i];if(s.kind!=='lake')continue;const an=hx(i,2)%628/100,x=Math.floor(s.x+Math.cos(an)*(s.r+1.5)),z=Math.floor(s.z+Math.sin(an)*(s.r+1.5));if(G.spouts.length<4)G.spouts.push([x,z]);}}
 let WATER=null;
 // natural flagstones: jittered cells in world space, returns [dist to centre, gap to next cell, cell id]
