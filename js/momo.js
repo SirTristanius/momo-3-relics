@@ -1419,7 +1419,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window.__
  // shadows are smoke: first the depth of the dense parts, then everything see-through on top
  if(draws.some(isSh)){const pass=(k,j=0)=>{for(const d of draws)if(isSh(d)){const I=d[5],q=I.shade&&I.shade.q,run=I.anim==='Run'?-1.1:-.25;gl.uniform3f(U.smv,q?-q.vx*.022:0,q?-q.vz*.022:run,j);gl.uniform4f(U.smk,1+(I.smk||0),I.t,I.y,k*Math.max(1,I.m.h*I.s*.8));dr(d);}};gl.colorMask(false,false,false,false);pass(-1);gl.colorMask(true,true,true,true);
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);for(let j=GQ==='low'?2:5;j>=0;j--)pass(1,j);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);gl.uniform4f(U.smk,0,0,0,1);gl.uniform3f(U.smv,0,0,0);}
- if(mode==='play'){gl.depthFunc(gl.GREATER);gl.depthMask(false);for(const d of draws)if(isP(d)&&!d[6])dr(d,[1,.45,.7,1]);gl.depthFunc(gl.LESS);gl.depthMask(true);for(const d of draws)if((isP(d)||own(d))&&!d[0].gl)dr(d);}
+ if(mode==='play'){gl.depthFunc(gl.GREATER);gl.depthMask(false);for(const d of draws)if(isP(d)&&!d[6])dr(d,[...hexRGB(HCOL[G.hero]||HCOL.momo),1]);gl.depthFunc(gl.LESS);gl.depthMask(true);for(const d of draws)if((isP(d)||own(d))&&!d[0].gl)dr(d);}
  if(mode==='play'&&G.pt&&G.pt.length){const n=ptBatch(cam.tgt);if(n){gl.bindBuffer(gl.ARRAY_BUFFER,PTB.b);gl.bufferData(gl.ARRAY_BUFFER,PTB.a.subarray(0,n*11),gl.DYNAMIC_DRAW);bindMesh(PM,PTB,1);gl.uniformMatrix4fv(U.Mm,false,PTB.I);gl.uniform4fv(U.tn,[0,0,0,0]);gl.drawArrays(gl.TRIANGLES,0,n);}} // after the hero: a spark in front of him must not switch on the pink see-through colour
  // glass (clear ice): depth first, so that only its nearest faces show, with whatever is frozen inside behind them
  {const gls=draws.filter(d=>d[0].gl);if(gls.length){gl.colorMask(false,false,false,false);for(const d of gls)dr(d);gl.colorMask(true,true,true,true);gl.uniform4f(U.smk,-1,0,0,1);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthFunc(gl.LEQUAL);for(const d of gls)dr(d);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);gl.uniform4f(U.smk,0,0,0,1);}}}
@@ -1428,6 +1428,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(window.__
  let nh=0;for(const l of lights){if(nh>=GQS[GQ].halos)break;const p=M.xf(VPm,[l[0],l[1],l[2]]);if(p[3]<=0)continue;const sx=(p[0]/p[3]*.5+.5)*W,sy=(1-(p[1]/p[3]*.5+.5))*H,r=Math.min(140,l[4]*(light==='torch'?9:5)/p[3]*H/H*3);if(sx<-r||sy<-r||sx>W+r||sy>H+r)continue;nh++;
   const g=hg.createRadialGradient(sx,sy,0,sx,sy,Math.max(4,r));g.addColorStop(0,l[3]+(l[5]===2?(light==='torch'?'b0':'70'):light==='torch'?'88':'40'));if(l[5]===2)g.addColorStop(.35,l[3]+(light==='torch'?'40':'28'));g.addColorStop(1,l[3]+'00');hg.fillStyle=g;hg.fillRect(sx-r,sy-r,r*2,r*2);}
  // labels
+ heroBox(VPm);
  for(const L of labels){const I=L.I,pos=I?[I.x,I.y+I.m.h*I.s+3,I.z]:[L.x,L.y,L.z],p=M.xf(VPm,pos);const el=L.el;if(!el)continue;if(p[3]<=0){el.style.display='none';continue;}
   el.style.display='';el.style.left=((p[0]/p[3]*.5+.5)*W)+'px';el.style.top=((1-(p[1]/p[3]*.5+.5))*H)+'px';el.style.opacity=cam.dist>520&&!L.row?.0:1;}
  drawPrevSafe();requestAnimationFrame(frame);}
@@ -4587,6 +4588,14 @@ function addPk(type,x,y,z){const I=mkInst(type==='gem'?'p_gem':type==='key'?'p_k
 function burst(x,y,z,c,n=10,sp=30,s=1.4,gr=90){for(let i=0;i<n&&G.pt.length<220;i++){const a=Math.random()*6.283,u=Math.random();G.pt.push({x,y,z,vx:Math.cos(a)*sp*u,vy:sp*(.4+Math.random()*.9),vz:Math.sin(a)*sp*u,life:.5+Math.random()*.4,max:.9,c,s:s*(.6+Math.random()*.6),g:gr});}}
 const hexRGB=h=>{const c=col(h);return [(c>>16&255)/255,(c>>8&255)/255,(c&255)/255];};
 function toast(t,s=2.4){const el=$('toast');el.textContent=t;el.classList.add('on');G.toastT=s;}
+// the glowing square with a square hole round the hero (owner): on the screen, never hidden by a wall, never smaller than HBMIN pixels, in the colour of the hero
+const HCOL={momo:'#ff73b3',rook:'#5a9aff',rusty:'#ff8a2a'},HBMIN=46;let HB0=null;
+function heroBox(VP){const el=HB0||(HB0=$('herobox'));if(!el)return;const p=G.p,on=APP==='game'&&mode==='play'&&p&&['play','talk','forge','paused'].includes(G.state)&&!G.cine;if(!on){if(el._on!==0){el._on=0;el.hidden=true;}return;}
+ const W=stage.clientWidth,H=stage.clientHeight,y=(G.pI?G.pI.y:p.y)+6,a=M.xf(VP,[p.x,y,p.z]);if(a[3]<=0){el.hidden=true;el._on=0;return;}
+ const x=(a[0]/a[3]*.5+.5)*W,z=(.5-a[1]/a[3]*.5)*H,b=Math.max(HBMIN,17.5/a[3]*H/(2*Math.tan((cam.fov||.55)/2))),t=Math.max(3,Math.round(b/14)),c=HCOL[G.hero]||HCOL.momo;
+ // far off to the side it stops at the edge of the picture and still shows the direction
+ const q=b/2+4,X=clamp(x,q,W-q),Y=clamp(z,q,H-q);if(el._on!==1){el._on=1;el.hidden=false;}if(el._c!==c){el._c=c;el.style.setProperty('--hc',c);}
+ const s=Math.round(b)+'|'+t;if(el._s!==s){el._s=s;el.style.width=el.style.height=Math.round(b)+'px';el.style.borderWidth=t+'px';}el.style.transform=`translate(${Math.round(X-b/2)}px,${Math.round(Y-b/2)}px)`;}
 function shake(a){if(SET.shake)G.shake=Math.max(G.shake,a);}
 
 /* ---- input ---- */

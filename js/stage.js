@@ -5,6 +5,7 @@ document.currentScript.insertAdjacentHTML('beforebegin',`<main class="stage" id=
  <canvas id="gl" aria-label="3D view of the game models"></canvas><div id="tourfade"></div>
  <canvas id="halo" aria-hidden="true"></canvas><div id="ulv"></div>
  <div class="vig"></div>
+ <div id="herobox" aria-hidden="true" hidden></div>
  <div class="labels" id="labels"></div>
  <div class="hint" id="hint">Drag to spin · scroll to zoom</div>
  <section class="panel" id="panel" aria-label="Model controls">
