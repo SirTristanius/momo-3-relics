@@ -2547,7 +2547,7 @@ function outH(x,z){const k=(x+64)*8192+(z+64);let h=OUTH.get(k);if(h!==undefined
  h=dist<=2?-1:Math.min(LH-2,top+3+Math.floor((dist-2)/3)+hx(x,z,77)%3+(THEME==='mine'?2:0));OUTH.set(k,h);return h;}
 function outT(x,y,z){const h=outH(x,z);if(h<0){const t=GR[gi(clamp(x,0,LW-1),y,clamp(z,0,LL-1))];return t===5||t===15?0:t;}
  if(y>=h)return 0;const mine=THEME==='mine';if(mine)return 14;if(THEME==='crystal')return 21;if(THEME==='dunes')return y>=h-1?25:26;if(THEME==='frost')return y>=h-1?33:34;if(THEME==='ember')return 40;if(THEME==='thorn')return y>=h-3?16:3;const dep=h-1-y;return dep===0?1:dep<=2?2:(hx(x,y,z)%5===0?10:3);}
-function loadLevel(n){for(const st of levelSteps(n))st.f();}
+function loadLevel(n){for(const st of levelSteps(n)){const r=st.f();if(st.gen)for(const _ of r);}}
 let DFN5=null;
 function LFT(x,z,s,d,hi,edge){const mn=THEME==='mine',base=mn?14:3,flr=mn?13:19,wallT=mn?14:16,col=(H,top)=>{for(let y=0;y<H;y++)gset(x,y,z,y===H-1?top:base);};
  if(DFN5&&s.kind!=='arena'){let F=null,df=0;for(const n of DFN5){const q=Math.hypot(x-n[0],z-n[1]);if(q<=n[3]+3){F=n;df=q;break;}}
@@ -7275,7 +7275,7 @@ function runSteps(steps,onP,done){const tot=steps.reduce((a,s)=>a+s.w,0);let i=0
    if(s.gen){if(!it){it=s.f();k=0;}const r=it.next();k++;if(r.done){it=null;acc+=s.w;i++;}else onP((acc+s.w*Math.min(.98,k/(s.n||20)))/tot,s.msg);}
    else{s.f();acc+=s.w;i++;}onP(acc/tot,steps[i]&&steps[i].msg);}}catch(err){console.error(err);$('bmsg').textContent='Something went wrong: '+err;return;}
   end=performance.now();if(i<steps.length)setTimeout(tick,0);else done();};setTimeout(tick,0);}
-function levelSteps(n){return [{f:()=>{LVL=n;ROUTE=[ROUTE0,ROUTE1,ROUTE2,ROUTE3,ROUTE4,ROUTE5,ROUTE6,ROUTE7][n];THEME=['meadow','meadow','mine','thorn','crystal','dunes','frost','ember'][n];LL=[112,292,300,290,480,312,476,690][n];LW=n===7?122:n===5?92:n===2||n===6?96:60;LH=n===7?60:n===6?34:22;OUTON=false;OUTH=new Map();GR=new Uint8Array(LW*LH*LL);FALL=new Uint8Array(LW*LL);},w:.2,msg:'Unrolling the map…'},
+function levelSteps(n){return [...(n===7&&window.emberLater?[{f:function*(){const f=window.emberLater;window.emberLater=null;if(f)yield*f();},gen:1,n:60,w:4,msg:'Waking the monsters…'}]:[]),{f:()=>{LVL=n;ROUTE=[ROUTE0,ROUTE1,ROUTE2,ROUTE3,ROUTE4,ROUTE5,ROUTE6,ROUTE7][n];THEME=['meadow','meadow','mine','thorn','crystal','dunes','frost','ember'][n];LL=[112,292,300,290,480,312,476,690][n];LW=n===7?122:n===5?92:n===2||n===6?96:60;LH=n===7?60:n===6?34:22;OUTON=false;OUTH=new Map();GR=new Uint8Array(LW*LH*LL);FALL=new Uint8Array(LW*LL);},w:.2,msg:'Unrolling the map…'},
  {f:buildLevel,w:2,msg:'Raising the terrain…'},{f:()=>{if(LF)LF.build();},w:1,msg:'Hiding doors and treasure…'},{f:roughTerrain,w:1,msg:'Weathering the rock…'},{f:erodeEdges,w:1.5,msg:'Eroding the cliffs…'},{f:clearDoorways,w:.1,msg:'Clearing the gates…'},{f:initChunks,w:.2,msg:'Waking the monsters…'}];}
 // load a world behind the loading screen (that world's panorama), then run `then`
 // end of the loading flight: the firefly slows down while the picture fades out, so the pause of newGame happens in the dark
