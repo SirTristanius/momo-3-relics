@@ -193,6 +193,10 @@ A new section needs its group in `IGRP`, or it lands under "Other".
   Daggers see above.
   **A new weapon type needs**: `ARMK`, `WTN`, `WST`, `atkSlow`, a pose, `GH.arms`/`swing`/range `R`. `tools/arms_test.py` measures damage (`FILM=1 W=sandmoon,molten` makes pictures).
 
+- **Broadswords** (type `broad`, section Broadswords; owner, Dec 26: one plain weapon with **two specials**; voxels in `js/forge_arms.js`, same machinery as below: `FGD` lengths, `FGL` last blow, `stepForge`, `fgPose`, `fgDemo`). Slower than all other swords, both hands, `sp` = number of the special (shown in the loadout).
+  `broad` **Broadsword** (common, normal chests): knight's sword of worn steel, no glow; two wide cuts, then a blow from above that knocks foes over. `shift` = 1st special (see next point).
+  `bulwark` **Bulwark** = 2nd special: white steel and gold, roaring lion's crest, 11 pixels wide. Tap = wide cuts. Hold = blade planted tip down as a shield (the crest `qc` turns round so the lion stays upright), `bulBlock` (first line of `hurt`) swallows **everything from the front (±1.3 rad), no limit**, very slow steps, open from behind, from above and under the feet;
+  blocked hits charge it (`a.n` 0..3, crest and rim light up). Let go = **charge** (`a.rush`, light in front: bows, at step 3 the head of a lion `xlion`), stops at pits, water, lava, walls and bosses. `from:4` = found from world 4 on, only in epic/boss chests (`G.chT`) and from strong foes.
 - **Weapons of Emberforge** (`js/forge_arms.js`, window.FARMS, loaded after arms.js on both pages; icons in arms.js). Owner's answers (Dec 26):
   `shift` **Shifting Sword** (blade): broad greatsword, black iron plates like scales, lava in the gaps; every blow is one step longer and hotter, the fourth leaps and snaps shut with a blast; heavy but flowing. `titanaxe` **Colossus Axe** (hammer): his hammer-axe, hero-sized; tap = wide cuts, hold = the sun grows, let go = burning crack that erupts.
   `colhammer` **Column Hammer** (blueprint of world 7, `LF.BP[7]`, chest behind the Basalt Wyrmling): each slam raises a row of basalt columns.

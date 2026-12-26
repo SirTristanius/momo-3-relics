@@ -3,7 +3,7 @@ import asyncio, os, io, json
 from pathlib import Path
 from playwright.async_api import async_playwright
 ROOT = Path(__file__).resolve().parent.parent
-IDS = os.environ.get('W', 'minerflail,geodeflail,icestar,harvest,sandmoon,molten,irondag,venomdag,boltdag,shift,titanaxe,colhammer,twig,ember,clay,ash').split(',')
+IDS = os.environ.get('W', 'minerflail,geodeflail,icestar,harvest,sandmoon,molten,irondag,venomdag,boltdag,broad,bulwark,shift,titanaxe,colhammer,twig,ember,clay,ash').split(',')
 RUN = '''([w,h])=>{const V=__vox,G=V.G,S=V.SAVE();localStorage.removeItem('momo3d-run');S.eq.weapon=w;V.newGame(h,1);ov(null);G.state='play';G.gs=gearStats();for(const e of G.en){e.dead=true;e.I.s=0;}
  const q=V.SAMP()[44],p=G.p;Object.assign(p,{x:q.x*6,z:q.z*6,y:groundAt(q.x*6,q.z*6,999)+.1});const K=V.KEYS,ty=GH.wep().type,o={w};
  const E=[[0,13],[6,16],[-7,15]].map(([a,b])=>spawnEnemy('owl',p.x+a,p.z+b));for(const e of E){e.hp=e.max=60;e.sleep=1;e.cool=99;}const h0=E.map(e=>e.hp);let t=0;
