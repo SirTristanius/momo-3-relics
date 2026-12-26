@@ -1,4 +1,5 @@
 // node tools/loose_parts.js – builds the special enemies (js/variants.js) without a browser and lists every piece that touches nothing (rest pose), and every left/right difference
+globalThis.document={documentElement:{dataset:{app:"viewer"}}};
 const fs=require('fs');global.window=global;
 const V=(x0,y0,z0,x1,y1,z1)=>({x0,y0,z0,w:x1-x0+1,h:y1-y0+1,d:z1-z0+1,m:new Map()}),R=Math.round,K=(x,y,z)=>x+','+y+','+z;
 const put=(v,x,y,z,c)=>{x=R(x);y=R(y);z=R(z);if(x<v.x0||y<v.y0||z<v.z0||x>=v.x0+v.w||y>=v.y0+v.h||z>=v.z0+v.d)return;if(c==null)v.m.delete(K(x,y,z));else v.m.set(K(x,y,z),c);},get=(v,x,y,z)=>v.m.get(K(R(x),R(y),R(z)));

@@ -32,7 +32,7 @@ JS = """(()=>{const G=__vox.G,L2=G.lf,[W,L,LH]=__vox.dims(),gg=__vox.gget,SHf=__
  const near=(wx,wz)=>{const cx=Math.floor(wx/6),cz=Math.floor(wz/6);for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const x=cx+dx,z=cz+dz;if(!inb(x,z))continue;for(let y=0;y<LH;y++)if(seen[idx(x,z)*LH+y])return true;}return false;};
  const miss=[],chk=(n,o)=>{if(!near(o.x,o.z))miss.push(n+'@'+Math.floor(o.x/6)+','+Math.floor(o.z/6));};
  G.chests.forEach((c,i)=>chk('chest'+i,c));L2.items.forEach((c,i)=>chk(c.kind+i,c));L2.levers.forEach((c,i)=>chk('lever'+i,c));L2.plates.forEach((c,i)=>chk('plate'+i,c));
- L2.cages.forEach((c,i)=>chk('cage'+i,c));L2.hearts.forEach((c,i)=>chk('heart'+i,c));G.cps.forEach((c,i)=>chk('cp'+i,c));L2.pads.forEach((c,i)=>chk('pad'+i,c));(L2.beacons||[]).forEach((c,i)=>chk('beacon'+i,c));
+ L2.cages.forEach((c,i)=>chk('cage'+i,c));G.vil&&G.vil.cage&&chk('lost villager',G.vil.cage);L2.hearts.forEach((c,i)=>chk('heart'+i,c));G.cps.forEach((c,i)=>chk('cp'+i,c));L2.pads.forEach((c,i)=>chk('pad'+i,c));(L2.beacons||[]).forEach((c,i)=>chk('beacon'+i,c));
  const A=__vox.AR();chk('arena',{x:A.x*6+3,z:A.z*6+3});return miss;})()"""
 
 async def run(pg, f):

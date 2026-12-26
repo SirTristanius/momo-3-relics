@@ -95,12 +95,12 @@ window.variantModelsG=function*(A){const {V,put,get,box,part,model,reg}=A;
    for(const [n,q,u,v] of [['R',1,a1,b1],['L',-1,a2,b2]])lg.push(P('l'+r+n,u,[q*hip[0],hip[1],hip[2]],0),P('l'+r+n+'b',v,[q*kn[0],kn[1],kn[2]],'l'+r+n));});
   mk('beetle_crystal','Geode scarab',22,[P('body',b,[0,4,0]),P('belly',bl,[0,5,-4],0,{noise:.01}),P('head',h,[0,4.6,7.6],0),...J,...sh,...lg],YE,6,
    'Spark Beetle of the Crystal Hollows · a stone scarab whose shell no longer closes over its glowing belly. Both jaws have grown into branching antlers',[[0,9,-6,'#ffc81a',34,1],[0,12,22,'#ffe050',18,2]],['Idle','Move','Fuse','Hurt','Shatter']);}yield;
- if(window.emberFoesG){const f=()=>window.emberFoesG(A,{pt,el,horn,seg,flesh,xt,VIEW});if(document.documentElement.dataset.app==='game')window.emberLater=f;/* world 7 is hidden: the game builds its creatures only when that world is loaded (levelSteps) */else yield*f();} // Emberforge Depths, js/ember_foes.js
+ if(window.emberFoesG){const f=function*(){yield*window.emberFoesG(A,{pt,el,horn,seg,flesh,xt,VIEW});if(window.depthsG)yield*window.depthsG(A);};if(document.documentElement.dataset.app==='game')window.emberLater=f;/* world 7 is hidden: the game builds its creatures only when that world is loaded (levelSteps) */else yield*f();} // Emberforge Depths, js/ember_foes.js
  if(window.variantModels2G)yield*window.variantModels2G(A,{pt,el,horn,seg,flesh,xt,VIEW}); // the other worlds, js/variants2.js
 };
 
 /* ---------- poses: every creature has its own; only the timing of the hop, the dive and the roll is that of the original ---------- */
-window.VAR_POSE=(inst,S,t,a,m)=>{if(window.EMBER_POSE&&EMBER_POSE(inst,S,t,a,m))return;if(window.VAR_POSE2&&VAR_POSE2(inst,S,t,a,m))return;const ez=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},Z=[.001,.001,.001],hu=a==='Hurt'?sn((t%1)*PI):0;if(hu)inst.tint=[1,1,1,hu*.7];
+window.VAR_POSE=(inst,S,t,a,m)=>{if(window.DEP_POSE&&DEP_POSE(inst,S,t,a,m))return;if(window.EMBER_POSE&&EMBER_POSE(inst,S,t,a,m))return;if(window.VAR_POSE2&&VAR_POSE2(inst,S,t,a,m))return;const ez=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},Z=[.001,.001,.001],hu=a==='Hurt'?sn((t%1)*PI):0;if(hu)inst.tint=[1,1,1,hu*.7];
  const N=14;let fly=-1;if(a==='Shatter'){const T=t%2.6;fly=m.id.startsWith('shat_')?t:T<.42?-.5:T-.42;}
  if(m.id.startsWith('shat_')||a==='Shatter'||document.documentElement.dataset.app==='viewer')for(let i=0;i<N;i++){if(fly<0){S('x'+i,[0,0,0],[0,0,0],Z);continue;}const A=i*2.4+.4,v=16+hx(i,7)%16,u=16+hx(i,8)%22,y=u*fly-34*fly*fly,k=fly>1.5?Math.max(.001,1-(fly-1.5)*2):1,g=y<-6?-6:y;S('x'+i,g<=-6?[A,A*2,1.4]:[fly*(3+i%4),fly*(2+i%3),A],[cs(A)*v*Math.min(fly,1.15),g,sn(A)*v*Math.min(fly,1.15)],[k*1.25,k*1.25,k*1.25]);}
  if(fly>=0){for(const p of m.parts)if(p.par===-1&&p.n[0]!=='x')S(p.n,[0,0,0],[0,0,0],Z);return;}

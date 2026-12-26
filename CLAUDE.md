@@ -8,7 +8,7 @@ open `models.html` for the model viewer (Diorama, Lineup, Models, with a Sunny/T
 1. **Always update the models.** Whenever something new is added (enemy, boss, weapon, armour, door, prop…),
    also add or update it in the **Models** view and the **Lineup** view.
 2. **Every level map must be unique.** Never copy or reuse the layout of another level.
-3. **Leave Petal Meadow (level 1) alone** unless explicitly asked to change it.
+3. **Leave Petal Meadow (level 1) alone** unless explicitly asked to change it (only its village got the old quarter with the ruins).
 4. **The owner decides, Claude builds** ("I am the brain, you are the muscle"). Always ask before design decisions: new or changed looks, moves, animations, characters, attacks, level ideas. Bugs are fixed without asking.
 
 5. **`RULES.md` holds the rules for every part of a level (sizes, playtime, map, foes, bosses, arena, movement, effects, weapons, music, sound, menus) and the question formula.** Read it before designing anything; ask with that formula (place + thing, what it is now with a number, one decision, best choice first).
@@ -42,6 +42,7 @@ A new section needs its group in `IGRP`, or it lands under "Other".
   the viewer builds the floor and diorama, the game skips them. Header elements (`#views`, `#lights`, `#gfx`) exist on
   only one page, so guard them.
 - `js/sound.js` – all music, ambience and effects (WebAudio synthesis, no files), loaded before momo.js.
+- `js/village.js` – the old village (see below), `js/depths.js` – machines of Emberforge; both on both pages.
 - `js/layout.js` – no-scroll layout / pixel scrollbars / panel fitting.
 - After every edit, syntax-check the scripts:
   ```bash
@@ -206,6 +207,14 @@ A new section needs its group in `IGRP`, or it lands under "Other".
   Voxels: `FARMS.base` (never moves) + `FARMS.mv` (parts `q..`: plates cold/hot/white-hot, suns, edge fire) placed by `FARMS.rig(id,S,{k})`, called for every model by `fgRig` in `pose()`; `p.sx` = how far open / how big the sun is. Sword and axe have their own attack type `forge` (`stepForge`, `fgPose`, `fgHold`, viewer `fgDemo`), the hammer uses the ordinary slam.
   `FGX` = what they leave behind (`rf` crack, `er` eruption, `col` column, `wv` ring of fire, `arc`), hero's pixel size, in game and viewer; `hit:'g'` = made by the shadow. The cutting edge is local −y. Films step effects with `__TT`. `tools/arms_test.py` (W=shift,titanaxe,colhammer), `tools/weapon_parts.js`.
 
+### The old village (`js/village.js` = models, object `VL` in momo.js = everything else)
+- Owner's answers: an old ruined village that is rebuilt one by one; price = **find the person in the world and pay gems**; benefits = stronger weapons (3 levels), a shop for hearts and gear, side tasks; **one person per world, "but special stuff only 1 in 3"**; three levels per building, each looks bigger; "**The village grows everywhere**" = one progress, the same quarter stands in all seven villages, also in Petal Meadow (the rest of level 1 stays untouched).
+- Special: Hedda (world 2, `forge`), Quill (4, `shop`), Falk (6, `board`). Ordinary: Bruno (1, `mason`), Wilma (3, `herbs`), Sela (5, `music`), Orla (7, `inn`); their houses only save 4 gems per level after each finished world.
+- `VL.S` = sites, prices; `VL.CG` = where the cages stand; `VL.stamp` = the flat quarter x 3..20, z 2..16 (end of `buildLevel`); `VL.spawn`, `VL.post`, `VL.open` (window, reuses `#lfforge`), `VL.power` (damage of strengthened weapons, shock wave of heavy blows), `VL.glow`, `VL.TK` (tasks; progress through `VL.count`), `VL.won`.
+  Saved in `SAVE.vil`, `SAVE.wl` (level per weapon), `SAVE.ore`. Gems: `VL.gems()` = bank + gems of this run.
+- Models: a building is written once (`PLAN`), drawn with the materials of a style (`ST`: meadow, mine, thorn, crystal, dunes, frost, ember) and weathered (`weather`: snow, moss, crystals, sand, ash). The game builds only what stands there now (`VL.prep`, a loading step); the viewer shows all (`villageG`). **A new world needs a style in `ST`, a person, a cage and a site.**
+- `tools/village.py` frees everyone, rebuilds everything, uses all three windows and walks the street in every world (`FILM=dir` takes pictures).
+
 ### Emberforge Depths (world 7) – the owner's answers, build exactly this
 - **Place**: wild volcano depths (lava caves, basalt columns, ash fields, only a few ruined forges), mood **brutal and heavy**, bigger than any world so far, a long level, always deeper down, **wide pathways**. **No maze and no useless stuff.**
 - **Dangers**: rising and falling lava, pounding forge machines, eruptions, **lava cracks in the floor with moving plates**. No heat meter.
@@ -222,7 +231,7 @@ A new section needs its group in `IGRP`, or it lands under "Other".
 - **Rewards**: a forge for upgrades (three levels per weapon, paid with gems and ember ore: damage, glow, stronger special attack); armour set of black iron with glowing seams; the boss drops the **Shifting sword** (moving iron plates that open and glow with each blow); ~~beaten in a good time it has a new look and a stronger attack~~ (changed Dec 26: a fast win gives the Colossus Axe instead).
 - **Sound**: hammers and deep drums, anvil strikes keep the beat; real lava sounds.
 
-**State of the work** (block `===== EMBERFORGE DEPTHS =====` in momo.js, object `EM`; the world is hidden: only `newGame(hero,7)` opens it, it is not on the world map and the public game is only updated with it when it is complete):
+**State of the work** (block `===== EMBERFORGE DEPTHS =====` in momo.js, object `EM`):
 - Done: map 110×620, `LH` 60 (`ROUTE7`, `BR7`, `emberCell`), blocks 40/41 basalt, 47 forge road, 65 ash, 66 iron plates, **15 = lava** (not solid, `EM.lavaC`), burning (`EM.burn` throws you back to the last firm ground), three lava rivers with iron plates (`EM.RIV`),
   tide canyon (`E.tide`, sheet mesh, iron blocks as refuge), pounding hammers (`e_hammer`), eruptions (`E.rocks`), light `ember`, sounds `lavahit/lavarumble/lavarise/forgehit`, checkpoints, furnaces as props.
 - **Enemies are done** (bodies, poses: `js/ember_foes.js`, death: `js/crumble.js`, window.emberFoesG / EMBER_POSE, on both pages after variants.js; fighting: `EM.foe`, `EM.shield`, `EM.foePost`, `EM.crumble`, spawn order `EM.PAT`). The owner's answers:
@@ -277,7 +286,12 @@ A new section needs its group in `IGRP`, or it lands under "Other".
 - **Two weapons in the third form** (owner): the hammer-axe for attack, a **tower shield on a shaft** (`dh`, glow levels `x7g0..3`, fire `x7r`) for defence: state/anim `Guard`. He pushes the axe into the crater on his back, plants the shield, `EM.guard` (called by `BK.shield`) swallows every hit from the front (±1.25 rad) and counts it (`e.gc`, levels `I.gc` 0..3), from behind he is open; after 4.6 s or 7 points he slams it down (`EM.power` tier 1/2/3). Starts when he was hit (`e.heat`>1.1), pause `e.gcd` 15 s.
 - **Loading**: the public game must not pay for the hidden world: in the game page the creatures of Emberforge are built only when world 7 is loaded (`window.emberLater`, called by `levelSteps(7)`); otherwise the start took 18 s instead of 7 s. The viewer builds them at once.
 - **Terrain memory**: chunks far behind the hero are freed (`dropFar`), as are rebuilt ones and those of the last world (`OLDQ`, only once the new world is played, because travelling still draws them). Before that every chunk stayed in graphics memory.
-- Missing: ore cart (kind `cart` is still a causeway), chain lift (`shaft7` is still a slope), steam and gear puzzle (`steam`), water puzzle (`cool` is still stepping stones), villagers and quest, upgrade forge, armour, music (falls back to other bosses' songs), run save of its state.
+- **The world is complete and open** (Dec 26): on the world map (`REALM` `ember` has `lv:7`), portal `portal7`, songs `ember`, `oreride`, `mini7`, `boss7`. Models and poses of all machines: `js/depths.js` (`depthsG`, `DEP_POSE`, kind `dep`); what they do: block "rides, puzzles and quest" in momo.js.
+  Owner: "The objects look plain" → all objects of this world are **ancient dwarven forge**: black iron and old gold, carved beast heads (`beast`: ram, bull, dragon), big cogs that turn, fire, smoke, rust. Every object has a strong outline, a moving part and something that glows.
+  His answers for the rides: **ore wagon** = you fight on it (goblins jump on, a second wagon rides beside you; `EM.wagStart`, `EM.rider`); **chain lift** = a duel with one strong guard (Shaft Warden) on the way down (`EM.liftGo`; needs the three furnaces). `DK` = the moving deck the hero stands on.
+  Gears (`EM.turn`, three arrows open the gate), lava lake (`EM.pour`: water towers, crust for `EM.COOL` s), quest `e_furn` (Runa), state in the run save (`EM.snap/load`).
+  Armour **Blackforge** (`forged`, blueprints of world 7): "hits make you glow": every hit heats it, the third one bursts in fire (`forgeHeat`).
+  `tools/ember_rides.py` plays all of it (`ONLY=`, `HERO=`, `FILM=`); `tools/ember_walk.py` walks the rest and skips those places.
 - **Floor** (owner: "looks cheap and does not have lava cracks"): `EM.floor` = broken stone slabs, ash drifts and sunken glowing cracks with heated rims (`EM.HOT` = how hot each kind of place is), `EM.iron` = riveted plates, `EM.block` = ragged borders and scorched banks.
   Narrow glowing cracks are harmless; only whole lava blocks (15) burn.
 - `tools/ember_walk.py` walks the whole level with real movement (must print `done:true`), `tools/ember_shots.py` takes pictures, `LVL=7 tools/map_png.py` draws the map.
