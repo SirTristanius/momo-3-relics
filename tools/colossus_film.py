@@ -9,8 +9,9 @@ with sync_playwright() as p:
     g.goto('file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'models.html'))); g.wait_for_function('window.__vox&&__vox.ready', timeout=170000)
     g.click('#views [data-v=model]'); g.wait_for_timeout(300); g.click('#ixx'); g.wait_for_timeout(300); g.evaluate("document.getElementById('panel').style.display='none';0")
     for a in sys.argv[2:]:
+        w, a = a.split('@') if '@' in a else ('', a)  # weapon@hero:Attack:... films a hero with that weapon
         i, an, t0, t1, y, pi, d, ty = a.split(':')
-        g.evaluate("([i,n])=>{__vox.pick(i,n);}", [i, an])
+        g.evaluate("([i,n,w,t])=>{window.__TT=t;if(w)__vox.wep(w);__vox.pick(i,n);}", [i, an, w, float(t0)])
         for k in range(int((float(t1) - float(t0)) * FPS)):
             u = g.evaluate("([t,y,p,d,h])=>new Promise(r=>{const c=__vox.cam;c.auto=false;c.yaw=y;c.pitch=p;c.dist=d;c.tgt[0]=0;c.tgt[1]=h;c.tgt[2]=0;window.__TT=t;let n=0;const f=()=>{if(n++<2)return requestAnimationFrame(f);const c=[...document.querySelectorAll('canvas')].sort((a,b)=>b.width*b.height-a.width*a.height)[0];r(c.toDataURL('image/jpeg',.9));};requestAnimationFrame(f);})", [float(t0) + k / FPS, float(y), float(pi), float(d), float(ty)])
             open(f'{D}/{n:05d}.jpg', 'wb').write(base64.b64decode(u.split(',')[1])); n += 1

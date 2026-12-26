@@ -96,6 +96,9 @@ const IC={
  molten:Q('...#######.. .##LLLLLL#. #LLDDDDDLL# #DDOOOOODL# #OOYYYYOOK# #YY####YOS# ##....#SOS# .......#KS# ......#KD#. .....#KD#.. ....#KO#... ....###.....',{L:'#8a92a6',D:'#4a5062',O:'#ff7a1e',Y:'#ffd34e',K:'#2b2e38',S:'#5a6072'}),
  irondag:Q('##........## #W#......#W# #WA#....#WA# .#WA#..#WA#. ..#WA##WA#.. ...#WA#A#... .II##WA##II. .#II####II#. ..#II##II#.. .#D#I##I#D#. #D#......#D# ##........##',{W:'#ffffff',A:'#a4acbc',I:'#5a6072',D:'#8f6038'}),
  venomdag:Q('.#........#. #G#......#G# #LG#....#GL# .#LG#..#GL#. .#LLG##GLL#. ..#LL##LL#.. .#BBB##BBB#. .#BGB##BGB#. ..#D#..#D#.. ..#K#..#K#.. ..#D#..#D#.. ...#....#...',{G:'#7af03a',L:'#f6f0d8',B:'#b8783a',D:'#478a4a',K:'#2e5a34'}),
+ shift:Q('........###. .......#LL#. ......#OAL#. .....#LOA#.. ....#LAO#... .#.#OLA#.... #L#LOA#..... .#LAO#...... ..#LL#...... .#H##L#..... #Y#..##..... ##..........',{L:'#d8d4e2',A:'#4a4654',O:'#ff8a2a',H:'#8a4a2a',Y:'#ffb040'}),
+ titanaxe:Q('....#..##... ..###W#RRR#. .#YAA#ORRR#. #YOA#WWRRO#. #YAAOWWRRR#. #YOA#OORRR#. .#YAA#D####. ..###H#..... ....#D#..... ....#H#..... ....#D#..... ....#Y#.....',{W:'#ffffff',Y:'#ffe070',O:'#ff7a1e',A:'#4a4654',R:'#6a6472',D:'#3a2620',H:'#7a4a34'}),
+ colhammer:Q('..########.. .#LGALAGLA#. #LAGAOAGAL#. #AOGADAGOA#. #LAGAOAGAL#. #DAGADAGAD#. .#DGDDDGD#.. ..####H###.. ....#D#..... ....#H#..... ....#G#..... .....#......',{L:'#a09cae',A:'#5c5866',D:'#34313c',G:'#d8962e',O:'#ff7a2a',H:'#7a4a34'}),
  boltdag:Q('...##....##. ..#Y#...#Y#. .#YW#..#YW#. .#WY##.#WY## ..#YW#..#YW# .#YW#..#YW#. .#SY#..#SY#. #GGGG##GGGG# .#NB#..#NB#. ..#N#...#N#. ..#B#...#B#. ...#.....#..',{Y:'#ffe650',W:'#ffffff',S:'#c4d4ee',G:'#ffc83a',N:'#40529a',B:'#26305a'})};
 const cache={},icon=id=>cache[id]||(cache[id]=(q=>[...Array(N)].map((_,y)=>[...Array(N)].map((_,x)=>{const c=q.r[y]?.[x];return !c||c==='.'?null:c==='#'?'#0c0a10':q.C[c]||null;})))(IC[id]||IC.twig));
 return {list,build,icon,N};

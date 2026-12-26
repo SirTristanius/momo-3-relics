@@ -147,7 +147,8 @@ This table is confirmed. **(you)**
 5. Each has its own icon. **(you)**
 6. Rusty swings hammers, scythes and spears with one hand and cannot use daggers. **(you)**
 7. Not too sinister. **(you)**
-8. Each world gives one armour set and one weapon that fit its theme. A full set has one special power. **(new)**
+8. A boss may leave a better weapon for a fast win. The Forge Colossus: under 3:00 his axe, otherwise the Shifting Sword. Beat him again for the other one. **(you)**
+9. Each world gives one armour set and one weapon that fit its theme. A full set has one special power. **(new)**
 
 ## 15. Loot, hearts and dying
 
