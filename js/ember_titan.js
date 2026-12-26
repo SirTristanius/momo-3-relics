@@ -88,6 +88,21 @@ EBOSS.titan=(k,h,link,anvil)=>{const {V,put,get,fx,el,horn,burn,wor}=k,{half,PL,
  for(let q=0;q<8;q++)L.push(fx('x7b'+q,FB,AP,'tw',v=>{burn(v,[...EDG.flatMap(([a,b],i)=>[-1,1].map(g=>[g*4.4,AZ+a,6.5+4*Math.abs(sn(i*1.9+g)),2,4,i*1.37+g,b+44])),[-6,AZ-6,13,2.8,4,2.2,74],[6,AZ+6,15,2.8,4,5.1,74],[0,AZ,10,3,3,3.3,74]],q/8,37,-6,0,{lean:-.3});}));
  for(let q=0;q<8;q++)L.push(fx('x7j'+q,FB,AP,'tw',v=>{burn(v,[...EDG.flatMap(([a,b],i)=>[-1,1].map(g=>[g*5.5,AZ+a,24+10*Math.abs(sn(i*1.9+g)),3.4,5,i*1.37+g,b+43])),[-6,AZ-6,26,4.4,6,2.2,73],[6,AZ+6,30,4.4,6,5.1,73],[0,AZ+44,20,3,5,3.3,42]],q/8,37,-6,0,{lean:-.35});}));
  for(let q=0;q<4;q++)L.push(fx('x7c'+q,[2,-30,-26,72,130,124],AP,'tw',v=>{burn(v,EDG.flatMap(([a,b],i)=>[-1,1].map(g=>[g*6,AZ+a,62+14*Math.abs(sn(i*2.3+g)),4.6,8,i*1.37+g,b+48])),q/4,37,-6,0,{lean:-.08});}));
+ // ---- the second weapon, for defence (owner: "2 hammer-swords ... one specialised for attack, one specialised for defence"; his answers: blocks and then hits back; a tower shield on a shaft, cold dark iron that glows only when it is charged) ----
+ // the flat side is local -y; q = -1 the iron, 0 cold seams, 1..3 how much it has swallowed
+ const PW=a=>{const A=Math.abs(a);return A<=26?30:A<=36?30-(A-26)*.9:-1;},SB=[4,8,-56,70,46,86];
+ const shd=q=>v=>{const S=q<0,set=(x,b,a,c)=>{if(S)col(v,37+x,36+b,AZ+a,c);},seam=(x,b,a,d)=>{if(S)return;const l=q*13-Math.abs(d),h=l+sn(x*.4+a*.3)*2;col(v,37+x,36+b,AZ+a,q===0||l<=0?'#4a2620':[h>31?'#ffffff':h>21?HT[4]:h>9?HT[3]:HT[2],1]);};
+  for(let z=-46;z<=AZ+20;z++)for(let x=-4;x<=4;x++)for(let y=-4;y<=4;y++){const r=Math.hypot(x,y),ring=((z+42)%17+17)%17<2,grip=z>=-16&&z<=-2||z>=-48&&z<=-34;if(r>(ring?4.4:3.4))continue;set(x,y,z-AZ,ring?(r>3.6?'#b8aea8':'#7d7784'):grip?(z%3===0?'#2a1a18':'#6a3a2a'):x+y>2?'#5d5864':'#2f2a30');}
+  for(let z=-54;z<=-46;z++)for(let x=-6;x<=6;x++)for(let y=-6;y<=6;y++)if(Math.abs(x)+Math.abs(y)<=8-(z<-52?2:0))set(x,y,z-AZ,z===-54?'#94838a':'#3f3a42');
+  // braces from the shaft to the plate
+  for(const c of [-22,0,22])for(let x=-24;x<=24;x++)for(let a=c-3;a<=c+3;a++)for(let b=-12;b<=1;b++)if(b<=-8+Math.max(0,6-Math.abs(x)*.5)&&(Math.abs(a-c)<3||b<-9))set(x,b,a,Math.abs(a-c)===3?'#5d5864':'#2f2a30');
+  for(let a=-36;a<=36;a++){const w=PW(a);for(let x=-30;x<=30;x++){const X=Math.abs(x);if(X>w)continue;const cv=Math.round(-15-5.5*Math.cos(x/30*1.25)),e=Math.min(w-X,(36-Math.abs(a))*1.05),rim=e<4.2,R=Math.hypot(x,a),an=Math.atan2(a,x),cog=R<21&&R>12&&(R<17||Math.abs(sn(an*4))>.62),sp=R<=12&&R>4.5&&Math.abs(sn(an*2))<.34,cross=!rim&&R>=21&&(X<2.2||Math.abs(a)<2.2)&&e>6,band=!rim&&(Math.abs(Math.abs(a)-24)<2.6);
+    for(let t=0;t<6;t++){const b=cv+t,top=t===0;if(rim&&t===0){set(x,b-1,a,e<1.2?'#d8ccc0':(Math.round(x/1)+a*3)%9===0&&e>1.6&&e<3.2?'#e8dcc8':'#8d8590');}
+     if(top&&(cog&&R>14&&R<18||sp||cross&&!band||e>=4.2&&e<5.9)){seam(x,b,a,e<5.9?14:R*.62);set(x,b+1,a,'#17131a');continue;}
+     set(x,b,a,t>3?(t===5?'#3f3a42':'#231e24'):rim?'#5d5864':top?(cog?'#6b6570':R<4.6?'#94838a':band?(X%8===4&&Math.abs(Math.abs(a)-24)<1.1?'#d8ccc0':'#4d4850'):hx((x+40)>>2,(a+40)>>2)%5===0?'#3b353d':'#332e36'):'#2a252b');}
+    if(R<8)for(let t=1;t<=(R<5?5:3);t++)set(x,cv-t,a,t>3?'#b8aea8':R>6?'#5d5864':'#7d7784');}}};
+ L.push(fx('dh',SB,AP,'uhR',shd(-1)));for(let q=0;q<4;q++)L.push(fx('x7g'+q,SB,AP,'dh',shd(q)));
+ for(let q=0;q<8;q++)L.push(fx('x7r'+q,[-4,-62,-50,78,60,4],AP,'dh',v=>{const S=[];for(let i=0;i<16;i++){const an=i/16*6.283;S.push([cs(an)*29,-17,(sn(an)<0?17:11)+6*Math.abs(sn(i*1.9)),3.4,5,i*1.37,39-sn(an)*34]);}burn(v,S,q/8,37,-52,-9,{lean:0});}));// drawn upright for the planted shield (turned by the rig)
  // the anvil on its chain (own weight: chainSim in ember_colossus.js)
  L.push(fx('x7a',[-10,-10,-18,10,10,34],[0,0,0],-1,v=>{const q=V(20,0,-18,44,20,34);anvil(q,32,0);for(let z=-18;z<=34;z++)for(let y=0;y<=20;y++)for(let x=22;x<=42;x++)if(get(q,x,y,z))col(v,x-32,y-9,z,sn(x*.4+z*.3)+sn(y*.6)>.6?[HT[4],1]:sn(x*.4+z*.3)+sn(y*.6)>-.4?[HT[3],1]:[HT[2],1]);}));for(let i=0;i<12;i++)L.push(link('x7k'+i,i));
  for(let i=0;i<8;i++)L.push(fx('x5d'+i,[-2,-4,-2,2,4,2],[0,0,0],-1,v=>{for(let y=-3;y<=3;y++)for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)if(Math.abs(x)+Math.abs(z)<(y<0?2:1))put(v,x,y,z,y<0?HT[4]:HT[3],1);}));

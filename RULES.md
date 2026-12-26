@@ -11,6 +11,7 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 3. Questions follow the question formula at the end of this page. **(you)**
 4. One thing at a time: ask, build, show a film or picture, then the next thing. **(new)**
 5. Petal Meadow stays as it is. **(you)**
+6. Old worlds are checked against these rules first. You decide about each point before anything is changed. **(you)**
 
 ## 2. Size
 
@@ -19,16 +20,18 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 | Small enemy | 1 to 2 | never taller than a hero **(new)** |
 | Normal enemy | 2 to 3 | **(new)** |
 | Heavy enemy | 3 to 4 | few of them, never more than 2 at once **(new)** |
-| Mini boss | up to 6 | **(you)** |
+| Mini boss | up to 6 (Tuskbreaker may be 7½) | **(you)** |
 | Boss | up to 9 | **(you)** |
 | Last form of a final boss | up to 13 | **(you)** |
 
 1. More power comes from attacks, weight, sound and effects, never from more height. **(new)**
-2. One pixel of a creature is about as big as one pixel of a hero. Pixels are never stretched. **(you, for weapons; new for the rest)**
+2. Pixels are never smaller than those of a hero. A boss and his fire have the pixel size of the ground. **(you)**
 3. A boss fills at most one third of the screen height. **(new)**
 4. Before a new boss is finished, his height is measured and written down. **(new)**
 
 ## 3. Playtime
+
+This table is confirmed. **(you)**
 
 | World | Whole level, first try | Boss | Mini boss |
 | --- | --- | --- | --- |
@@ -37,7 +40,7 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 | 4 to 5 | 15 to 20 min | 2½ to 3 min | 1 min |
 | 6 to 7 | 20 to 30 min | 3 to 3½ min | 1 min |
 
-1. Something new happens at least every 60 seconds: a view, a danger, a puzzle, a foe. **(new)**
+1. Something new happens at least every 90 seconds: a view, a danger, a puzzle, a foe. **(you)**
 2. No filler. If a part has no job, it goes. **(you)**
 
 ## 4. Map and path
@@ -46,7 +49,7 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 2. The level has a clear direction (down, up, into the storm), so you always know where to go. **(new)**
 3. Path width: 7 blocks normally, 13 in worlds with big foes. **(new; wide paths in world 7: you)**
 4. Order of a level: safe start, first danger alone, danger with foes, mini boss, hardest mix, rest, boss. **(new)**
-5. At most one maze per world, and none in Emberforge. **(new; Emberforge: you)**
+5. Worlds 2 to 5 have one maze each. The whole game gets at most two more, and none in Emberforge. **(you)**
 6. A side path always has a reward at its end. **(new)**
 7. Invisible borders stop heroes and foes at every place they should not reach. **(you)**
 8. Every hero must be able to finish every level. **(new)**
@@ -87,7 +90,7 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 
 1. Each world has four to six kinds, and each kind asks for a different answer: jump, wait, go behind, hit back, keep away. **(new)**
 2. Each has one clear weak moment. **(new)**
-3. In a group only one or two attack at the same time. **(new; goblins and wolves work this way)**
+3. A whole group may attack at the same time. **(you)**
 4. No foe stands in a wall, on a border or in the air. **(you)**
 5. Special versions of known enemies are built from scratch: other shape, same feeling. A bat stays a bat. **(you)**
 6. When beaten they break in a way that fits their world. They never shrink or get flattened. **(you)**
@@ -98,12 +101,12 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 2. Name: short, strong, no jokes. **(you)**
 3. Armour or a hard shell that breaks and shows. **(you)**
 4. Three forms or phases for a boss, two for a mini boss. Each looks, moves and attacks differently. **(you, for the Colossus; new for the rest)**
-5. Attacks: a boss has three to four per phase plus one ultimate. A mini boss has three plus one ultimate. **(new)**
+5. Attacks: a boss has three to five per phase, one more with each phase, plus one ultimate. **(you)** A mini boss has three plus one ultimate. **(new)**
 6. No attack comes a third time in a row. **(new)**
 7. Signal before every attack and rest after it: 0.75 to 1.25 seconds longer than the attack needs. **(you)**
 8. Every attack can be dodged by walking and jumping alone. **(new)**
 9. A boss is not beaten by standing next to him: too much damage in a short time makes him leap away. **(you, for the Colossus)**
-10. Health: a boss lasts 2 to 3½ minutes, a mini boss about 1 minute. **(new, after "too hard" and "too easy")**
+10. Health: a boss lasts 2 to 3½ minutes, a mini boss about 1 minute. **(you)**
 11. The health bar is always visible in the fight. **(you)**
 12. The entrance is a short scene with his name. On a retry it is skipped quickly. **(new)**
 
@@ -112,7 +115,7 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 1. Arena width: at least eight times the height of the boss. **(new)**
 2. Each arena has two to four own dangers. They rest during scenes and ultimates. **(new; more dangers: you)**
 3. The arena changes from phase to phase. **(you, for the Colossus)**
-4. At least a third of the floor is always safe. **(new)**
+4. At least a third of the floor is always safe. **(you)**
 5. Hero and boss are both in the picture at all times. The hero stays easy to see. **(new)**
 6. Zoom is locked. Only fights and scenes move the camera. **(you)**
 
@@ -129,11 +132,11 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 ## 13. Attacks and effects
 
 1. A big hit has all of these: short freeze, flash, shake, deep sound, broken ground. **(you)**
-2. Effects may be larger than the one who makes them. **(new)**
+2. Effects may be as large as you like, also much larger than the one who makes them. **(you)**
 3. Fire is white at the root and red at the tips. It flickers, tears off and is never one solid shape. **(you)**
 4. Ice is clear glacier ice with cut faces and snow. **(you)**
 5. Marks on the floor show exactly where it will hit. **(new)**
-6. An effect never hides the hero for more than half a second. **(new)**
+6. An effect may hide the boss for a moment, but never the hero for more than half a second. **(new)**
 
 ## 14. Weapons and armour
 
@@ -142,24 +145,25 @@ Sizes are in blocks. A hero is 2 blocks tall. A small slime is about 1.5.
 3. Three stages per type: simple, special, legendary. More glow with each stage. **(new)**
 4. Pixel size, thickness and number of colours match the first weapons. **(you)**
 5. Each has its own icon. **(you)**
-6. Not too sinister. **(you)**
-7. Each world gives one armour set and one weapon that fit its theme. A full set has one special power. **(new)**
+6. Rusty swings hammers, scythes and spears with one hand and cannot use daggers. **(you)**
+7. Not too sinister. **(you)**
+8. Each world gives one armour set and one weapon that fit its theme. A full set has one special power. **(new)**
 
 ## 15. Loot, hearts and dying
 
 1. Weapons drop more often while you are missing some. **(you)**
-2. A checkpoint every two to three minutes, and always right before a boss. **(new)**
+2. A checkpoint every four to five minutes, and always right before a boss. **(you)**
 3. A heart shortly before each hard part. **(new)**
 4. Dying costs: foes return, one heart less until the next checkpoint, a shadow holds your gems. **(you)**
 5. All progress is saved, also in the middle of a level. **(you)**
 
 ## 16. Music
 
-1. Every world has its own song. Special places and every boss have their own too. **(you: level based music; new: how many)**
+1. Every world has its own song. Special places and every boss have their own too. **(you)**
 2. A song is planned with five things: mood, speed, scale, main instrument, one instrument nobody else has. **(new)**
 3. Speed: village 70 to 90 beats per minute, level 85 to 115, boss 130 to 160. **(new)**
 4. Boss songs have three layers, one more for each phase. **(new)**
-5. In the village there are no drums. Near foes, drums join in. **(new)**
+5. In the village there are no drums. Near foes, drums join in. **(you)**
 6. No song is longer than two minutes without a change. **(new)**
 
 ## 17. Sound
