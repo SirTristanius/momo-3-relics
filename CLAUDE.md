@@ -322,6 +322,16 @@ A new section needs its group in `IGRP`, or it lands under "Other".
   Narrow glowing cracks are harmless; only whole lava blocks (15) burn.
 - `tools/ember_walk.py` walks the whole level with real movement (must print `done:true`), `tools/ember_shots.py` takes pictures, `LVL=7 tools/map_png.py` draws the map.
 
+### Haunted Grove (world 8) – the owner's answers (Dec 30), build exactly this
+- **Place**: main idea = **change the level** with a **spirit lantern**: one press switches between the living and the ghost world (bridges, walls, enemies change). Journey **to one huge landmark, the Hollow Face** (dead tree with a face, seen from the start, gets bigger, its eyes follow you). Mood **creepy and beautiful** (violet fog, warm lanterns). 20 to 30 min, a little harder than world 7. **No ride.**
+- **Dangers**: living fog (stay too long and ghosts grab you, light drives it back), grabbing roots (hit them to get free), open graves, watching eyes (move while they look = they strike).
+- **Puzzles**: two halves of a bridge (switch in the middle of the jump); carry a ghost flame (burns only in the ghost world, the fog puts it out).
+- **Village**: scared villagers; quest = relight **4 big lanterns**, then the fog leaves their homes.
+- **Foes**: Lantern ghosts (harmless in the living world, dangerous in the ghost world, groups, through walls), Scarecrow reaper (stands still until you turn your back), Bone knights (stand up again unless beaten in both worlds), Root witch (far away, root walls, puppets), Willow wisp (`tr_wisp` exists), 1 or 2 variants from scratch (ghost bat).
+- **Mini boss: Grave Keeper**, quiet and tragic, protects his graves, stronger with each grave you broke; side path; up to 6 blocks. **Boss: "The tree and then, when it dies, a seed turns into a stronger tree"** (up to 9 blocks, last form 13).
+- **Rewards**: "Ghost bow, but with an idea that is universal and can be used in any world"; an armour set and a blueprint.
+- **State**: objects in `js/grove.js` (`groveG`, `GROVE_POSE`, kind `gro`) are done; the map is being built. Built only when world 8 is loaded (`window.groveLater`).
+
 ### Thornwood water and lily pads
 - Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush
   with the water) are drawn per cluster by `lilyBlock` from `LILY` (centres recorded in `buildLevel`): one round leaf with notch, veins, rim and sometimes a flower.
