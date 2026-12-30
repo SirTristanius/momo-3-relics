@@ -330,6 +330,7 @@ A new section needs its group in `IGRP`, or it lands under "Other".
 - **Foes**: Lantern ghosts (harmless in the living world, dangerous in the ghost world, groups, through walls), Scarecrow reaper (stands still until you turn your back), Bone knights (stand up again unless beaten in both worlds), Root witch (far away, root walls, puppets), Willow wisp (`tr_wisp` exists), 1 or 2 variants from scratch (ghost bat).
 - **Mini boss: Grave Keeper**, quiet and tragic, protects his graves, stronger with each grave you broke; side path; up to 6 blocks. **Boss: "The tree and then, when it dies, a seed turns into a stronger tree"** (up to 9 blocks, last form 13).
 - **Rewards**: "Ghost bow, but with an idea that is universal and can be used in any world"; an armour set and a blueprint.
+- **Objects, second look** (owner, minutes after the first: "The objects need improving fast"): layers, small moving parts and things lying around, like Emberforge. Shared small things: `candle`, `skull`, `crow` (parts `cb`/`cw`), `moths` (`mt`), `hang` (swinging chain `ch`), `shroom`, `bell`, `ivy`; materials `W S B I G A E M` get their light from `lit()`. Every new object of this world uses them. `node tools/loose_grove.js` must print PASS.
 - **State**: objects in `js/grove.js` (`groveG`, `GROVE_POSE`, kind `gro`) are done; the map is being built. Built only when world 8 is loaded (`window.groveLater`).
 
 ### Thornwood water and lily pads
