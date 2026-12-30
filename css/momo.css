@@ -410,3 +410,11 @@ html[data-app=game]{touch-action:pan-x pan-y}
 #lfforge .pb{display:block;height:8px;margin-top:6px;background:#0c0b10;box-shadow:inset 0 0 0 2px #34303f}#lfforge .pb i{display:block;height:100%;background:#5cbf4a}
 /* the square round the hero */
 #herobox{--hc:#ff73b3;position:absolute;left:0;top:0;box-sizing:border-box;border:4px solid var(--hc);pointer-events:none;box-shadow:0 0 0 2px rgba(10,8,14,.55),0 0 14px 2px var(--hc),inset 0 0 0 2px rgba(10,8,14,.55),inset 0 0 12px 0 var(--hc);will-change:transform}#herobox[hidden]{display:none}
+
+/* Haunted Grove: violet dusk in the living world, cold green night in the ghost world */
+.stage.grove{background:linear-gradient(#1d1430,#4c3270 45%,#a06a9a 74%,#5a3f6a)}
+.stage.grove.ghost{background:linear-gradient(#04141c,#0c3f48 45%,#3a9a94 74%,#0f4a50)}
+.fogw{color:#c890ff}.fogw .cbar b{background:linear-gradient(90deg,#6a3ab0,#d8b0ff)}
+.fogw.flame{color:#5fe8da}.fogw.flame .cbar b{background:linear-gradient(90deg,#1a8a92,#c8fff6)}
+#bl[hidden]{display:none}
+#bl{right:164px;bottom:98px;width:54px;height:54px;background:#7ff4e2;font-size:11px}

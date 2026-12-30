@@ -331,7 +331,9 @@ A new section needs its group in `IGRP`, or it lands under "Other".
 - **Mini boss: Grave Keeper**, quiet and tragic, protects his graves, stronger with each grave you broke; side path; up to 6 blocks. **Boss: "The tree and then, when it dies, a seed turns into a stronger tree"** (up to 9 blocks, last form 13).
 - **Rewards**: "Ghost bow, but with an idea that is universal and can be used in any world"; an armour set and a blueprint.
 - **Objects, second look** (owner, minutes after the first: "The objects need improving fast"): layers, small moving parts and things lying around, like Emberforge. Shared small things: `candle`, `skull`, `crow` (parts `cb`/`cw`), `moths` (`mt`), `hang` (swinging chain `ch`), `shroom`, `bell`, `ivy`; materials `W S B I G A E M` get their light from `lit()`. Every new object of this world uses them. `node tools/loose_grove.js` must print PASS.
-- **State**: objects in `js/grove.js` (`groveG`, `GROVE_POSE`, kind `gro`) are done; the map is being built. Built only when world 8 is loaded (`window.groveLater`).
+- **Quality** (owner, Dec 30): "The watching eyes animation and every other animation and Look Need work. This is going to be on steam (maybe)." Judge everything as a game people pay for.
+- **State**: objects in `js/grove.js` (`groveG`, `GROVE_POSE`, kind `gro`), built only when world 8 is loaded (`window.groveLater`). Map and rules: block `===== HAUNTED GROVE =====` in momo.js (`ROUTE8` = one spiral round the tree, `BR8` side paths, `hauntCell`, `HG.block` = the ground, object `HG`, state `G.hg`): lantern (R / LB / button, `HG.flip`), bridges `HG.BR`, walls `HG.WA`, graves, roots, eyes, fog and lamps, ghost flame and gate, four great lanterns, look-outs `HG.LK`/`HG.cam`.
+  First version, NOT tested yet by a bot. Known faults: at the look-outs the tree floats too high in the picture and lamps or trees stand in front of the camera. No enemies of its own, no bosses, no music, not on the world map (hidden).
 
 ### Thornwood water and lily pads
 - Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush
