@@ -77,7 +77,7 @@ This table is confirmed. **(you)**
 3. Every danger warns at least 0.75 seconds before it hits. **(new)**
 4. A puzzle has one idea, uses things of its world, and takes one to three minutes. **(new)**
 5. Every puzzle shows progress: a light, a sound or a moving part. **(new)**
-6. A ride lasts 30 to 60 seconds and always has something to do. **(new)**
+6. A ride lasts 30 to 60 seconds and always has something to do. **(new)** The steam train of Emberforge lasts about 90 seconds, with a short halt on the way. **(you)**
 7. A door that looks closed is closed. A gate that opens can be walked through. **(you)**
 
 ## 8. Village and quest

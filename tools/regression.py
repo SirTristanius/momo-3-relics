@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
-    errs=[];pg=await b.new_page(viewport={'width':400,'height':300});pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
+    errs=[];pg=await b.new_page(viewport={'width':400,'height':300});pg.set_default_timeout(150000);pg.on('pageerror',lambda e:errs.append(e.stack[:300]))
     await pg.goto('file://'+ROOT+'/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=180000)
     await pg.wait_for_timeout(300)
     for w in ['quake','clay','star']:

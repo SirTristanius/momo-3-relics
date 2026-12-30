@@ -26,11 +26,12 @@ async def main():
                 await g.evaluate('()=>T.step(40)'); await shot()
         if 'wagon' in only:
             await ev("const W=E.wag;T.put(W.x,W.z,W.y+1);T.step(20);const o=document.getElementById('prompt').textContent;T.step(3,i=>i?['KeyE']:[]);return 'prompt '+o+' | state '+W.st;")
-            for k in range(20):
-                await g.evaluate('''()=>{const V=__vox,G=V.G,{E,p}=T,W=E.wag;T.step(120,i=>{if(p.hp<3)p.hp=5;if(W.st!=='go'){T.stop();return [];}const [e,m]=T.aim();if(e&&m<16){T.stop();p.ry=Math.atan2(e.x-p.x,e.z-p.z);return i%9<4?['KeyJ']:[];}
-                 if(e&&m<60&&(e.car===W||e.car===W.c2)&&e.md!=='air'&&e.md!=='perch'){T.go(e.x,e.z);return [];}const [x,z]=EM.glo(W,0,13);if(Math.hypot(x-p.x,z-p.z)>4)T.go(x,z);else T.stop();return W.cool<=0&&G.en.some(e=>!e.dead&&e.car===W&&e.md!=='perch')&&i%9<4?['KeyE']:[];});T.stop();}''')
-                await ev("const W=E.wag,n=c=>G.en.filter(e=>!e.dead&&e.car===c).length;return ['t',((W.i-W.a)/(W.b-W.a)).toFixed(2),W.st,'v',W.v.toFixed(0),'on wagon',W.tc+1,'riders',n(W)+'+'+n(W.c2),'waiting',G.en.filter(e=>!e.dead&&e.md==='perch').length,'wave',W.wv,'track',W.ti+'/'+W.tk.length,'rising',W.tl.length,'engine to rising piece',W.tl.length?(W.tl[0].l-W.tf).toFixed(0)+' at '+W.tl[0].r.toFixed(2):'-','gems',G.gems,'fire',W.bo.toFixed(1),'hearts',p.hp,'on',EM.onWag(),'falls',G.falls].join(' ')")
-                if k in (0, 2, 4, 6, 8, 10, 12, 14): await shot()
+            # a quiet ride (no foes, no eruptions): coal for the jump, halt, end station. tools/train_ride.py plays the real one
+            await g.evaluate("EM._ev=[]")
+            for k in range(60):
+                r = await g.evaluate("""()=>{const V=__vox,G=V.G,{E,p}=T,W=E.wag;T.step(120,i=>{if(p.hp<3)p.hp=5;const [x,z]=EM.glo(W,0,13);if(W.st==='go'&&Math.hypot(x-p.x,z-p.z)>4)T.go(x,z);else T.stop();return (W.st==='halt'||W.st==='go'&&W.cool<=0)&&i%9<4?['KeyE']:[];});T.stop();return [W.st,'s',W.s.toFixed(0),'v',W.v.toFixed(0),'hop',W.y.toFixed(0),'track',W.ti+'/'+W.tk.length,'rising',W.tl.length,'gems',G.gems,'on',EM.onWag(),'falls',G.falls,W.at?'END':''].join(' ');}""")
+                if k % 4 == 0 or r.endswith('END'): print(r); await shot()
+                if r.endswith('END'): break
             await ev("const W=E.wag,o=[];for(const [a,b] of [[0,-24],[0,-48],[0,-70]]){}T.put(W.x,W.z,W.y+1);T.step(10);const s=EM.rp(W.b),side=[(s.x+s.tz*6)*6,(s.z-s.tx*6)*6];T.step(150,()=>{T.go(side[0],side[1]);return [];});const d1=Math.hypot(p.x-side[0],p.z-side[1]),y1=p.y;const S=V.SAMP(),b=EM.TR().b,q=S[b+30];let i=Math.round(W.b);T.step(700,()=>{let x,z;if(i<b+12){const s=EM.rp(i);x=(s.x+s.tz*6)*6;z=(s.z-s.tx*6)*6;}else{x=q.x*6;z=q.z*6;}if(i<b+12&&Math.hypot(x-p.x,z-p.z)<9)i+=3;T.go(x,z);return [];});T.stop();return 'platform: distance '+d1.toFixed(0)+' height '+y1+', way on: distance '+Math.hypot(p.x-q.x*6,p.z-q.z*6).toFixed(0)+' falls '+G.falls;"); await shot()
         if 'gears' in only:
             await ev("const o=[];for(const k of [0,1,1,2,2]){const g=E.gear[k];T.put(g.x,g.z-9);p.ry=0;T.step(30,i=>i>2&&i<6?['KeyJ']:[]);T.step(20);o.push(E.gear.map(q=>q.a%4).join(''));}T.step(150);return 'gears '+o.join(' ')+' gate '+E.gate.open+' doors off '+E.gate.bx.filter(b=>b.off).length;"); await shot()
