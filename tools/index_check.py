@@ -8,7 +8,7 @@ async def main():
     b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     errs = []; pg = await b.new_page(viewport={'width': 1500, 'height': 900}); pg.on('pageerror', lambda e: errs.append(e.stack[:300]))
     await pg.goto('file://' + ROOT + '/models.html'); await pg.wait_for_function('window.__vox&&window.__vox.ready', timeout=240000)
-    await pg.evaluate("__vox.setMode('lineup')"); await pg.wait_for_timeout(9000); await pg.screenshot(path=OUT + '/index_lineup.png')
+    await pg.evaluate("__vox.setMode('lineup')"); await pg.wait_for_timeout(9000); await pg.screenshot(path=OUT + '/index_lineup.png', timeout=170000)
     await pg.evaluate("__vox.setMode('model')"); await pg.wait_for_timeout(5000); await pg.screenshot(path=OUT + '/index_models.png')
     r = await pg.evaluate("""()=>{const I=__vox.index(),M=__vox.M(),all=I.flatMap(q=>q.ids),ct={};for(const id of all)ct[id]=(ct[id]||0)+1;
       const chips=ixGroups().flatMap(g=>g.s).flatMap(q=>q.ids).map(id=>M[id].name),n={};for(const c of chips)n[c]=(n[c]||0)+1;

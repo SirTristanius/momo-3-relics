@@ -5,14 +5,14 @@
    momo.js sets CRUMBLE.env and calls draw() for every instance with anim 'Crumble'; start() freezes the pose of a beaten enemy. */
 (()=>{
 const hx=(a,b,c=0)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483647);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;},rn=(a,b)=>hx(a,b,7)%1000/1000;
-const CS={iguard:7,cimp:4.2,lcent:6,mortar:6.4,lbat:4.6,tbrk:7.6,gbomb:5,slime_ember:5.4,beetle_ember:5,lmage:8.6,hound:8.4,wyrml:8,forge3:18,lghost:4.4,scare:6,bknight:5,bknight_g:5,rwitch:8,rpup:3.6,bat_ghost:4,gkeep:8,hollow:12,tking:14},ON=1<<25,GL=1<<24,L4=4.7,DG=-150;
+const CS={iguard:7,cimp:4.2,lcent:6,mortar:6.4,lbat:4.6,tbrk:7.6,gbomb:5,slime_ember:5.4,beetle_ember:5,lmage:8.6,hound:8.4,wyrml:8,forge3:18,lghost:4.4,scare:6,bknight:5,bknight_g:5,rwitch:8,rpup:3.6,bat_ghost:4,gkeep:8,hollow:12,hydra:15},ON=1<<25,GL=1<<24,L4=4.7,DG=-150;
 const C=window.CRUMBLE={env:null,q:[],L4,add(id,m,parts){this.q.push([id,m,parts]);},
  *build(){const E=this.env;if(!E){this.q=[];return;}const {V,put,upload}=E,one=(c,g,n=1)=>{const v=V(-1,-1,-1,1,1,1);put(v,0,0,0,c,g);if(n>1)put(v,1,0,0,c,g);return upload(v,.03);};
   this.bit=[one('#4d4549',0),one('#3b3539',0,2),one('#7a7174',0),one('#8d8487',0)];this.emb=[one('#f0601a',1),one('#ffa82e',1)];this.embG=[one('#46c8bc',1),one('#b8f4ea',1)];
   // a puff of dust: thick, then torn apart
   this.dust=[[[1.8,52],[2.6,66],[3.4,82],[4,93]],[[2.8,55],[4.2,70],[5.6,84],[6.4,94]]].map(L=>L.map(([Q,ho])=>{const v=V(-9,-9,-9,9,9,9),B=[[0,0,0,1],[.7,.1,.3,.72],[-.65,0,-.35,.7],[.1,.45,-.45,.62],[-.2,-.25,.65,.6]];for(let x=-9;x<=9;x++)for(let y=-9;y<=9;y++)for(let z=-9;z<=9;z++){let q=9,up=0;for(const [a,b,c,r] of B){const d=Math.hypot(x-a*Q,y-b*Q,z-c*Q)/(Q*r);if(d<q){q=d;up=(y-b*Q)/(Q*r);}}if(q<=1&&hx(x,y,z)%100>=ho)put(v,x,y,z,up>.3?'#8d8487':up>-.35?'#756c6f':'#5d5558');}return upload(v,.03);}));
-  for(const [id,m,parts] of this.q){const k2=parts.some(p=>p.vc)?2:1,cs=(CS[id]||6)/k2,ls=[];let top=1,wide=6;
-   parts.forEach((p,pi)=>{if(/^x\d/.test(p.n)&&p.n!=='x1c0'||m.gho&&/^(f\d|th$|st$)/.test(p.n))return;const v=p.vc||p.v,at=(a,x,y,z)=>x<v.x0||y<v.y0||z<v.z0||x>v.x1||y>v.y1||z>v.z1?0:a[(x-v.x0)+(y-v.y0)*v.w+(z-v.z0)*v.w*v.h];
+  for(const [id,m,parts] of this.q){const k2=parts.some(p=>p.vc)?2:1,cs=(CS[id]||6)/k2,ls=[],memo=new Map();let top=1,wide=6;
+   parts.forEach((p,pi)=>{if(/^x\d/.test(p.n)&&p.n!=='x1c0'||m.gho&&/^(f\d|m\d|th$|st$|s\d$|q\d$)/.test(p.n))return;const v=p.vc||p.v;/* many necks share one drawing */if(memo.has(v)){for(const e of memo.get(v))ls.push({...e,p:pi});return;}const n0=ls.length,at=(a,x,y,z)=>x<v.x0||y<v.y0||z<v.z0||x>v.x1||y>v.y1||z>v.z1?0:a[(x-v.x0)+(y-v.y0)*v.w+(z-v.z0)*v.w*v.h];
     // which piece does a voxel belong to: nearest of scattered points (same index as in momo.js ix())
     const G=new Map(),own=new Map(),K=(x,y,z)=>x+','+y+','+z;for(let z=v.z0;z<=v.z1;z++)for(let y=v.y0;y<=v.y1;y++)for(let x=v.x0;x<=v.x1;x++){const c=E.get(v,x,y,z);if(!c)continue;const X=Math.floor(x/cs),Y=Math.floor(y/cs),Z=Math.floor(z/cs);let b=1e9,k='';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++){const h=hx(X+i,Y+j,Z+q),d=Math.hypot((X+i+(h%97)/97)*cs-x,(Y+j+((h>>7)%89)/89)*cs-y,(Z+q+((h>>14)%83)/83)*cs-z);if(d<b){b=d;k=K(X+i,Y+j,Z+q);}}if(!G.has(k))G.set(k,[]);G.get(k).push([x,y,z,c]);own.set(K(x,y,z),k);}
     const mid=L=>[0,1,2].map(i=>L.reduce((s,q)=>s+q[i],0)/L.length+.5);
@@ -23,7 +23,7 @@ const C=window.CRUMBLE={env:null,q:[],L4,add(id,m,parts){this.q.push([id,m,parts
        const l=((c>>16&255)*.3+(c>>8&255)*.6+(c&255)*.1)/255,h=hx(x>>1,y>>1,z>>1)%3,g=(52+h*7+l*52+(own.get(K(x,y+1,z))==null?16:0))|0;return ['#'+[g+3,g-3,g].map(q=>Math.max(0,q).toString(16).padStart(2,'0')).join(''),0];};
      const ash=ho=>([x,y,z])=>hx(x,y,z)%100<ho?null:[['#5d5558','#6d6467','#7a7174','#857b7e'][hx(x>>1,y,z>>1)%4],0];
      const c0=mid(L),c=k2>1?c0.map(q=>q*2-.5):c0,e={p:pi,c,r:Math.cbrt(L.length)*.5*k2,n:L.length,live:mk(q=>[hex(q[3]),q[3]&GL?1:0]),hot:p.alt?mk(q=>{const a=E.get(p.alt,q[0],q[1],q[2])||q[3];return [hex(a),a&GL?1:0];}):null,st:mk(stone),a1:mk(ash(34)),a2:mk(ash(72))};ls.push(e);}
-   });
+    memo.set(v,ls.slice(n0));});
    // the heap of ash that is left
    const R=Math.min(20,Math.max(8,m.h*.3));const heap=(k,ho)=>{const v=V(-24,0,-24,24,6,24);for(let z=-24;z<=24;z++)for(let x=-24;x<=24;x++){const a=Math.atan2(z,x),q=Math.hypot(x,z)/(R*k*(1+.12*Math.sin(a*3+1)+.08*Math.sin(a*7)));if(q>1)continue;const h=Math.round((1-q*q)*3.6*k*(.7+.3*Math.sin(x*.6)*Math.cos(z*.5)));for(let y=0;y<=h;y++)if(hx(x>>1,y,z>>1)%100>=ho)put(v,x,y,z,hx(x,z,y)%19===0?(m.gho?'#189088':'#a8380e'):['#4d4549','#5d5558','#6d6467','#7a7174'][Math.min(3,y+hx(x,z)%2)],hx(x,z,y)%19===0?1:0);}return upload(v,.04);};
    m.crum={ls,k2,heap:[heap(.45,20),heap(.75,6),heap(1,0),heap(1.05,38),heap(1.12,68),heap(1.2,88)]};yield;}
