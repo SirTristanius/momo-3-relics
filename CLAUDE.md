@@ -352,6 +352,12 @@ A new section needs its group in `IGRP`, or it lands under "Other".
   `toTgt(t)` = direction to the piece a weapon touches; auto-aim (`faceAim`) uses it, never `t.x,t.z`. **Test a fight with real running and swings** (`tools/hydra_swings.js`), never only with `damage()`.
   The hand `g_hand` also belongs to the first form (cut it off = next time two, `e.nh`). The first form has living roots at its foot (`HYROOT`).
   `tools/loose_foes.js` checks each part of the hydra alone, because the pose puts them together.
+- **The arena of the hydra** (Dec 31; owner: "Arena is small and boring"). His answers: **110 blocks wide, the roots close it to 80** (`HG.HR`); all four places at once: sunken graveyard (−x−z, near), ruined chapel (+x+z, far and tall), black lake with islands (+x−z), giant roots to climb (−x+z);
+  dangers = pits, living fog, thorn roots, falling burning trees; the **lantern changes it**; **high places** to jump down onto a head. Models `js/grove_arena.js` (`GARENA_POSE`, after grove_hydra.js on all pages, section "Ruins & graves"), rules in momo.js, block "the arena of the hydra" (`HG.ar…`), called from `HG.post`.
+  `HG.APC` = where every piece stands (blocks from the centre, square to the grid), `HG.APS` = its solid boxes, height, strength, `HG.PIT`, `HG.ISL`, `HG.arGround` = the floor. `HG.arHit` (called by every `HG.slam`) breaks pieces, cracks slabs and rings the bell; `HG.arBody` = the hydra walks through everything; pieces crumble and grow back after `HG.ART` s.
+  `HG.cov(a,b)` = walls and tombs stop fire, gaze, scream and sound rings. `HG.arNext` = next danger (thorns come first, never the same twice; they rest in scenes, ultimates and the seed form). Standing in the black water in the ghost world = the dead grab you.
+  Heads strike at the foot of a high place (`HG.arHero`), so the hero can jump down onto a lying head: cut at once ("PLUNGE!"). `HG.arOpen` removes the invisible walls of `LF.fence` inside the arena (they had blocked the roots). The end of the spiral (`ROUTE8`) runs round the arena at 66–73 blocks; run saves of world 8 have version 2.
+  Test: `CHROME=… python3 tools/eval_game.py tools/hydra_swings.js`.
 - **Ghost Bow** `ghostbow` (blueprint and drop of the boss): the arrow flies through everything, then its ghost comes back to the hero (`ghostArrow`). **Wraithcloth** `wraith` (`LF.BP[8]`, three chests): full set = the roll goes through foes and leaves a ghost behind (`ghostStep`, `G.dcy`) that they attack.
 - **Music**: `haunt` (music box and soft choir) and `haunt_g` (made from it, backwards and hollow); switching the world keeps the place in the song. `mini8`, `boss8`, `seed8`.
 - **Village**: Old Otto the bell ringer (`otto`, cage near node 17), site `bell` at the west end of the lane: small bell tower, plan `bell` in village.js. Portal `portal8`, world map `grove` (`lv:8`, open like all built worlds).
@@ -389,7 +395,8 @@ A new section needs its group in `IGRP`, or it lands under "Other".
   `tools/door_bypass3d.py` and `tools/reach_all.py` (both with `BASE=` an older build's index.html to compare).
 
 ### The square round the hero
-- Owner: "a square with a square hole around the player glowing in a colour according to the character to see him through walls and distance". `heroBox(VP)` (momo.js, called by the renderer) moves `#herobox` (stage.js), an element over the picture, so no wall hides it. Never smaller than `HBMIN` pixels; stops at the edge of the picture; colours `HCOL` (Momo pink, Rook blue, Rusty orange), also used for the silhouette behind walls. Hidden in flights and cutscenes. **A new hero needs a colour in `HCOL`.**
+- Owner: "a square with a square hole around the player glowing in a colour according to the character to see him through walls and distance"; then (Dec 31): "**The square must be on the floor and purely glowing**". `heroSq` (where, how big), `heroGlow` (own small shader, only added light, drawn after the world and before the hero; behind walls at 55 %),
+  never narrower than `HBMIN` pixels, stays on the ground while he jumps. `heroBox` is only the software fallback. Never again a frame over the picture. Colours `HCOL` (Momo pink, Rook blue, Rusty orange), also used for the silhouette behind walls. Hidden in flights and cutscenes. **A new hero needs a colour in `HCOL`.**
 
 ### Advanced aiming (`SET.aim`, Esc settings)
 - `AIM` holds the mouse position (`pointermove`, mouse only), the last tap (`AIM.tap`, valid 0.45 s), the held left mouse button (`AIM.mb`, counts as attack) and the gamepad right stick (`AIM.stick`).

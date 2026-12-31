@@ -150,7 +150,7 @@ HYD.view=(I,a,t)=>{const [L,E,n=2,m=2]=SCR[a]||SCR.Idle,T=t%L;let v=I._hv;if(!v|
  const s=v.st,mv0=a==='Crawls'?26:0;let gd=0;while(v.T<T-1e-6&&gd++<700){const d=Math.min(1/35,T-v.T);v.T+=d;while(v.q<E.length&&E[v.q][0]<=v.T)E[v.q++][1](s);if(a==='Grows'){const q=ez((v.T-1.2)/2.6);s.down=95*(1-q);}if(a==='Dies')s.down=ez((v.T-3.4)/1.2)*17;const c=cs(s.B.ry),n1=sn(s.B.ry);s.B.x+=n1*mv0*d;s.B.z+=c*mv0*d;if(mv0)s.B.ry+=sn(v.T*.785)*.12*d;
   HYD.step(s,d,{h:HYD.loc(s.B,[sn(v.T*.5)*10,6,70]),mx:n1*mv0,mz:c*mv0,v:mv0,ev:(e,i,p,q)=>{if(e==='fire'||e==='gaze')v.fx.f={p:[...p],q:[...q],t:v.T};if(e==='bite'||e==='ram')v.fx.h={p:[...p],t:v.T,k:e};if(e==='howl')v.fx.o={p:[...p],t:v.T};if(e==='spit')(v.fx.d=v.fx.d||[]).push({p:[...p],t:v.T,i:q});}});}
  return v;};
-window.GHYDRA_POSE=(I,S,t,a,m)=>{const id=m.id;if(!IDS.has(id))return false;const ig=I.ig;
+window.GHYDRA_POSE=(I,S,t,a,m)=>{const id=m.id;if(!IDS.has(id))return window.GARENA_POSE?GARENA_POSE(I,S,t,a,m):false;const ig=I.ig;
  if(id==='hy_seed'){S('b',ig?[I.rx||0,I.ry2||0,0]:[t*4,t*3,0]);return true;}
  if(id==='hy_soul'){S('b',[sn(t*2.6+(I.ph||0))*.12,0,sn(t*2.1+(I.ph||0))*.18],[0,sn(t*2.3+(I.ph||0))*1.6,0]);return true;}
  if(id==='hy_tree'||id==='hy_root'){const T=t%4,u=ig?I.u??1:a==='Still'?1:ez((T-.4)/.18)*(1-ez((T-3.2)/.5));S('b',[sn(t*1.3+(I.x||0))*.012,0,u>0&&u<1?sn(t*60)*.03:(I.hitW||0)*sn(t*50)*.06],[0,(1-u)*(id==='hy_tree'?-94:-50),0],u<.01?OF:ON);return true;}
