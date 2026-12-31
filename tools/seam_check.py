@@ -13,7 +13,7 @@ async def main():
         b=await p.chromium.launch(executable_path=os.environ.get('CHROME'),args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg=await b.new_page(viewport={'width':600,'height':400});pg.on('pageerror',lambda e:print('ERR',(e.stack or str(e))[:300]))
         await pg.goto(f'file://{T}/index.html');await pg.wait_for_function('window.__vox&&window.__vox.ready',timeout=90000)
-        for lv in [int(c) for c in os.environ.get('LV','123456')]:
+        for lv in [int(c) for c in os.environ.get('LV','12345678')]:
             r=await pg.evaluate('''(lv)=>{const g=__vox.gget,S=new Map();let holes=0,extra=0,n=0;const by={},ex={};
  const get=(v,x,y,z)=>(x<v.x0||y<v.y0||z<v.z0||x>v.x1||y>v.y1||z>v.z1)?0:v.a[(x-v.x0)+(y-v.y0)*v.w+(z-v.z0)*v.w*v.h];
  const plane=(v,ax,c,a0,a1)=>{const o=new Uint8Array((a1-a0+1)*v.h);let i=0;for(let a=a0;a<=a1;a++)for(let y=v.y0;y<=v.y1;y++)o[i++]=get(v,ax?a:c,y,ax?c:a)?1:0;return o;};

@@ -12,7 +12,7 @@ async def main():
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME') or None, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = await b.new_page(viewport={'width': 500, 'height': 360}); pg.on('pageerror', lambda e: print('ERR', str(e)[:300]))
         await pg.goto('file://' + ROOT + '/index.html'); await pg.wait_for_function('window.__vox&&window.__vox.ready', timeout=180000)
-        for lv in [int(x) for x in os.environ.get('LV', '2,3,4,5,6').split(',')]:
+        for lv in [int(x) for x in os.environ.get('LV', '2,3,4,5,6,8').split(',')]:
             a, z = json.loads(await pg.evaluate(JS, lv)); bad += a['wall'] + z['wall']
             print('world', lv, 'start', a, '\n        later', z)
         await b.close()

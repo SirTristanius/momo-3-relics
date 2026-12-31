@@ -75,7 +75,7 @@ window.groveBossG=function*(A){const k=GKIT(A);k.cr=12;const {V,put,raw,lit,box,
   mk('g_seed','Heart seed',44,S,'when the Hollow Face dies, its heart falls to the ground and grows. Defend yourself for about twenty seconds and strike the seed: every hit makes the tree king weaker',[[0,16,0,'#5af0e0',60,0]],['Grows','Beats'],'Traps & machines');}yield;
 
  /* ===== THE TREE KING, last form ===== */
- {k.B=[52,-6,112,40];const cold=e=>[e<.35?'#ffffff':e<.6?'#d8fff6':e<.85?'#46e0d2':'#0d565a',1];
+ const bark0=bark;{k.B=[52,-6,112,40];const bark=(x,y,z)=>{const q=(R(x+z*.6+sn(y*.17+z*.2)*3)+900)%17,w=sn(y*.19+x*.31+z*.13);/* the ghost fire shines through cracks in the wood, or he drowns in the dark */return q===8&&w>-.1?['#2fc8c0',1]:q===9&&w>.55?['#b8f4ea',1]:bark0(x,y,z);},cold=e=>[e<.35?'#ffffff':e<.6?'#d8fff6':e<.85?'#46e0d2':'#0d565a',1];
   const parts=[D('hip',[0,38,0],-1,t=>{el(t,0,38,0,12,7,9,bark);for(let i=0;i<9;i++){const a=i/9*6.283;horn(t,[cs(a)*9,40,sn(a)*7],[cs(a)*12,33,sn(a)*9],[cs(a+.3)*10,22+hx(i,2)%6,sn(a+.3)*8],2,.6,i%2?'M':bark);}}),
    D('bd',[0,42,0],'hip',t=>{// a cage of trunks, the fire burns inside; broad shoulders of old wood
      for(let i=0;i<13;i++){const a=i/13*6.283+.24,c=cs(a),s=sn(a),fr=s>.55;if(fr&&Math.abs(c)<.62)continue;horn(t,[c*8,40,s*6.4],[c*(fr?18:16.4),53,s*13],[c*11,69,s*7.6],2.7,3.1,bark);}for(const y of [48,55,62])for(let a=0;a<70;a++){const b=a/70*6.283;if(sn(b)>.35)continue;const r=1+.0*y;el(t,cs(b)*(y===55?16:13.6),y+sn(b*5)*1.2,sn(b)*(y===55?11.6:9.6),1.3,1.2,1.3,'W');}

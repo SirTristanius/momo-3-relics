@@ -22,13 +22,15 @@ JS = '''([hero,start])=>{const V=__vox,G=V.G,TS=V.TS,K=V.KEYS;localStorage.remov
     // the ghost flame
     const ia=HG.at(19,.12).i;if(!E.gate.on&&i>ia-4&&i<HG.at(21,.98).i+8){if(!E.fl){tx=E.A.x-6;tz=E.A.z-12;i=ia-3;if(hy(E.A.x,E.A.z)<19){flip(1);if(E.w)TS.talk=n%6<2?1:0;go=0;}}else if(i>HG.at(21,.55).i){tx=E.B.x;tz=E.B.z;}}
     if(E.gate.on&&E.gate.open<1&&hy(E.gate.x,E.gate.z)<40)go=0;
+    // cold wisps: walk round them on the free side
+    if(E.fl&&!E.gate.on)for(const w of E.ws)if(!w.cd){const X=tx-p.x,Z=tz-p.z,L=Math.hypot(X,Z)||1,ah=((w.x-p.x)*X+(w.z-p.z)*Z)/L,sd=((w.x-p.x)*Z-(w.z-p.z)*X)/L;if(ah>-3&&ah<26&&Math.abs(sd)<13){const m=-Math.sign(sd||1)*22;tx=p.x+X/L*14+Z/L*m;tz=p.z+Z/L*14-X/L*m;if(ah<11&&Math.abs(sd)<9)go=-1;}}
     // lamps in the fog, eyes
     for(const l of E.lp)if(!E.w&&l.lit<6&&hy(l.x,l.z)<34){tx=l.x;tz=l.z;if(hy(l.x,l.z)<12)TS.talk=n%6<2?1:0;}
     if(E.ey.some(e=>['look','charge'].includes(e.st)&&hy(e.x,e.z)<84)&&!E.w)go=0;
     const a=Math.atan2(tx-p.x,tz-p.z);if(p.ground&&groundAt(p.x+Math.sin(a)*5,p.z+Math.cos(a)*5,p.y+14)>p.y+3)jump=1;if(p.ground&&n-bn>150&&n%50<3)jump=1;}}
   if(p.ground&&!jump&&!isG(s)&&!p.onDyn){const a=Math.atan2(tx-p.x,tz-p.z);if(go&&groundAt(p.x+Math.sin(a)*5,p.z+Math.cos(a)*5,p.y+14)>p.y+3)jump=1;}
   if(E.root&&n%16<4)K.add('KeyJ');
-  const dx=tx-p.x,dz=tz-p.z,q=Math.hypot(dx,dz)||1,y=V.cam.yaw,f=[-Math.sin(y),-Math.cos(y)],r=[-f[1],f[0]];TS.mx=go?(dx*r[0]+dz*r[1])/q:0;TS.my=go?(dx*f[0]+dz*f[1])/q:0;if(jump&&n%4<2||!p.ground&&p.vy>8)K.add('Space');
+  const dx=tx-p.x,dz=tz-p.z,q=Math.hypot(dx,dz)||1,y=V.cam.yaw,f=[-Math.sin(y),-Math.cos(y)],r=[-f[1],f[0]];TS.mx=go*(dx*r[0]+dz*r[1])/q;TS.my=go*(dx*f[0]+dz*f[1])/q;if(jump&&n%4<2||!p.ground&&p.vy>8)K.add('Space');
   const hp=p.hp,w0=E.w,px=p.x,pz=p.z;gameStep(1/60);if(E.w!==w0)flips++;if(Math.hypot(p.x-px,p.z-pz)>14){L.f++;E.tg=null;let b=1e9,bi=i;for(let j=Math.max(0,i-60);j<Math.min(S.length,i+20);j++){const D=hy(S[j].x*6,S[j].z*6);if(D<b&&!isG(S[j])){b=D;bi=j;}}i=bi;}if(p.hp<hp)L.h+=hp-p.hp;p.hp=5;
   if(i>best){best=i;bn=n;}if(n-bn>60*50)return JSON.stringify({stuck:[k,s.seg,+s.t.toFixed(2),i],p:[p.x/6,p.y/6,p.z/6].map(v=>+v.toFixed(1)),w:E.w,fl:E.fl,gate:E.gate.on,dyn:!!p.onDyn,min:+(n/3600).toFixed(1),flips,log});if(i>=S.length-60)break;}
  for(const k in log)log[k].t=Math.round(log[k].t/60);

@@ -4,9 +4,9 @@ import os, asyncio, json
 from playwright.async_api import async_playwright
 HERO = os.environ.get('HERO', 'momo')
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-B = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6,'hound':7,'wyrml':7,'forge':7}
+B = {'queen':1,'gloom':2,'matriarch':2,'wyrm':3,'shardback':4,'titan':4,'scorpk':5,'djinn':5,'jarl':6,'rime':6,'hound':7,'wyrml':7,'forge':7,'gkeep':8,'hollow':8}
 SETUP = """([t,lvl])=>{const V=__vox,G=V.G,TS=V.TS;newGame('HEROID',lvl);ov(null);G.state='play';const p=G.p,A=V.AR();let e=G.en.find(q=>q.t===t);
- const mini=['gloom','shardback','scorpk','jarl','hound','wyrml'].includes(t),c=t==='matriarch'?{x:G.vault.x,z:G.vault.z}:mini?{x:e.home[0],z:e.home[1]}:{x:A.x*6,z:A.z*6};
+ const mini=['gloom','shardback','scorpk','jarl','hound','wyrml','gkeep'].includes(t),c=t==='matriarch'?{x:G.vault.x,z:G.vault.z}:mini?{x:e.home[0],z:e.home[1]}:{x:A.x*6,z:A.z*6};
  p.x=c.x-14;p.z=c.z-10;p.y=groundAt(p.x,p.z,t==='jarl'?23*6:A.h*6+30)+.1;
  window.ST=()=>{p.hp=5;if(G.frost)G.frost.cold=0;if(G.fr&&G.fr.av)G.fr.av=null;if(G.state==='cine')V.KEYS.add('KeyE');gameStep(1/60);V.KEYS.clear();};
  for(let i=0;i<900;i++){p.inv=1;ST();if(t==='matriarch'&&!e)e=G.vault.boss;}window.E0=e;return !!e&&!!G.lockC;}"""
@@ -16,6 +16,7 @@ RUN = """([t,stopAt])=>{const V=__vox,G=V.G,TS=V.TS,p=G.p,e=E0;let hits=0,n=0;co
   for(const o of G.orbs){const d=Math.hypot(o.x+o.vx*tt-x,o.z+o.vz*tt-z);if(d<9.5)s+=8;}
   const D=Math.hypot(x-e.x,z-e.z);if(t!=='titan'&&t!=='djinn'&&D<e.r+9)s+=6;if(t==='scorpk'&&D<20)s+=5;if(Math.hypot(x-L.x,z-L.z)>L.r-5)s+=3;
   if(G.em)for(const r of G.em.rgs)if(r.orb){const q=r.orb({t:r.t+tt,T:r.T});if(Math.hypot(q[0]-x,q[1]-z)<12)s+=8;}if(t==='hound'&&Q&&Q.a!=null&&U.t+tt*.62>1.9&&U.t<8)for(const g of [1,-1]){const a=Q.a+Q.v*.62*tt+g*1.02,rx=x-e.x,rz=z-e.z;if(rx*Math.sin(a)+rz*Math.cos(a)>0&&Math.abs(rx*Math.cos(a)-rz*Math.sin(a))<13)s+=8;}
+  if(G.hg){for(const q of G.hg.thr)if(Math.abs(q.T-q.t-tt)<.09&&Math.hypot(x-q.x,z-q.z)<q.r+4)s+=10;if(t==='hollow'&&Q&&Q.P)s+=Math.max(0,Math.min(...Q.P.map(q=>Math.hypot(x-q[0],z-q[1])))-10)*.4;}
   if(t==='djinn'&&Q){const q=Math.hypot(Q.tx-Q.x,Q.tz-Q.z)||1,v=Math.min(q,23*tt);s+=Math.max(0,Math.hypot(x-Q.x-(Q.tx-Q.x)/q*v,z-Q.z-(Q.tz-Q.z)/q*v)-Q.r*.5);}
   if(t==='rime'&&Q&&Q.c&&Q.c.length){let b=1e9;for(const c of Q.c){const dx=c[0]-e.x,dz=c[1]-e.z,q=Math.hypot(dx,dz);b=Math.min(b,Math.hypot(c[0]+dx/q*15-x,c[1]+dz/q*15-z));}s+=b*.4;}return s;};
  let was=p.inv;while(e.ult&&n++<9000){if(stopAt&&e.ult.t>=stopAt)return {stop:1};if(n%4===0){let best=1e9,bm=[0,0];for(let k=-1;k<16;k++){const a=k*Math.PI/8,mx=k<0?0:Math.sin(a),mz=k<0?0:Math.cos(a);let s=k<0?0:.05;for(let q=1;q<=14;q++){const tt=q*.14;s+=risk(p.x+mx*SPD*tt,p.z+mz*SPD*tt,tt)*(1.25-tt*.6);}if(s<best){best=s;bm=[mx,mz];}}TS.mx=bm[0]*rt[0]+bm[1]*rt[1];TS.my=bm[0]*fw[0]+bm[1]*fw[1];
