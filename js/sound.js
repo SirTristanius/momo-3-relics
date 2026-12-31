@@ -200,6 +200,7 @@ const F={
  // the whole arena breaks: a blow in the stomach, rock tearing, a long rolling tail
  cataclysm:(v=1)=>{o1('sine',74,19,1.7,.34*v);o1('sine',132,30,.6,.22*v);n1(.09,.3*v,1900,'lowpass',0,.7,300);n1(.7,.2*v,420,'lowpass',.02,.9,70);n1(2.4,.12*v,150,'lowpass',.15,.8,45);growl(41,2,.13*v,24,300,9,.05);for(let i=0;i<9;i++)n1(.07+Math.random()*.1,.07*v*(1-i*.07),r(300,1500),'bandpass',.18+i*r(.09,.16),1.6,200);},surge:(v=1)=>{n1(3.2,.13*v,240,'lowpass',0,.8,620);growl(48,3,.12*v,66,420,11);n1(2.4,.05*v,1800,'bandpass',.7,.7,700);},
  // someone calls for help, far away
+ v_crow:(v=1)=>{for(const [t,f,d] of [[0,520,.13],[.19,470,.16],[.42,500,.12]])for(const k of [1,1.5,2.02,3.1])o1('sawtooth',f*k,f*k*.72,d,.035*v/k,t);},
  v_help:(v=1)=>{for(const [t,f0,f1,d] of [[0,430,560,.2],[.24,620,470,.5]])for(const k of [1,2,3])o1(k===1?'triangle':'sine',f0*k,f1*k,d,.1*v/k,t);},
  swing_hammer:v=>n1(.3,.1*v,220,'bandpass',0,1,800),slam:v=>{o1('sine',110,34,.45,.26*v);n1(.22,.16*v,500,'lowpass',0,1,120);n1(.35,.03*v,2600,'bandpass',.05,.6);},swing_spear:v=>n1(.1,.08*v,1800,'bandpass',0,2,5200),bow_draw:()=>{const t=A().currentTime;const a=osc('triangle',140,t,t+.4);a.frequency.linearRampToValueAtTime(260,t+.35);const g=env(t,.1,.012,t+.4);a.connect(g);g.connect(K().fx);},bow:v=>{o1('triangle',420,150,.12,.07*v);n1(.16,.06*v,3000,'bandpass',0,1.2,900);},
  // hits by enemy
