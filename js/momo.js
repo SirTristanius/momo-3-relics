@@ -409,8 +409,9 @@ const NPC={
  hedda:{n:'Hedda',d:'Forge mistress. Makes weapons stronger',skin:'#c88a5a',hair:'#d8582a',style:'bandana',band:'#2a2630',eye:'#4a8a5a',cloth:'#4a3a3e',apron:'#8a5426',scar:1},
  wilma:{n:'Wilma',d:'Herb gardener',skin:'#ffe0c2',hair:'#7a8a4a',style:'bun',glasses:1,eye:'#3a7a4a',cloth:'#5a8a4a',apron:'#f4ede0'},
  quill:{n:'Quill',d:'Merchant. Sells hearts and gear',skin:'#e8b898',hair:'#3a2a4a',style:'captain',hat:'#7a2a5a',stache:1,cloth:'#8a3a6a'},
- sela:{n:'Sela',d:'Bell ringer and singer',skin:'#b07a50',hair:'#f4f0ff',style:'long',long:1,eye:'#6a3a8a',cloth:'#e8a83a'},
+ sela:{n:'Sela',d:'Singer and musician',skin:'#b07a50',hair:'#f4f0ff',style:'long',long:1,eye:'#6a3a8a',cloth:'#e8a83a'},
  falk:{n:'Falk',d:'Ranger. Has a task for everyone',skin:'#f1c9a5',hair:'#8a5a2a',style:'cap',cap:'#2e5a46',beard:1,eye:'#3a5a8a',cloth:'#3a6a4a'},
+ otto:{n:'Old Otto',d:'Bell ringer of the grove',skin:'#e8c0a0',hair:'#e8e4f0',style:'cap',cap:'#4e3a72',beard:1,eye:'#4a3a6a',cloth:'#5a4482',apron:'#d6a53c'},
  orla:{n:'Orla',d:'Innkeeper and baker',skin:'#8d5a3b',hair:'#2a1a14',style:'bun',cloth:'#c8553d',apron:'#fff6e0'},
  bodo:{n:'Bodo',d:'Miner who dug too deep',skin:'#e8b898',hair:'#d8d0c0',style:'miner',beard:1,cloth:'#6a4a3a'},
  gus:{n:'Old Gus',d:'Retired skyreef miner',skin:'#d9a27a',hair:'#bfbfbf',style:'miner',beard:1,cloth:'#6b5a3a'},
@@ -1247,7 +1248,7 @@ const VLGIDS=f=>INDEX.filter(q=>/^Rebuilt/.test(q.n)).flatMap(q=>q.ids).filter(f
 const INDEX=[
  ['Heroes',0,'momo rook rusty rhook rlink'],
  ['Shadows',0,'sh_momo sh_rook sh_rusty'],
- ['Villagers',0,'v_elder v_pip v_smith v_lila v_wren v_gus v_tamsin v_ivo v_dorn v_nan v_pell v_fern v_brom v_lumi v_zahra v_nima v_tarek v_sven v_olga v_nils v_runa v_bodo v_bruno v_hedda v_wilma v_quill v_sela v_falk v_orla'],
+ ['Villagers',0,'v_elder v_pip v_smith v_lila v_wren v_gus v_tamsin v_ivo v_dorn v_nan v_pell v_fern v_brom v_lumi v_zahra v_nima v_tarek v_sven v_olga v_nils v_runa v_bodo v_bruno v_hedda v_wilma v_quill v_sela v_falk v_orla v_otto'],
  ['Enemies',0,'slime slime_thorn slime_crystal slime_fur slime_ember bat bat_fungus bat_thorn bat_crystal icebat bat_ghost burr burr_fungus burr_thorn burr_crystal burr_statue burr_fur beetle beetle_fungus beetle_crystal beetle_fur beetle_ember puppet owl shard scorp wolf yeti fmage iguard cimp gbomb lbat lcent mortar tbrk lmage lghost scare bknight bknight_g rwitch rpup tr_wisp tr_ray|Sky_ray_·_planned tr_jelly|Lantern_jellyfish_·_planned'],
  ['Mutated',0,'slime1|Slime_(Loop_5) bat1|Bat_(Loop_5) burr1|Spiky_Burr_(Loop_5) owl1|Hex_Owl_(Loop_5) slime2|Slime_(Loop_10) bat2|Bat_(Loop_10) burr2|Spiky_Burr_(Loop_10) owl2|Hex_Owl_(Loop_10)'],
  ['Mini bosses',0,'gloom shardback scorpk jarl hound wyrml gkeep'],
@@ -1262,7 +1263,7 @@ const INDEX=[
  ['Daggers',0,'w_irondag w_venomdag w_boltdag'],
  ['Items',1,'p_gem p_heart bp dkey gkey seal|Sun_seal charm idol parcel oilcrate mitten'],
  ['Chests',1,'p_key chest chest_rare chest_epic_mush|Epic_chest_·_Mine chest_epic_moss|Epic_chest_·_Thornwood chest_epic_crystal|Epic_chest_·_Crystal chest_epic_sand|Epic_chest_·_Dunes chest_epic_frost|Epic_chest_·_Frost chest_boss chestb'],
- ['Portals',1,'rune portal portal2 portal3 portal4 portal5 portal6 portal7 p_rift'],
+ ['Portals',1,'rune portal portal2 portal3 portal4 portal5 portal6 portal7 portal8 p_rift'],
  ['Key doors & gates',1,'door_key_mine|Key_door_·_Mine door_gate_mine|Switch_gate_·_Mine door_key_thorn|Key_door_·_Thornwood door_gate_thorn|Switch_gate_·_Thornwood door_key_crystal|Key_door_·_Crystal door_gate_crystal|Switch_gate_·_Crystal door_key_dunes|Key_door_·_Dunes door_gate_dunes|Switch_gate_·_Dunes door_key_frost|Key_door_·_Frost door_gate_frost|Switch_gate_·_Frost'],
  ['Boss gates',1,'vaultdoor thornwall greatdoor sungate frostgate e_sgate g_gate runeseal'],
  ['Maze walls',1,'mwall_mine|Maze_wall_·_Mine mwall_thorn|Maze_wall_·_Thornwood mwall_crystal|Maze_wall_·_Crystal mwall_dunes|Maze_wall_·_Dunes mwall_frost|Maze_wall_·_Frost'],
@@ -1271,8 +1272,8 @@ const INDEX=[
  ['Crumbling floors',1,'crumb_mine|Crumbling_floor_·_Mine crumb_thorn|Crumbling_floor_·_Thornwood crumb_crystal|Crumbling_floor_·_Crystal crumb_dunes|Crumbling_floor_·_Dunes crumb_frost|Crumbling_floor_·_Frost'],
  ['Launch pads',1,'pad_mine pad_thorn pad_crystal pad_dunes pad_frost'],
  ['Houses',1,'t_house1 t_house2 t_smithy t_hut t_stump tent f_lodge f_cabin f_igloo tr_forge|Skull_smeltery_·_planned tr_ruin|Sunken_shrine_·_planned'],
- ['Rebuilt village',1,'vl_forge_0|Weapon_forge_·_ruin vl_forge_1|Weapon_forge_·_level_1 vl_forge_2|Weapon_forge_·_level_2 vl_forge_3|Weapon_forge_·_level_3 vl_shop_0|Trading_post_·_ruin vl_shop_1|Trading_post_·_level_1 vl_shop_2|Trading_post_·_level_2 vl_shop_3|Trading_post_·_level_3 vl_board_0|Ranger_lodge_·_ruin vl_board_1|Ranger_lodge_·_level_1 vl_board_2|Ranger_lodge_·_level_2 vl_board_3|Ranger_lodge_·_level_3 vl_mason_0|Mason\'s_house_·_ruin vl_mason_1|Mason\'s_house_·_level_1 vl_mason_2|Mason\'s_house_·_level_2 vl_mason_3|Mason\'s_house_·_level_3 vl_herbs_0|Herb_house_·_ruin vl_herbs_1|Herb_house_·_level_1 vl_herbs_2|Herb_house_·_level_2 vl_herbs_3|Herb_house_·_level_3 vl_music_0|Music_hall_·_ruin vl_music_1|Music_hall_·_level_1 vl_music_2|Music_hall_·_level_2 vl_music_3|Music_hall_·_level_3 vl_inn_0|The_inn_·_ruin vl_inn_1|The_inn_·_level_1 vl_inn_2|The_inn_·_level_2 vl_inn_3|The_inn_·_level_3'],
- ['Rebuilt village in other worlds',1,'vl_forge_3_mine|Weapon_forge_·_Mine vl_forge_3_thorn|Weapon_forge_·_Thornwood vl_forge_3_crystal|Weapon_forge_·_Crystal vl_forge_3_dunes|Weapon_forge_·_Dunes vl_forge_3_frost|Weapon_forge_·_Frost vl_forge_3_ember|Weapon_forge_·_Emberforge vl_shop_3_mine|Trading_post_·_Mine vl_shop_3_thorn|Trading_post_·_Thornwood vl_shop_3_crystal|Trading_post_·_Crystal vl_shop_3_dunes|Trading_post_·_Dunes vl_shop_3_frost|Trading_post_·_Frost vl_shop_3_ember|Trading_post_·_Emberforge vl_forge_3_haunt|Weapon_forge_·_Haunted_Grove vl_shop_3_haunt|Trading_post_·_Haunted_Grove'],
+ ['Rebuilt village',1,'vl_forge_0|Weapon_forge_·_ruin vl_forge_1|Weapon_forge_·_level_1 vl_forge_2|Weapon_forge_·_level_2 vl_forge_3|Weapon_forge_·_level_3 vl_shop_0|Trading_post_·_ruin vl_shop_1|Trading_post_·_level_1 vl_shop_2|Trading_post_·_level_2 vl_shop_3|Trading_post_·_level_3 vl_board_0|Ranger_lodge_·_ruin vl_board_1|Ranger_lodge_·_level_1 vl_board_2|Ranger_lodge_·_level_2 vl_board_3|Ranger_lodge_·_level_3 vl_mason_0|Mason\'s_house_·_ruin vl_mason_1|Mason\'s_house_·_level_1 vl_mason_2|Mason\'s_house_·_level_2 vl_mason_3|Mason\'s_house_·_level_3 vl_herbs_0|Herb_house_·_ruin vl_herbs_1|Herb_house_·_level_1 vl_herbs_2|Herb_house_·_level_2 vl_herbs_3|Herb_house_·_level_3 vl_music_0|Music_hall_·_ruin vl_music_1|Music_hall_·_level_1 vl_music_2|Music_hall_·_level_2 vl_music_3|Music_hall_·_level_3 vl_inn_0|The_inn_·_ruin vl_inn_1|The_inn_·_level_1 vl_inn_2|The_inn_·_level_2 vl_inn_3|The_inn_·_level_3 vl_bell_0|Bell_tower_·_ruin vl_bell_1|Bell_tower_·_level_1 vl_bell_2|Bell_tower_·_level_2 vl_bell_3|Bell_tower_·_level_3'],
+ ['Rebuilt village in other worlds',1,'vl_forge_3_mine|Weapon_forge_·_Mine vl_forge_3_thorn|Weapon_forge_·_Thornwood vl_forge_3_crystal|Weapon_forge_·_Crystal vl_forge_3_dunes|Weapon_forge_·_Dunes vl_forge_3_frost|Weapon_forge_·_Frost vl_forge_3_ember|Weapon_forge_·_Emberforge vl_shop_3_mine|Trading_post_·_Mine vl_shop_3_thorn|Trading_post_·_Thornwood vl_shop_3_crystal|Trading_post_·_Crystal vl_shop_3_dunes|Trading_post_·_Dunes vl_shop_3_frost|Trading_post_·_Frost vl_shop_3_ember|Trading_post_·_Emberforge vl_forge_3_haunt|Weapon_forge_·_Haunted_Grove vl_shop_3_haunt|Trading_post_·_Haunted_Grove vl_bell_3_haunt|Bell_tower_·_Haunted_Grove'],
  ['Village & paths',1,'t_well t_fence p_lamp p_torch brazier flag bannerQ bannerM bannerB f_banner f_sign p_cauldron snowman g_lantern g_altar g_lamp g_great'],
  ['Nature',1,'t_tree gmush gfern groot firefly cpil f_srock f_slog f_fish f_mammoth f_arch g_tree0 g_tree1 g_arch g_moon g_glow tr_coral|Coral_garden_·_planned'],
  ['Statues & landmarks',1,'obel f_statue f_throne tr_anvil|The_Chained_Anvil_·_planned tr_temple|Temple_of_the_Four_Winds_·_planned tr_grave|Restless_grave_·_planned tr_face|The_Hollow_Face_·_planned'],
@@ -4798,7 +4799,7 @@ function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(hero==='rusty'&&SAVE.hero==='rus
  else if(mine){G.vault={x:qx,z:qz,R:(A[3]-2)*BS,started:false,cleared:false};const I=add(mkInst('chestb',qx,gy(qx,qz),qz-20,PI,'Still',{s:1.2,open:0}));G.chests.push({x:qx,z:qz-20,y:gy(qx,qz),I,open:false,big:true,tier:'rare'});}
  if(lvl<=1)for(let i=0;i<14;i++){const side=i%2?-1:1,x=side<0?-EXT*BS-60-hx(i,1)%50:(LW+EXT)*BS+60+hx(i,2)%50,z=10+i*92+hx(i,3)%30,y=-10+hx(i,4)%70;add(mkInst('isl'+(i%4),x,y,z,hx(i,5)%6,'Still',{s:1+(hx(i,6)%6)/8}));}
  if(AR)for(const [x,z,top,an] of AR.pil){const cx=x*BS+3,cz=z*BS+3,ix=-Math.cos(an),iz=-Math.sin(an);add(mkInst('p_torch',cx,top*BS,cz,0,'Still',{s:.8}));if(!thorn&&!frost&&!tut)add(mkInst(mine?'bannerM':'bannerQ',cx+ix*3.6,top*BS-19,cz+iz*3.6,Math.atan2(ix,iz),'Still'));}
- let ppr=A[3]-3.5;while(ppr>2.5){const [tx,tz]=bw(A[0],A[1]+ppr);if(waterTop(tx,tz)==null&&Math.abs(gy(tx,tz)-A[2]*BS)<1)break;ppr-=.5;}const [px,pz]=bw(A[0],A[1]+ppr);if(!tut){G.portal=add(mkInst(['','portal','portal2','portal3','portal4','portal5','portal6','portal7','portal3'][lvl],px,gy(px,pz)-40,pz,PI,'Still',{s:1,va:0}));G.portal.y0=gy(px,pz);G.portal.rise=0;}else G.portal=null;
+ let ppr=A[3]-3.5;while(ppr>2.5){const [tx,tz]=bw(A[0],A[1]+ppr);if(waterTop(tx,tz)==null&&Math.abs(gy(tx,tz)-A[2]*BS)<1)break;ppr-=.5;}const [px,pz]=bw(A[0],A[1]+ppr);if(!tut){G.portal=add(mkInst(['','portal','portal2','portal3','portal4','portal5','portal6','portal7','portal8'][lvl],px,gy(px,pz)-40,pz,PI,'Still',{s:1,va:0}));G.portal.y0=gy(px,pz);G.portal.rise=0;}else G.portal=null;
  const [sx,sz]=bw(R0[0],R0[1]-4);G.cp={x:sx,y:gy(sx,sz),z:sz};GH.reset();const H0=HERO[hero];
  G.p={x:sx,y:gy(sx,sz),z:sz,vx:0,vy:0,vz:0,ry:0,ground:true,coyote:0,buf:0,jumps:0,glide:false,roll:0,rollCd:0,rd:[0,1],inv:0,hp:maxHP(),atk:null,phase:0,hs:0,turn:0,land:0,flip:0,cut:false,fallV:0};
  G.pI=add({player:1,m:heroModel(),x:sx,y:0,z:sz,ry:0,anim:'Play',t:0,s:.6});
@@ -6479,18 +6480,18 @@ let SCALE=null;const SND=window.SOUND?window.SOUND({ac:()=>AC,music:musBus,fx:sf
 function acStart(){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!document.hidden)AC.resume();}catch(e){}}
 for(const ev of ['pointerdown','keydown','touchend'])window.addEventListener(ev,acStart,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(AC)try{document.hidden?AC.suspend():AC.resume();}catch(e){}});
-const WTH=['meadow','meadow','mine','thorn','crystal','dunes','frost','ember','thorn'];
+const WTH=['meadow','meadow','mine','thorn','crystal','dunes','frost','ember','haunt'];
 // who is fighting you right now (boss or mini boss)?
 function sndBoss(){if(G.mini&&!G.mini.dead)return G.mini;if(!G.lockC&&G.state!=='cine')return null;return G.en.find(e=>!e.dead&&['queen','matriarch','bramble','wyrm','titan','djinn','rime','forge','hollow'].includes(e.t)&&e.state!=='wait')||null;}
 // the theme of the place Momo is in; Frostbite Peaks has one for the sled, the ice cave and Frosthold
-function sndPlace(){const l=G.lvl||0,F=G.fr;if(l===7&&G.em&&G.em.wag){if(G.em.wag.st==='go'&&G.em.wag.dir>0)return 'oreride';if(G.em.lift.st==='down'&&G.em.lift.foe&&!G.em.lift.foe.dead)return 'mini7';}if(l!==6||!F)return l?WTH[l]:'title';if(G.ride)return 'sled';if(F.cave)return 'icecave';return F.hall||['fort','ramp','mini'].includes(F.kind)?'hold':'frost';}
+function sndPlace(){const l=G.lvl||0,F=G.fr;if(l===7&&G.em&&G.em.wag){if(G.em.wag.st==='go'&&G.em.wag.dir>0)return 'oreride';if(G.em.lift.st==='down'&&G.em.lift.foe&&!G.em.lift.foe.dead)return 'mini7';}if(l===8)return G.hg&&G.hg.w?'haunt_g':'haunt';if(l!==6||!F)return l?WTH[l]:'title';if(G.ride)return 'sled';if(F.cave)return 'icecave';return F.hall||['fort','ramp','mini'].includes(F.kind)?'hold':'frost';}
 const SURF={44:'grass',45:'dirt',49:'stone',40:'stone',41:'stone',47:'stone',65:'sand',66:'stone',1:'grass',17:'grass',16:'grass',2:'dirt',3:'dirt',19:'dirt',4:'dirt',5:'wood',12:'wood',18:'wood',20:'wood',25:'sand',26:'sand',29:'stone',33:'snow',36:'snow',38:'snow',57:'snow',58:'snow',35:'ice',37:'ice',53:'ice',55:'ice',60:'ice',54:'ice',22:'crystal',23:'crystal',24:'crystal',21:'stone'};
 function sndSurf(){const p=G.p;if(p.onDyn)return G.lvl===5||G.lvl===6?(G.lvl===6?'ice':'sand'):'wood';const x=Math.floor(p.x/BS),z=Math.floor(p.z/BS),y=Math.floor((p.y-.6)/BS);if(gget(x,Math.floor((p.y+1)/BS),z)===9)return 'water';return SURF[gget(x,y,z)]||'stone';}
 const EHIT={lghost:'metal',scare:'plant',bknight:'metal',rwitch:'plant',rpup:'shell',wwisp:'shade',gkeep:'flesh',hollow:'plant',slime:'slime',queen:'slime',bat:'wing',owl:'wing',matriarch:'wing',gloom:'wing',burr:'plant',bramble:'plant',wyrm:'flesh',shard:'crystal',shardback:'crystal',titan:'crystal',beetle:'shell',scorp:'shell',scorpk:'shell',djinn:'wind',yeti:'flesh',wolf:'flesh',iguard:'metal',lbat:'wing',tbrk:'metal',gbomb:'flesh',cimp:'flesh',lcent:'shell',mortar:'metal',lmage:'lava',hound:'lava',wyrml:'metal',forge:'metal',fmage:'ice',rime:'ice',jarl:'flesh',shade:'shade'},EDIE={lghost:'crumble',scare:'crumble',bknight:'crumble',rwitch:'crumble',rpup:'crumble',wwisp:'shade',lbat:'crumble',tbrk:'crumble',gbomb:'crumble',iguard:'crumble',cimp:'crumble',lcent:'crumble',mortar:'crumble',lmage:'crumble',shade:'shade',slime:'slime',bat:'wing',owl:'owl',burr:'plant',shard:'crystal',beetle:'shell',scorp:'shell',yeti:'beast',wolf:'wolf',fmage:'ice'};
 const EROAR={queen:'queen',matriarch:'owl',gloom:'owl',wyrm:'wyrm',bramble:'wyrm',titan:'titan',shardback:'titan',djinn:'djinn',scorpk:'beast',rime:'rime',jarl:'jarl',hound:'hound',wyrml:'wyrml',forge:'forge',gkeep:'keep',hollow:'tree'};
 const SW={};// last seen player state
 function sndTick(dt){if(!SND||!AC)return;const p=G.p,st=G.state,live=st==='play',e=sndBoss(),l=G.lvl||0;let want=null,o={low:st==='paused'||st==='loadout',lvl:l};
- if(st==='start'||st==='won'||BOOT&&BOOT.active)want='title';else if(e){want=e===G.mini?'mini'+l:'boss'+(e.t==='bramble'?3:l);const q=e.hp/e.max;o.L=Math.max(e.ph||1,q<.34?3:q<.67?2:1);o.ult=!!e.ult;}else want=sndPlace();
+ if(st==='start'||st==='won'||BOOT&&BOOT.active)want='title';else if(e){want=e===G.mini?'mini'+l:e.t==='hollow'&&e.fm===2?'seed8':'boss'+(e.t==='bramble'?3:l);const q=e.hp/e.max;o.L=e.t==='hollow'?(e.fm===3?(q<.25?3:2):1):Math.max(e.ph||1,q<.34?3:q<.67?2:1);o.ult=!!e.ult;}else want=sndPlace();
  if(want&&!SND.TRACKS[want])want=want.startsWith('mini')?'mini2':want.startsWith('boss')?'boss1':'title';
  // foes that are close add drums; the villages play without them
  let near=0;if(live&&!e)for(const q of G.en)if(!q.dead&&Math.hypot(q.x-p.x,q.z-p.z)<62&&Math.abs(q.y-p.y)<30&&!(q.state==='wait')){near=1;break;}if(G.lf&&(G.lf.lockins||[]).some(q=>q.state==='fight'))near=1.3;if(G.fr&&G.fr.av)near=1.2;
@@ -6500,7 +6501,7 @@ function sndTick(dt){if(!SND||!AC)return;const p=G.p,st=G.state,live=st==='play'
  if(MUS.bus){const g=(MUS.on?.8*SET.mv/100:0)*(o.low?.4:1);if(SW.mg!==g){SW.mg=g;MUS.bus.gain.setTargetAtTime(g,AC.currentTime,.15);}}
  const weak=live&&p&&p.hp<=1&&p.hp>0;SND.mood(o.low?750:weak?3200:19000);if(weak){SW.bt=(SW.bt||0)-dt;if(SW.bt<=0){SW.bt=1.05;SND.play('beat');}}else SW.bt=0;
  const pl=want==='title'?null:sndPlace(),am=st==='start'||st==='won'?null:l===0?'meadow':pl==='sled'?'frost':pl;SND.ambience(am,{mute:!am||o.low,quiet:!!e,storm:G.frost?G.frost.k||0:l===5?Math.min(1,(G.storm||0)*.5+(G.gust>0?.6:0)):0,speed:G.ride?1:0},dt);
- const ec=l===2?.5:l===4?.55:pl==='icecave'?.8:pl==='hold'?.25:l===7?.45:l===3?.12:.05;if(SW.ec!==ec){SW.ec=ec;SND.echo(ec);}
+ const ec=l===2?.5:l===4?.55:pl==='icecave'?.8:pl==='hold'?.25:l===7?.45:l===8?(G.hg&&G.hg.w?.7:.3):l===3?.12:.05;if(SW.ec!==ec){SW.ec=ec;SND.echo(ec);}
  if(!p||!live){SW.g=p&&p.ground;SW.hp=p&&p.hp;SW.lvl=null;return;}
  if(SW.lvl!==l){Object.assign(SW,{lvl:l,g:p.ground,hp:p.hp,j:p.jumps,sw:!!p.swim,rl:p.roll,ch:G.chests.filter(c=>c.open).length,cp:G.cps.filter(c=>c.on).length,po:G.portalOpen,fa:G.falls,atk:p.atk,ph:0});return;}
  const S=SND.play;
@@ -7030,7 +7031,8 @@ const REALM=[
  {id:'mine',n:'Glowroot Mine',rg:'Greyspine Mountains',x:140,y:76,to:['crystal','ember'],lv:2,ic:'pick',d:'Minecart rails, a lava mineshaft and the Hex Owl Matriarch.'},
  {id:'thorn',n:'Thornwood Hollow',rg:'The Mirewood',x:72,y:138,to:['marsh','dunes'],lv:3,ic:'mush',d:'A misty bog of boardwalks, lily pads and Mossjaw the Bog Wyrm.'},
  {id:'crystal',n:'Crystal Hollows',rg:'Greyspine Mountains',x:112,y:52,to:['frost'],lv:4,ic:'gem',d:'Singing caves of glowing crystal, burrowing Shardlings, and Prismarch the Geode Titan.'},
- {id:'ember',n:'Emberforge Depths',rg:'The Ashlands',x:188,y:84,to:['caldera'],ic:'anvil',lv:7,d:'An old dwarven forge that never went cold. Something in there got up and walked.'},
+ {id:'ember',n:'Emberforge Depths',rg:'The Ashlands',x:188,y:84,to:['caldera','grove'],ic:'anvil',lv:7,d:'An old dwarven forge that never went cold. Something in there got up and walked.'},
+ {id:'grove',n:'Haunted Grove',rg:'The Duskwood',x:218,y:122,to:[],ic:'wisp',lv:8,d:'One lantern, two worlds. In the middle stands a tree that swallowed a village.'},
  {id:'marsh',n:'Mirelight Marsh',rg:'The Mirewood',x:56,y:160,to:['shrine'],ic:'wisp',d:'Will-o-wisps lead travellers astray over sinking ground.'},
  {id:'dunes',n:'Windy Dunes',rg:'The Sunscorch',x:150,y:160,to:['temple','canyon'],lv:5,ic:'wind',d:'Sand that never stops moving, and things that swim through it.'},
  {id:'temple',n:'Withered Temple',rg:'The Sunscorch',x:186,y:184,to:['tomb'],ic:'temple',d:'A crumbling temple to a forgotten sun god.'},
@@ -7054,7 +7056,7 @@ let MAPBG=null,mapSel=null,mapRaf=0;
 function vnz(x,y,s,sc){const X=x/sc,Y=y/sc,ix=Math.floor(X),iy=Math.floor(Y),fx=X-ix,fy=Y-iy,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),h=(a,b)=>hx(a,b,s)%1000/1000;return h(ix,iy)*(1-u)*(1-v)+h(ix+1,iy)*u*(1-v)+h(ix,iy+1)*(1-u)*v+h(ix+1,iy+1)*u*v;}
 function buildMapBG(){const W=320,H=200,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),img=x.createImageData(W,H),D=img.data;
  const BIO=[['meadow',118,112,'#6fcf5a','#5cbf4a','#86e070'],['mount',136,66,'#8a8496','#76708a','#a29cae'],['snow',140,24,'#eef4ff','#d8e4f4','#ffffff'],['glacier',92,22,'#bfe4f8','#a0d0ee','#dff4ff'],
-  ['swamp',58,148,'#4a6a3a','#3e5a32','#5a7a44'],['desert',196,166,'#e8c872','#d8b45a','#f4d88a'],['canyon',214,140,'#d8804a','#c06a3a','#e8986a'],['ash',240,100,'#4a3a3e','#3a2c30','#5a484c'],['pine',200,54,'#2f6a3a','#285a32','#3a7a44'],['coast',30,112,'#d8c890','#c8b47a','#e8d8a8']];
+  ['swamp',58,148,'#4a6a3a','#3e5a32','#5a7a44'],['desert',196,166,'#e8c872','#d8b45a','#f4d88a'],['canyon',214,140,'#d8804a','#c06a3a','#e8986a'],['ash',240,100,'#4a3a3e','#3a2c30','#5a484c'],['pine',200,54,'#2f6a3a','#285a32','#3a7a44'],['coast',30,112,'#d8c890','#c8b47a','#e8d8a8'],['grove',222,123,'#4a3868','#3a2a54','#5e4a80']];
  const LAND=(px,py)=>{const n=vnz(px,py,3,22)*.6+vnz(px,py,5,9)*.3+vnz(px,py,7,4)*.1;const dx=(px-165)/135,dy=(py-112)/84,main=1.05-Math.sqrt(dx*dx+dy*dy);
   const isl=Math.max(.55-Math.hypot(px-298,py-62)/26,.5-Math.hypot(px-212,py-26)/13,.44-Math.hypot(px-236,py-18)/8,.44-Math.hypot(px-190,py-16)/7,.48-Math.hypot(px-262,py-32)/9,.5-Math.hypot(px-96,py-24)/14,.5-Math.hypot(px-150,py-28)/18);return Math.max(main+n*.5-.28,isl+n*.25-.12);};
  const lavaR=(px,py)=>Math.abs(py-(98+Math.sin(px*.15)*5)-(px-200)*.25)<1.1&&px>200&&px<268;
@@ -7074,6 +7076,7 @@ function buildMapBG(){const W=320,H=200,c=document.createElement('canvas');c.wid
   else if(onB(px,py,'swamp')){r(px,py,3,3,i%2?'#2a4a2a':'#3a2a3a');r(px+1,py+3,1,1,'#2a1a10');if(i%5===0)r(px-2,py+4,4,1,'#5a8a5a');}
   else if(onB(px,py,'desert')&&i%2===0){r(px,py,4,1,'#c8a04a');r(px+1,py-1,2,1,'#f8e4a0');if(i%17===0){r(px,py-3,1,3,'#4a8a3a');r(px-1,py-2,1,1,'#4a8a3a');}}
   else if(onB(px,py,'canyon')&&i%2===0){r(px,py,3,1,'#8a3a1a');r(px,py-1,2,1,'#f0a878');}
+  else if(onB(px,py,'grove')){r(px,py,1,4,'#1a1228');r(px-1,py-1,3,1,'#1a1228');r(px+2,py-2,1,2,'#1a1228');if(i%4===0)r(px-2,py+1,1,1,i%8?'#ffb84a':'#5af0dc');}
   else if(onB(px,py,'ash')&&i%3===0){r(px,py,1,3,'#1a1012');r(px-1,py,1,1,'#1a1012');if(i%7===0)r(px,py-1,1,1,'#ff6a1a');}
   else if(onB(px,py,'pine')&&i%2===0){r(px,py,1,1,'#1e4a28');r(px-1,py+1,3,1,'#1e4a28');r(px-1,py+2,3,1,'#2a5a32');r(px,py+3,1,1,'#3a2418');}
   else if(onB(px,py,'glacier')&&i%2===0){r(px,py,3,1,'#ffffff');r(px+1,py+1,2,1,'#88c0e0');}}
@@ -7087,6 +7090,8 @@ function buildMapBG(){const W=320,H=200,c=document.createElement('canvas');c.wid
  for(const [xx,yy,w] of [[204,24,16],[230,16,8],[186,14,7]]){r(xx-w/2+2,yy+6,w-4,2,'#1e4a8a');}
  tri(212,22,4,'#8a5a3a','#6a4226');r(100,52,3,4,'#6fe3c8');r(104,49,2,6,'#b8a8ff');r(108,53,2,3,'#6fe3c8');
  r(70,128,5,8,'#2e2016');r(66,124,13,6,'#3a2a3a');r(68,122,9,3,'#4a3448');
+ // the Hollow Face
+ r(230,122,5,9,'#1a1228');r(227,118,11,4,'#241a36');r(225,115,2,4,'#1a1228');r(231,113,2,6,'#1a1228');r(238,114,2,5,'#1a1228');r(230,124,2,2,'#5af0dc');r(233,124,2,2,'#5af0dc');r(231,127,3,2,'#0a0612');
  // rivers
  x.strokeStyle='#4a90d8';x.lineWidth=1.4;x.beginPath();x.moveTo(146,40);x.bezierCurveTo(150,70,110,90,124,120);x.bezierCurveTo(132,140,100,150,94,190);x.stroke();
  // compass rose, title cartouche, sea serpent, ship, border
@@ -7725,15 +7730,15 @@ LF.forge=open=>{const el=LF.panel();
   <h4>Blueprints</h4>${bps.length?bps.map(k=>row(k,`<button data-a="forge" data-k="${k}">Forge · ${LF.COST[k.split('|')[0]]} 💎</button>`)).join(''):'<p class="fe">No blueprints yet. Find them in secret rooms and as quest rewards.</p>'}
   <h4>In the forge</h4>${fg.length?fg.map(f=>f.at<=wins?row(f.k,`<button class="ready" data-a="collect" data-k="${f.k}">Collect!</button>`):row(f.k,`<em>ready in ${f.at-wins} level${f.at-wins>1?'s':''}</em>`)).join(''):'<p class="fe">Nothing is being forged.</p>'}</div>`;
  el.classList.add('on');};
-// ===== THE OLD VILLAGE (owner: "create village unlocks"): seven ruins west of every village square, rebuilt one by one with gems once their person is found. One progress for all worlds. Models: js/village.js =====
+// ===== THE OLD VILLAGE (owner: "create village unlocks"): eight ruins west of every village square, rebuilt one by one with gems once their person is found. One progress for all worlds. Models: js/village.js =====
 /* His answers: buildings and people; price = find the person in the world AND pay gems; benefits = stronger weapons (3 levels), a shop for hearts and gear, side tasks; one person per world, "but special stuff only 1 in 3" (worlds 2, 4, 6);
    three levels per building, each one looks bigger; the same village stands in all seven worlds. SAVE.vil = {p: people found, b: level per building, t: tasks, s: stock of the shop, hb: extra hearts}, SAVE.wl = level per weapon, SAVE.ore = ember ore */
 const VL={
  // site: person, world, place [x,z] in blocks (far row = the three special ones, near row = small houses), prices for level 1..3
  S:{board:{p:'falk',w:6,at:[5.4,13.4],big:1,c:[60,140,260]},shop:{p:'quill',w:4,at:[11.4,13.4],big:1,c:[60,140,260]},forge:{p:'hedda',w:2,at:[17.4,13.4],big:1,c:[60,140,260]},
-  mason:{p:'bruno',w:1,at:[4.9,4.2],c:[30,70,120]},herbs:{p:'wilma',w:3,at:[9.1,4.2],c:[30,70,120]},music:{p:'sela',w:5,at:[13.3,4.2],c:[30,70,120]},inn:{p:'orla',w:7,at:[17.5,4.2],c:[30,70,120]}},
+  mason:{p:'bruno',w:1,at:[4.9,4.2],c:[30,70,120]},herbs:{p:'wilma',w:3,at:[9.1,4.2],c:[30,70,120]},music:{p:'sela',w:5,at:[13.3,4.2],c:[30,70,120]},inn:{p:'orla',w:7,at:[17.5,4.2],c:[30,70,120]},bell:{p:'otto',w:8,at:[4.4,8.8],c:[30,70,120]}},
  // where the person of each world is locked up: [x,z] in blocks, direction
- CG:{1:[4.6,9.2,PI*1.25],2:[79.5,122.5,PI*1.25],3:[51.5,111.5,PI*1.25],4:[53.5,87.5,PI*1.25],5:[71.5,132.5,PI*1.25],6:[20.5,216.5,PI*1.25],7:[54.5,153.5,PI*1.25]},WN:['','Petal Meadow','Glowroot Mine','Thornwood','the Crystal Hollows','the Windy Dunes','Frostbite Peaks','the Emberforge Depths'],
+ CG:{1:[9.2,8.6,PI*1.25],2:[79.5,122.5,PI*1.25],3:[51.5,111.5,PI*1.25],4:[53.5,87.5,PI*1.25],5:[71.5,132.5,PI*1.25],6:[20.5,216.5,PI*1.25],7:[54.5,153.5,PI*1.25],8:[199.7,239.2,PI*1.25]},WN:['','Petal Meadow','Glowroot Mine','Thornwood','the Crystal Hollows','the Windy Dunes','Frostbite Peaks','the Emberforge Depths','the Haunted Grove'],
  of:id=>Object.keys(VL.S).find(k=>VL.S[k].p===id),d(){const D=SAVE.vil=SAVE.vil||{};D.p=D.p||[];D.b=D.b||{};D.t=D.t||[];D.hb=D.hb||0;return D;},lv:k=>VL.d().b[k]||0,has:k=>VL.d().p.includes(VL.S[k].p),
  gems:()=>(SAVE.bank||0)+(G.gems||0),pay(c){if(VL.gems()<c){LF.say('Not enough gems.',1.6);sfx('hiss',.4);return false;}const a=Math.min(c,SAVE.bank||0);SAVE.bank=(SAVE.bank||0)-a;G.gems-=c-a;hudGems();saveGear();return true;},
  // ---------- ground: a flat quarter beside the square, x 3..20, z 2..16 ----------
@@ -7752,7 +7757,7 @@ const VL={
  spawn(){G.vil=null;if(!G.lvl||!window.VLG)return;const D=VL.d(),E=G.vil={at:{},cage:null,t:0},h=Math.round(ROUTE[0][2])*BS;insts=G.insts;
   for(const k in VL.S){const q=VL.S[k],x=q.at[0]*BS,z=q.at[1]*BS,ry=q.big?PI:-PI/2,I=mkInst(VL.model(k,VL.lv(k)),x,h,z,ry,'Idle',{t:0});G.insts.push(I);
    const o=E.at[k]={k,I,x,z,y:h,px:q.big?x+(k==='forge'?-6:4):x-2,pz:q.big?z-15.5:z+13.5};
-   G.dyn=G.dyn||[];const b=q.big?[x-15,x+15,z-4.5,z+11.5]:k==='music'?[x-9.5,x+9.5,z-9.5,z+9.5]:[x-4.5,x+9.5,z-10,z+10];G.dyn.push(o.b={x0:b[0],x1:b[1],z0:b[2],z1:b[3],y0:h-6,y1:h+110});
+   G.dyn=G.dyn||[];const b=q.big?[x-15,x+15,z-4.5,z+11.5]:k==='bell'?[x-6.5,x+6.5,z-6.5,z+6.5]:k==='music'?[x-9.5,x+9.5,z-9.5,z+9.5]:[x-4.5,x+9.5,z-10,z+10];G.dyn.push(o.b={x0:b[0],x1:b[1],z0:b[2],z1:b[3],y0:h-6,y1:h+110});
    if(D.p.includes(q.p))VL.person(k);}
   const w=VL.home(G.lvl);if(w&&!VL.has(w)&&VL.CG[G.lvl]){const [cx,cz,ry]=VL.CG[G.lvl],x=cx*BS,z=cz*BS,y=groundAt(x,z,LH*BS);E.cage={k:w,x,z,y,hits:0,I:mkInst('cage',x,y,z,ry||0,'Idle'),N:mkInst('v_'+VL.S[w].p,x,y+.5,z,ry||0,'Idle',{s:.6})};G.insts.push(E.cage.I,E.cage.N);}
   if(D.gift){const n=D.gift;D.gift=0;saveGear();G.later.push({t:2.5,f:()=>{toast('Your villagers saved '+n+' gems for you!',3);sfx('gem',5);}});}insts=G.insts;},
@@ -7772,10 +7777,11 @@ const VL={
  T:{forge:{t:'Weapon forge',u:'makes your weapons stronger',free:'Get my old forge going again and I will harden every blade you own!',l:['My forge in the old quarter is a heap of stones. Bring gems and I will rebuild it.','With a hot fire I can harden your weapons: more damage, more glow, heavier blows.'],r:['The fire is hot. What shall I hammer?']},
   shop:{t:'Trading post',u:'sells hearts and gear',free:'Rebuild my shop and you will get the first look at everything!',l:['Ah, a customer! If only I had a shop. That ruin over there was a trading post once.','Rebuild it and I sell you hearts and gear. New goods after every world you finish.'],r:['Fresh goods, {h}! Have a look.']},
   board:{t:'Ranger lodge',u:'has tasks with rewards',free:'I know every trail. Rebuild the lodge and I will have work for you!',l:['The old ranger lodge has no roof any more, {h}. Help me build it up.','I hear of trouble everywhere. I pin it to the board, you sort it out, I pay in gems.'],r:['The board is full of work, {h}.']},
-  mason:{t:'Mason\'s house',u:'',free:'I was stuck under my own wall! Seven houses stood here once. We can rebuild them all!',l:['Seven houses stood here once, {h}. Find their people in the seven worlds, bring gems, and we build them up again.','What we build here stands in every village of the realm. Do not ask me how.'],r:['Straight walls, dry cellar. A good house!']},
+  mason:{t:'Mason\'s house',u:'',free:'I was stuck under my own wall! Eight buildings stood here once. We can rebuild them all!',l:['Eight buildings stood here once, {h}. Find their people in the eight worlds, bring gems, and we build them up again.','What we build here stands in every village of the realm. Do not ask me how.'],r:['Straight walls, dry cellar. A good house!']},
   herbs:{t:'Herb house',u:'',free:'Thank you, dear! I want to see my garden again.',l:['My garden is all weeds now. With a few gems we could make it bloom again.'],r:['Smell that? Mint, and a little moonflower.']},
-  music:{t:'Music hall',u:'',free:'I sang for days and nobody came! Now I will sing for you.',l:['There was a bell here once. You could hear it over three hills. Shall we hang it up again?'],r:['Listen, {h}: the village has its song back.']},
-  inn:{t:'The inn',u:'',free:'Out of this heat at last! Come by, there will be bread.',l:['No oven, no roof, no guests. Help me open the inn again?'],r:['Sit down, {h}. The bread is still warm.']}},
+  music:{t:'Music hall',u:'',free:'I sang for days and nobody came! Now I will sing for you.',l:['This was the music hall once. You could hear us over three hills. Shall we play again?'],r:['Listen, {h}: the village has its song back.']},
+  inn:{t:'The inn',u:'',free:'Out of this heat at last! Come by, there will be bread.',l:['No oven, no roof, no guests. Help me open the inn again?'],r:['Sit down, {h}. The bread is still warm.']},
+  bell:{t:'Bell tower',u:'',free:'The tree kept me so that nobody would hear the bell. Let it ring again!',l:['A bell keeps the dark away, {h}. Mine lies broken in the grass. Shall we raise the tower again?'],r:['Hear that? As long as it rings, everybody finds the way home.']}},
  lines(id){const k=VL.of(id);if(!k||!G.vil)return null;const T=VL.T[k];return VL.lv(k)?T.r:T.l;},
  // ---------- weapons made stronger ----------
  PW:[1,1.12,1.25,1.4],HV:[1,1.2,1.45,1.75],WC:[40,90,160],wl:id=>(SAVE.wl||{})[id||SAVE.eq.weapon]||0,

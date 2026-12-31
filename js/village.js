@@ -15,8 +15,8 @@ const ST={
  frost:{w:'log',W:['#8a5e3a','#7a5030','#986a44'],B:['#5a3a24','#4c301c'],S:['#7a8498','#6c768a','#8892a6'],R:['#3a5a88','#304e7a','#466898'],r:'steep',T:['#e8f4ff','#c0dcf4'],G:'#ffd078',C:['#c83c3c','#f4f8ff'],d:'#5a3a24',f:'#2e5a46'},
  ember:{w:'iron',W:['#38333e','#2e2934','#443e4a'],B:['#1e1b22','#26222b'],S:['#4a4450','#403a46','#565060'],R:['#8a3e26','#76321e','#9c4c30'],r:'horn',T:['#d6a53c','#ab7c26'],G:'#ff9a2a',C:['#b8301e','#d6a53c'],d:'#241f28',f:'#ff7a22'},
  haunt:{w:'timber',W:['#8a7c94','#7c6e88','#988aa2'],B:['#3e303c','#32262f'],S:['#625c72','#565066','#706a80'],R:['#4e3a72','#433162','#5a4482'],r:'steep',T:['#d6a53c','#ab7c26'],G:'#ffb347',C:['#6a3ab0','#e8dcc8'],d:'#2e222c',f:'#7a5ab0'}};
-const NM={ruin:'ruin',1:'level 1',2:'level 2',3:'level 3'},TITLE={forge:'Weapon forge',shop:'Trading post',board:'Ranger lodge',mason:'Mason\'s house',herbs:'Herb house',music:'Music hall',inn:'The inn'};
-const SITES=['forge','shop','board','mason','herbs','music','inn'],BIG=new Set(['forge','shop','board']);
+const NM={ruin:'ruin',1:'level 1',2:'level 2',3:'level 3'},TITLE={forge:'Weapon forge',shop:'Trading post',board:'Ranger lodge',mason:'Mason\'s house',herbs:'Herb house',music:'Music hall',inn:'The inn',bell:'Bell tower'};
+const SITES=['forge','shop','board','mason','herbs','music','inn','bell'],BIG=new Set(['forge','shop','board']);
 // ---------- tools ----------
 function kit(A,st,site){const {V,put}=A,S=ST[st],B=BIG.has(site),R=B?[-18,0,-13,18,64,16]:[-13,0,-12,13,48,14],v=V(...R),P=[];
  const p=(x,y,z,c,g)=>{x=Math.round(x);y=Math.round(y);z=Math.round(z);if(x<R[0]||x>R[3]||y<0||y>R[4]||z<R[2]||z>R[5])return;const q=typeof c==='function'?c(x,y,z):Array.isArray(c)?pick(c,x,y,z):c;if(q!==undefined)put(v,x,y,z,q,g);},
@@ -139,7 +139,16 @@ const PLAN={
   chim(L>1?-7:6,-6,L>1?-4:8,-3,L>1?H:5,L>1?t+3:13);smoke(L>1?-6:7,L>1?t+3:13,-5);
   bx(-9,1,6,-3,3,7,(x,y)=>y===3?S.B[0]:x===-9||x===-3?S.B[1]:undefined);p(-7,4,6,'#ffd34e',1);p(-5,4,7,'#e8a83a');barrel(L>1?0:-1,1,7);
   if(L>2){for(const x of [-6,2]){walls(x,1,x+4,6,H+1,5);bx(x+1,H+2,6,x+3,H+5,6,S.G,1);for(let k=0;k<4;k++)bx(x-1+k,H+6+k,0,x+5-k,H+6+k,7,k===3?S.T[0]:S.R);}for(let k=0;k<4;k++)lamp(-7+k*5,8,8);bx(-10,12,8,8,12,8,S.B);for(const x of [-10,8])bx(x,1,8,x,12,8,S.B);crate(9,1,-6,3);barrel(10,1,-1);}
-  sign(L>1?-11:-10,L>1?17:10,L>1?9:8,...PIC.mug);}};
+  sign(L>1?-11:-10,L>1?17:10,L>1?9:8,...PIC.mug);},
+ // person 8 (owner: old bell ringer, a small tower with a bell): stands in the middle of the lane, so it is narrow
+ bell(K,L){const {bx,walls,roof,door,win,winX,p,S,stone,lamp,V,put,P,A,flag}=K,E=L>1?5:4;bx(-6,0,-6,6,0,6,stone);bx(-6,1,-6,6,1,6,(x,y,z)=>Math.abs(x)<6&&Math.abs(z)<6?undefined:(x+z+40)%3?undefined:S.S[2]);
+  let y=1;if(L>1){walls(-5,-5,5,5,1,L>2?12:9);door(-2,1,5,4,8);winX(-5,5,-1,2,3,-1);winX(5,5,-1,2,3,1);y=L>2?14:11;bx(-6,y-1,-6,6,y-1,6,S.B);}if(L>2){walls(-4,-4,4,4,14,10);win(-1,18,4,3,4);winX(-4,18,-1,3,4,-1);winX(4,18,-1,3,4,1);y=25;bx(-6,y-1,-6,6,y-1,6,S.T);}
+  const H=L===2?16:L>2?13:15,T=y+H,W=L>2?5:E;for(const x of [-W,W-1])for(const z of [-W,W-1])bx(x,y,z,x+1,T,z+1,(a,b,c)=>b===T||b===y?S.T[0]:S.B[(a+b+c+40)%5===0?1:0]);for(const q of [-W,W]){bx(-W,T-1,q,W,T,q,S.B);bx(q,T-1,-W,q,T,W,S.B);if(L>1)for(let e=-W;e<=W;e++){p(e,y+3,q,S.T[1]);p(q,y+3,e,S.T[1]);if(e%2)bx(e,y,q,e,y+2,q,S.B),bx(q,y,e,q,y+2,e,S.B);}}
+  for(let k=0;k<4;k++)for(const s of [-1,1]){p(s*(W-1-k),T-2-(3-k),-W,S.B[1]);p(s*(W-1-k),T-2-(3-k),W,S.B[1]);}bx(-W,T-1,0,W,T-1,0,S.B[1]);
+  const t=roof(-W,-W,W,W,T+1,L>2?{r:S.r==='dome'?'dome':'spire',h:11}:{r:S.r==='dome'||S.r==='spire'?'low':S.r,sl:.75});
+  // the bell: small and cracked at first, then a great one that shines
+  {const M=[0,.72,.95,1.12][L],h=Math.round(9*M),q=V(-7,-h-3,-7,7,2,7);for(let b=-h;b<=0;b++){const u=-b/h,w=(u>.93?5.2:u<.2?1.6:2.2+u*2.4)*M;for(let a=-7;a<=7;a++)for(let c=-7;c<=7;c++){const d=Math.hypot(a,c);if(d<=w&&(d>w-1.5||b>-3)){if(L===1&&a===1&&c>0&&b<-h+4)continue;put(q,a,b,c,b===-h?'#7a5618':b===-h+3||b===-2?'#7a5618':d>w-1.5&&a<0?'#f6dc8c':L===1?'#ab7c26':'#d6a53c',L>2&&(b===-h+3)?1:0);}}}for(let b=0;b<2;b++)put(q,0,b,0,'#3a3544');for(let b=-h-2;b<-h+3;b++)put(q,0,b,0,b<-h?'#837c90':'#544e60');P.push(A.part('sg9',q,[0,0,0],-1,{noise:.03,at:[0,T-(L>2?1:4),0]}));if(L<3)bx(0,T-3,0,0,T-2,0,'#3a3544');}
+  if(L>1){for(const x of [-6,6])lamp(x,L>2?16:12,6);for(let k=0;k<(L>2?18:9);k++)p(3,y+2-k,3,k%2?'#c8b890':'#a89868');}if(L>2){bx(0,Math.min(47,t),0,0,Math.min(48,t+3),0,S.T);}else p(0,t+1,0,S.T[0],1);}};
 // ---------- weather of the world, ruins ----------
 function weather(K,o={}){const {v,p,at,S,R,st}=K,top=[];for(let x=R[0];x<=R[3];x++)for(let z=R[2];z<=R[5];z++)for(let y=R[4]-1;y>0;y--)if(at(x,y,z)&&!at(x,y+1,z)){let open=1;for(let q=y+2;q<=Math.min(R[4],y+16);q++)if(at(x,q,z)){open=0;break;}if(open)top.push([x,y,z]);}
  const base=[];for(let x=R[0]+1;x<R[3];x++)for(let z=R[2]+1;z<R[5];z++)if(!at(x,1,z)&&!at(x,2,z)&&(at(x+1,2,z)||at(x-1,2,z)||at(x,2,z+1)||at(x,2,z-1)))base.push([x,z]);
@@ -159,7 +168,9 @@ function ruin(K,site){const {v,at,S,R,p,put,bx,P,stone}=K;P.length=0;const n=(x,
  beam([-10*w,11*w,-6*w],[4*w,1,3*w]);beam([10*w,1,-5*w],[2*w,8*w,-8*w]);beam([-3*w,1,7*w],[9*w,2,5*w]);
  for(const [x,z,r] of [[8*w,-3*w,4],[-4*w,1,3.4],[3*w,7*w,2.6],[11*w,5*w,2.4]])for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const h=(r-Math.hypot(a,b))*.95+hx(x+a,z+b)%2;for(let y=1;y<=h;y++)p(x+a,y,z+b,hx((x+a)>>1,y>>1,(z+b)>>1)%5===0?S.R[0]:hx((x+a)>>1,y>>1,(z+b)>>1)%4===0?S.B[0]:stone);}
  for(let x=R[0]+1;x<R[3];x++)for(let z=R[2]+1;z<R[5];z++)if(hx(x,z,9)%19===0&&at(x,0,z)&&!at(x,1,z)){const h=1+hx(x,z)%3;for(let y=1;y<=h;y++)p(x,y,z,S.f,K.st==='ember'||K.st==='mine'?1:0);}
- for(let x=R[0]+1;x<R[3];x++)for(let z=R[2]+1;z<R[5];z++)for(let y=12;y>2;y--)if(at(x,y,z)&&!at(x,y+1,z)&&hx(x,z,11)%6===0){p(x,y+1,z,S.f);break;}}
+ for(let x=R[0]+1;x<R[3];x++)for(let z=R[2]+1;z<R[5];z++)for(let y=12;y>2;y--)if(at(x,y,z)&&!at(x,y+1,z)&&hx(x,z,11)%6===0){p(x,y+1,z,S.f);break;}
+ // whatever hangs in the air falls down
+ const W=v.w,WH=v.w*v.h,ok=new Uint8Array(v.a.length),Q=[];for(let i=0;i<v.a.length;i++)if(v.a[i]&&Math.floor(i/W)%v.h<=1-v.y0){ok[i]=1;Q.push(i);}for(let q=0;q<Q.length;q++){const i=Q[q],x=i%W,y=Math.floor(i/W)%v.h,z=Math.floor(i/WH);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let c=-1;c<2;c++){if(x+a<0||x+a>=W||y+b<0||y+b>=v.h||z+c<0||z+c>=v.d)continue;const j=i+a+b*W+c*WH;if(v.a[j]&&!ok[j]){ok[j]=1;Q.push(j);}}}for(let i=0;i<v.a.length;i++)if(!ok[i])v.a[i]=0;}
 // ---------- a building as parts: four slices of the walls (they drop into place one after the other when it is built), and everything that moves ----------
 function make(A,site,st,l){const K=kit(A,st,site),{v,V,P,R}=K;PLAN[site](K,Math.max(1,l));if(!l)ruin(K,site);weather(K);const out=[];let hi=0;for(let i=0;i<v.a.length;i++)if(v.a[i])hi=Math.max(hi,Math.floor(i/v.w)%v.h);const n=l?4:1;
  for(let k=0;k<n;k++){const y0=Math.floor(hi*k/n)+(k?1:0),y1=Math.floor(hi*(k+1)/n),q=V(R[0],y0,R[2],R[3],y1,R[5]);for(let z=0;z<v.d;z++)for(let y=y0;y<=y1;y++)for(let x=0;x<v.w;x++)q.a[x+(y-y0)*v.w+z*v.w*q.h]=v.a[x+y*v.w+z*v.w*v.h];out.push(A.part('a'+k,q,[0,0,0],-1,{noise:.06}));}
@@ -176,5 +187,5 @@ window.VIL_POSE=(I,S,t,a,m)=>{const g=I.grow!=null?I.grow:a==='Build'?(t%4)/2.2:
   else if(w==='nt'){const k=+n[2],u=(T*.32+k/3)%1;S(n,[0,sn(T+k)*.4,sn(T*2+k)*.2],[p[0]+sn(T*1.3+k*2)*3,p[1]+u*20,p[2]+4],u>.92?OF:null);}
   else S(n,[0,0,0],p);});return true;};
 // the viewer shows every building in all its levels, and the weapon forge in the style of every world. The game builds only what stands in the village (VL.models)
-window.villageG=function*(A){for(const s of SITES)for(const l of [0,1,2,3]){A.reg('vl_'+s+'_'+l,make(A,s,'meadow',l));yield;}for(const st of Object.keys(ST))if(st!=='meadow'){for(const s of ['forge','shop']){A.reg('vl_'+s+'_3_'+st,make(A,s,st,3));yield;}}};
+window.villageG=function*(A){for(const s of SITES)for(const l of [0,1,2,3]){A.reg('vl_'+s+'_'+l,make(A,s,'meadow',l));yield;}for(const st of Object.keys(ST))if(st!=='meadow'){for(const s of ['forge','shop',...(st==='haunt'?['bell']:[])]){A.reg('vl_'+s+'_3_'+st,make(A,s,st,3));yield;}}};
 })();
