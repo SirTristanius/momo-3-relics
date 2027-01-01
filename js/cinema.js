@@ -154,20 +154,20 @@ window.cinemaG=function*(A){const k=GKIT(A),{V,put,raw,lit,box,el,horn,seg,crop,
 /* ---------- poses ---------- */
 /* His cloak in the hurricane (owner: "Make the cloak move more naturally, as if he is in a hurricane"): real cloth. Every strip is a row of points with weight, tied to its neighbours; a storm with gusts and whirls that travel along the cloth
    pushes against the side of it that faces the wind. Never again one stiff piece per strip that only swings. */
-const CLW=[.8,.3,-.56];// main direction of the storm: to his left (drawing), backwards, a little up
+const CLW=[.74,.1,-.66];// main direction of the storm: to his left (drawing), backwards, a little up
 const CLOTH=(I,S,g,t,out,jo)=>{const H=1/60,hyp=Math.hypot;let C=I.clo;
  const anch=()=>[Array.from({length:NC},(_,i)=>{const x=(i-(NC-1)/2)*6.8;return g.w('bd',[x,91-Math.abs(x)*.06,-14+Math.abs(x)*.12]);}),Array.from({length:7},(_,i)=>{const a=(i-3)*.42;return g.w('bd',[sn(a)*14,46,cs(a)*7]);})];
  const A=anch(),mid=g.w('bd',[0,68,0]),sp0=.5+.5*sn(t*.9);
  if(!C||t<C.t-1e-4||t-C.t>.6){C=I.clo={t:t-2.4,A,G:[[NC,8,CAPE,1],[7,4,SKIRT,1.35]].map(([n,K,Ls],q)=>({n,K,Ls,p:Array.from({length:n},(_,i)=>Array.from({length:K+1},(_,j)=>{const u=j/K,f=q?0:(i-(n-1)/2)*7*u;return [A[q][i][0]+f+u*20,A[q][i][1]-Ls[i]*u*.8,A[q][i][2]-u*30];}))}))};for(const G of C.G){G.o=G.p.map(r=>r.map(v=>[...v]));G.sp=Array.from({length:G.K+1},(_,j)=>G.n===NC?6.8+j/G.K*7.4:5.8+j/G.K*2.6);}}
  const N=Math.min(160,Math.floor((t-C.t)/H+1e-6)),A0=C.A;for(let st=1;st<=N;st++){const T=C.t+H,w=st/N;C.t=T;
   // gusts: the storm breathes in long waves, every few seconds it hits with full force, and its direction swings round
-  const gu=.62+.3*sn(T*1.13)+.22*sn(T*2.37+1)+.16*sn(T*4.1+2.2),hit=Math.pow(Math.max(0,sn(T*.83+.6)),6)*.75,U=(330+out*120)*Math.max(.3,gu+hit),sw=sn(T*.47)*.55+sn(T*1.3+1)*.22,wx=CLW[0]*cs(sw)-CLW[2]*sn(sw),wz=CLW[0]*sn(sw)+CLW[2]*cs(sw),wy=CLW[1]+.24*sn(T*1.7)+.12*sn(T*3.1+.8);
+  const gu=.86+.13*sn(T*.7)+.07*sn(T*1.5+1),hit=Math.pow(Math.max(0,sn(T*.5+.6)),4)*.22,U=(200+out*70)*(gu+hit),sw=sn(T*.33)*.2+sn(T*.8+1)*.07,wx=CLW[0]*cs(sw)-CLW[2]*sn(sw),wz=CLW[0]*sn(sw)+CLW[2]*cs(sw),wy=CLW[1]+.06*sn(T*.9);
   C.G.forEach((G,gi)=>{const {n,K,p,o,Ls}=G;
-   const q0=gi?.42:1;for(let i=0;i<n;i++){/* the strips spread like a torn flag: the one nearest to the storm flies lowest */const fan=gi?0:(i/(n-1)-.5)*.95;const a0=A0[gi][i],a1=A[gi][i];p[i][0]=[0,1,2].map(q=>a0[q]+(a1[q]-a0[q])*w);
+   const q0=gi?.42:1;for(let i=0;i<n;i++){/* the strips spread like a torn flag: the one nearest to the storm flies lowest */const fan=gi?0:(i/(n-1)-.5)*.7;const a0=A0[gi][i],a1=A[gi][i];p[i][0]=[0,1,2].map(q=>a0[q]+(a1[q]-a0[q])*w);
     for(let j=1;j<=K;j++){const P=p[i][j],O=o[i][j],l=p[Math.max(0,i-1)][j],r=p[Math.min(n-1,i+1)][j],u=p[i][j-1],ex=r[0]-l[0],ey=r[1]-l[1],ez0=r[2]-l[2],fx=u[0]-P[0],fy=u[1]-P[1],fz=u[2]-P[2];let nx=ey*fz-ez0*fy,ny=ez0*fx-ex*fz,nz=ex*fy-ey*fx;const nl=hyp(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
      // whirls that are carried along by the wind: they make the waves that run down the cloth
-     const s0=P[0]*wx+P[1]*wy+P[2]*wz,ph=s0*.075-T*12,f1=sn(ph+i*.55)*.95+sn(ph*1.8+i*1.2+1.7)*.5+sn(T*13+i*2.3+j)*.12,vx=(P[0]-O[0])/H,vy=(P[1]-O[1])/H,vz=(P[2]-O[2])/H,rx=U*(wx-wz*f1*.8)-vx,ry=U*(wy+fan+f1*.55)-vy,rz=U*(wz+wx*f1*.8)-vz,d=(rx*nx+ry*ny+rz*nz)*3.1*q0,e=.55*q0;
-     const ax=d*nx+rx*e,ay=d*ny+ry*e-170,az=d*nz+rz*e,m=.992;const X=P[0]+(P[0]-O[0])*m+ax*H*H,Y=P[1]+(P[1]-O[1])*m+ay*H*H,Z=P[2]+(P[2]-O[2])*m+az*H*H;o[i][j]=P;p[i][j]=[X,Y,Z];}}
+     const s0=P[0]*wx+P[1]*wy+P[2]*wz,ph=s0*.06-T*5.2,f1=sn(ph+i*.35)*.46+sn(ph*1.7+i*.7+1.7)*.16,vx=(P[0]-O[0])/H,vy=(P[1]-O[1])/H,vz=(P[2]-O[2])/H,rx=U*(wx-wz*f1*.8)-vx,ry=U*(wy+fan+f1*.55)-vy,rz=U*(wz+wx*f1*.8)-vz,d=(rx*nx+ry*ny+rz*nz)*3.1*q0,e=.55*q0;
+     const ax=d*nx+rx*e,ay=d*ny+ry*e-170,az=d*nz+rz*e,m=.984;const X=P[0]+(P[0]-O[0])*m+ax*H*H,Y=P[1]+(P[1]-O[1])*m+ay*H*H,Z=P[2]+(P[2]-O[2])*m+az*H*H;o[i][j]=P;p[i][j]=[X,Y,Z];}}
    for(let it=0;it<7;it++){
     // neighbours hold each other (they may close up, never drift apart), stronger at the shoulders than at the torn ends
     for(let j=1;j<=K;j++)for(let i=0;i<n-1;i++){const a=p[i][j],b=p[i+1][j],d=hyp(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,mx=G.sp[j]*(1.1+j/K*j/K*1.1),mn=G.sp[j]*(gi?.62:.9),c=d>mx?(d-mx)/d:d<mn?(d-mn)/d:0;if(c){const f=c*.5*(1-j/K*.7);for(let q=0;q<3;q++){const D=(b[q]-a[q])*f;a[q]+=D;b[q]-=D;}}}
