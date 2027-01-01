@@ -14,7 +14,8 @@ const ST={
  dunes:{w:'block',W:['#e4c284','#dab676','#ecce94'],B:['#a8743c','#946230'],S:['#c89a5c','#bc8e50','#d4a86a'],R:['#2aa0a0','#208c90','#38b4b0'],r:'dome',T:['#ffd34e','#e8b02c'],G:'#ffd880',C:['#d84a3a','#fff0d0'],d:'#8a5426',f:'#5a9a3a'},
  frost:{w:'log',W:['#8a5e3a','#7a5030','#986a44'],B:['#5a3a24','#4c301c'],S:['#7a8498','#6c768a','#8892a6'],R:['#3a5a88','#304e7a','#466898'],r:'steep',T:['#e8f4ff','#c0dcf4'],G:'#ffd078',C:['#c83c3c','#f4f8ff'],d:'#5a3a24',f:'#2e5a46'},
  ember:{w:'iron',W:['#38333e','#2e2934','#443e4a'],B:['#1e1b22','#26222b'],S:['#4a4450','#403a46','#565060'],R:['#8a3e26','#76321e','#9c4c30'],r:'horn',T:['#d6a53c','#ab7c26'],G:'#ff9a2a',C:['#b8301e','#d6a53c'],d:'#241f28',f:'#ff7a22'},
- haunt:{w:'timber',W:['#8a7c94','#7c6e88','#988aa2'],B:['#3e303c','#32262f'],S:['#625c72','#565066','#706a80'],R:['#4e3a72','#433162','#5a4482'],r:'steep',T:['#d6a53c','#ab7c26'],G:'#ffb347',C:['#6a3ab0','#e8dcc8'],d:'#2e222c',f:'#7a5ab0'}};
+ haunt:{w:'timber',W:['#8a7c94','#7c6e88','#988aa2'],B:['#3e303c','#32262f'],S:['#625c72','#565066','#706a80'],R:['#4e3a72','#433162','#5a4482'],r:'steep',T:['#d6a53c','#ab7c26'],G:'#ffb347',C:['#6a3ab0','#e8dcc8'],d:'#2e222c',f:'#7a5ab0'},
+ sky:{w:'timber',W:['#f8f0da','#efe4c8','#fffaf0'],B:['#7e5432','#6b4c3a'],S:['#c2bcc8','#b2abb8','#dcd8de'],R:['#3e7cb0','#2e6090','#5a9ccc'],r:'gable',T:['#ecc054','#d09c38'],G:'#ffd27a',C:['#c0404a','#f8f0da'],d:'#624026',f:'#5cac40'}};
 const NM={ruin:'ruin',1:'level 1',2:'level 2',3:'level 3'},TITLE={forge:'Weapon forge',shop:'Trading post',board:'Ranger lodge',mason:'Mason\'s house',herbs:'Herb house',music:'Music hall',inn:'The inn',bell:'Bell tower'};
 const SITES=['forge','shop','board','mason','herbs','music','inn','bell'],BIG=new Set(['forge','shop','board']);
 // ---------- tools ----------

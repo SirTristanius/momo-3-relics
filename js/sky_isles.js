@@ -159,6 +159,7 @@ window.skyIslesG=function*(A){const k=GKIT(A),{V,raw,crop}=k,B0=[...k.B];
   p.push(lamp('l0',28,8,19,'b'),lamp('l1',57,8,19,'b'),vine('v0',-38,14,20,'b'),vine('v1',10,-36,24,'b'),vine('v2',-20,33,17,'b'),vine('v3',34,-22,15,'b'),puff('c0',-34,-54,6,16),puff('c1',28,-62,-8,20),puff('c2',0,-70,18,13));
   for(let i=0;i<3;i++){const u=V(-5,-5,-5,5,5,5);el(u,0,0,0,2.4+i,2+i*.8,2.4+i,i?'#d8dce8':'#b8bccc');p.push(shift('sm'+i,-20,35,-18,'b',u,1));}
   k.mk0('sk_sail','Sailors\' isle · comes home',118,p,'One of the four lost islands. Free it and it flies back to the village, docks with its jetty and its people move in again',[[-10,8,2,'#ffd27a',46,0],[...L1,'#ffc860',34,0],[...L2,'#4ad8ff',32,0],[24,18,-6,'#ffd27a',28,0],[57,2,19,'#ffc860',26,0]],['Fly','Dock']);}yield;
+ if(window.skyWorldG)yield*window.skyWorldG({k,put,el,box,seg,cyl,lit,room,D,ISLE,MEAD,LIFE,column,ivy,crate,lamp,shift,vine,tree2,TREE,puff,HT,M,crop,raw});
  k.B=B0;
 };
 const y0t=w=>Math.abs(Math.atan2(sn(w-PI/2),cs(w-PI/2)))>.45;
@@ -175,13 +176,13 @@ window.CINE_POSE=(I,S,t,a,m)=>{if(!ID.has(m.id))return old?old(I,S,t,a,m):false;
   for(let i=0;i<3;i++){const w=t*(.42+i*.05)+i*2.1,r=50+i*7,fl=sn(t*9+i*2)*(sn(t*.8+i)>-.2?.75:.12);S('u'+i,[0,-w+PI,.3],[cs(w)*r,26+i*8+sn(w*2)*5,sn(w)*r]);S('u'+i+'R',[0,0,fl]);S('u'+i+'L',[0,0,-fl]);}return true;}
  if(m.id==='sk_tip'){// the ball is a real weight: it rolls where it is steep, and the island follows it slowly
   let Q=I.Q;if(!Q||t<Q.t||t-Q.t>1)Q=I.Q={t:t-.001,x:-20,v:0,a:.1,w:0,r:0};while(Q.t<t-1e-4){const d=Math.min(1/60,t-Q.t);Q.t+=d;/* somebody walks from end to end */const who=I.ig?(I.load||0):sn(Q.t*.55)*46,M0=(Q.x*1+who*1.7)*.0042;Q.w+=((cl(M0,-.3,.3)-Q.a)*2.2-Q.w*1.5)*d;Q.a+=Q.w*d;Q.v+=(sn(Q.a)*95-Q.v*.7)*d;Q.x+=Q.v*d;if(Math.abs(Q.x)>38){Q.x=Math.sign(Q.x)*38;if(Math.abs(Q.v)>8)Q.w+=Math.sign(Q.v)*.05;Q.v*=-.28;}}
-  const lz=-Q.a;S('b',[sn(t*.7)*.012,0,lz],[0,I.ig?0:sn(t*.6)*1.6,0]);S('ba',[0,0,-Q.x/7.6],[Q.x,0,0]);hang(sn(t*.7)*.012,lz-Q.w*.35);clouds(9);return true;}
+  if(I.qa!=null){Q.a=I.qa;Q.x=I.qx;}const lz=-Q.a;S('b',[sn(t*.7)*.012,0,lz],[0,I.ig?0:sn(t*.6)*1.6,0]);S('ba',[0,0,-Q.x/7.6],[Q.x,0,0]);hang(sn(t*.7)*.012,lz-Q.w*.35);clouds(9);return true;}
  if(m.id==='sk_break'){const T=I.bk??(a==='Break'?t%13:-1),ord=[6,3,0,1,7,2,5,4];
-  for(let i=0;i<NB;i++){const k=ord.indexOf(i),t0=1+k*.85,h=T-t0,bob=sn(t*.8+i*1.3)*.5;let r=[0,0,0],p=[0,bob,0],s=ON,sp=OF,ps=[0,0,0];
+  for(let i=0;i<NB;i++){const k=ord.indexOf(i),t0=1+k*.85,h=I.pt?I.pt[i]:T-t0,bob=sn(t*.8+i*1.3)*.5;let r=[0,0,0],p=[0,bob,0],s=ON,sp=OF,ps=[0,0,0];
    if(h>-.9&&h<0){const q=(h+.9)/.9;r=[sn(t*41+i)*.022*q,0,sn(t*37+i*2)*.026*q];p=[sn(t*53)*.5*q,bob-q*1.2,0];}
    if(h>=0){const d=i%2?1:-1,f=Math.max(0,h-.12);p=[PC[i][0]*.10*f,bob-1.2-62*f*f,PC[i][1]*.10*f];r=[PC[i][1]*.012*f*f,0,-PC[i][0]*.014*f*f+d*.06*f];if(h>2.2)s=OF;if(h<1.1){sp=[1+h*.5,1+h*.5,1+h*.5];ps=[0,10*h-38*h*h,0];}}
    if(T>10.4){/* the viewer puts it together again: the pieces float back up from below */const q=ez((T-10.4-k*.12)/1.5);s=q>0?ON:OF;p=[0,-90*(1-q)+bob,0];r=[0,(1-q)*.6,0];sp=OF;}
-   S('b'+i,r,p,s);S('s'+i,NO,ps,sp);}
+   if(I.pb&&I.pb[i]!=null){const q=ez(I.pb[i]);p=[0,-90*(1-q),0];r=NO;s=ON;sp=OF;}S('b'+i,r,p,s);S('s'+i,NO,ps,sp);}
   S('fl',[0,sn(t*3)*.35,sn(t*2)*.08]);S('l0',[sn(t*1.9)*.08,0,sn(t*1.6)*.1]);clouds(9);return true;}
  if(m.id==='sk_sail'){const T=a==='Dock'?t%9:-1,u=T<0?1:cl(T/5),e=1-Math.pow(1-u,3),hit=T>4.1?Math.exp(-(T-4.1)*1.5)*sn((T-4.1)*5):0,lx=I.tx??sn(t*.5)*.025,lz=I.tz??(sn(t*.4)*.035-(T<0?0:(1-e)*.1)+hit*.05);
   S('b',[lx,0,lz],[T<0?0:-95*(1-e)+hit*2.4,(I.ig?0:sn(t*.6)*2.4)+(T<0?0:26*(1-e)),0]);S('mi',[0,0,t*1.15]);for(let i=0;i<4;i++)S('f'+i,[0,sn(t*5.2-i*1.1)*(.16+i*.07),0]);hang(lx,lz);clouds(T>=0&&T<4?34:13);

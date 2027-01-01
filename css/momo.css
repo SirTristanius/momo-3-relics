@@ -411,6 +411,7 @@ html[data-app=game]{touch-action:pan-x pan-y}
 /* the square round the hero */
 
 /* Haunted Grove: violet dusk in the living world, cold green night in the ghost world */
+.stage.sky{background:linear-gradient(#3f8fe0,#8cc8f6 46%,#dff0ff 78%,#f6e6ee)}
 .stage.grove{background:linear-gradient(#1d1430,#4c3270 45%,#a06a9a 74%,#5a3f6a)}
 .stage.grove.ghost{background:linear-gradient(#04141c,#0c3f48 45%,#3a9a94 74%,#0f4a50)}
 .fogw{color:#c890ff}.fogw .cbar b{background:linear-gradient(90deg,#6a3ab0,#d8b0ff)}
