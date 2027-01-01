@@ -1,0 +1,1 @@
+SET_G=__vox.G;newGame('momo',0);ov(null);(()=>{const G=__vox.G,p=G.p;__vox.SAVE().hero='momo';if(G.state==='choose'){chooseGo();}G.state='play';for(const e of G.en){e.dead=true;}const ins=G.en.map(e=>e.I);G.insts=G.insts.filter(I=>!ins.includes(I));G.en=[];p.x=32*6;p.z=80*6;p.y=groundAt(p.x,p.z,300);while(G.tut.step<7)tutNext();})()
