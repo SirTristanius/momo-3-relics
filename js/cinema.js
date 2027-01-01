@@ -6,7 +6,7 @@
    Part 1 models (both pages) · part 2 poses · part 3 window.CINEMA(api): film, doom, shots (game only; momo.js hands in what it needs). */
 (()=>{
 const PI=Math.PI,sn=Math.sin,cs=Math.cos,R=Math.round,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),ez=x=>{x=cl(x);return x*x*(3-2*x);},e5=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10);},NO=[0,0,0],ON=[1,1,1],OF=[.001,.001,.001],hx=(a,b=0,c=0)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483647);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;},rn=(a,b=0,c=0)=>hx(a,b,c)%9973/9973;
-const NS=14,NC=9,mixq=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);// stones of the ring, strips of the cape
+const NS=14,NC=9,CAPE=[18,2,24,10,30,8,22,0,16].map(v=>v+94),SKIRT=[48,40,56,44,58,42,50],mixq=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);// stones of the ring, strips of the cape
 window.cinemaG=function*(A){const k=GKIT(A),{V,put,raw,lit,box,el,horn,seg,crop,D,T,P,PAL,mk}=k,B0=[...k.B];
  /* ===== THE LAST ENEMY: an empty suit of armour as big as a mountain (second look, Jan 1: "More detail, more wrath").
     His answers: the helmet tears open into a roaring mouth, burning eyes, glowing rage cracks, PURPLE flames · forged layers, battle damage, a forge working inside his chest · four better weapons · slow and crushing.
@@ -105,10 +105,10 @@ window.cinemaG=function*(A){const k=GKIT(A),{V,put,raw,lit,box,el,horn,seg,crop,
    // open hand: three plates per finger, long claws
    ...T('ho',[58,20,12],'*af',t=>{el(t,58,14,13,7,6.4,5.4,'I');el(t,58,17,16,5.4,3,3,'I');el(t,58,17,18.4,2.4,2,1.2,VF);for(const [x,z,d] of [[-6,2,-5.4],[-2,4,-1.8],[2.4,4,2],[6.4,2,5.6]]){const A=[58+x,12,13+z],B=[58+x+d*.8,4,18+z],C=[58+x+d*1.2,-3,19+z],E=[58+x+d*1.3,-11,15+z];el(t,...A,2.8,2.8,2.8,DK[4]);lam(t,A,B,2,1.8,2,1,2);el(t,...B,2.1,2.1,2.1,DK[3]);lam(t,B,C,1.6,1.4,2,.9,0);horn(t,C,[C[0],C[1]-4,C[2]],E,1.7,.5,(a,b,c,q)=>q>.35?'#aaa3b8':'I');}lam(t,[51,16,13],[45,10,18],2.2,1.8,2,1,0);horn(t,[45,10,18],[43,5,20],[45,1,19],1.8,.5,(a,b,c,q)=>q>.35?'#aaa3b8':'I');},{crumb:6}),
    ...T('hc',[58,20,12],'*af',t=>{el(t,58,12,14,8,7.4,8,'I');for(let i=-1;i<=2;i++){const x=56.4+i*3.6;seg(t,[x,15,20],[x,8,21],2.2,2.2,'I');el(t,x,15.5,21,2.3,2,2.3,DK[4]);horn(t,[x,15,22],[x,16,25],[x,15,28],1.6,.5,DK[4]);}lam(t,[50,14,15],[54,7,21],2.4,2,2,1,0);for(let i=0;i<26;i++){const w=i*2.4;put(t,58+cs(w)*8,7+i*.4,14+sn(w)*8,i%3?'#7c26d8':'#c88cff',1);}},{crumb:6}));
-  // cape: nine long torn strips; the edges smoulder in violet. He has no legs
-  ROOM(84,-20,98,34);
-  for(let i=0;i<NC;i++){const x0=(i-(NC-1)/2)*9.4,w=6.4;parts.push(D('c'+i,[x0*.72,90,-13],'bd',t=>{const L=78+[18,2,24,10,30,8,22,0,16][i];for(let y=0;y<L;y++){const u=y/L,xx=x0*(.72+u*.75),ww=w*(1+u*.35)*(u>.72?1-(u-.72)*2.6:1);for(let x=-ww;x<=ww;x+=.8){const q=rn(R(x*2)+i*31,y>>2,7),th=(u-.35)*.75;if(u>.35&&q<th)continue;const e=u>.5&&q<th+.07,hem=Math.abs(x)>ww-1.6,sg=u<.5&&y%16>4&&y%16<11&&Math.abs(Math.abs(x)-(y%16-7)*.5)<.8;put(t,xx+x,90-y,-13-u*12-Math.abs(x)*.14-sn(x*1.1)*.9,e?(q*991%1<.3?VF:VD):hem?DK[3]:y<4?GO:sg&&i%4===0?PAL.A[1]:(R(x)+i)%4===0?DK[0]:DK[1]);}}if(i%2===0)el(t,x0*.72,90,-13,2.4,2.4,2.4,GO);},{crumb:14}));}
-  for(let i=0;i<7;i++){const a=(i-3)*.42,x=sn(a)*14,z=cs(a)*7;parts.push(D('t'+i,[x,46,z],'bd',t=>{const L=36+hx(i,9)%22;for(let y=0;y<L;y++){const u=y/L,ww=4.8*(1-u*.72);for(let q=-ww;q<=ww;q+=.8){const g=rn(R(q*2)+i*9,y>>2,3),th=(u-.5)*.7;if(u>.5&&g<th)continue;put(t,x*(1+u*.5)+q,46-y,z+u*3+(y%7<2?.9:0),u>.5&&g<th+.06?VD:y%7===0&&u<.6?(i%2?DK[4]:GO):(R(q)+i)%3===0?DK[0]:DK[1]);}}},{crumb:10}));}
+  // cape: nine long torn strips of cloth in eight pieces each, and the torn skirt (seven strips, four pieces). He has no legs. Every strip is drawn hanging straight down from 0; CLOTH below moves them
+  const strip=(n,K,L,f,crumb)=>{const v=V(-13,-128,-4,13,3,4);f(v);k.tidy(v,crumb);lit(v);const q=L/K;for(let j=0;j<K;j++){const hi=j?Math.round(-j*q)+1:3,lo=j===K-1?-128:Math.round(-(j+1)*q)-1,o=V(-13,lo,-4,13,hi,4);for(let z=-4;z<=4;z++)for(let y=lo;y<=hi;y++)for(let x=-13;x<=13;x++)o.a[(x+13)+(y-lo)*o.w+(z+4)*o.w*o.h]=raw(v,x,y,z);parts.push(P(n+'_'+j,crop(o),[0,-j*q,0],-1));}};
+  for(let i=0;i<NC;i++)strip('c'+i,8,CAPE[i],t=>{const L=CAPE[i],w=6.4;for(let y=0;y<L;y++){const u=y/L,ww=w*(1+u*.35)*(u>.72?1-(u-.72)*2.2:1);for(let x=-ww;x<=ww;x+=.8){const q=rn(R(x*2)+i*31,y>>2,7),th=(u-.4)*.7;if(u>.4&&q<th)continue;const e=u>.5&&q<th+.07,hem=Math.abs(x)>ww-1.6,sg=u<.5&&y%16>4&&y%16<11&&Math.abs(Math.abs(x)-(y%16-7)*.5)<.8;put(t,x,-y,-sn(x*1.1)*.9,e?(q*991%1<.3?VF:VD):hem?DK[3]:y<4?GO:sg&&i%4===0?PAL.A[1]:(R(x)+i)%4===0?DK[0]:DK[1]);}}if(i%2===0)el(t,0,0,0,2.4,2.4,2.4,GO);},14);
+  for(let i=0;i<7;i++)strip('t'+i,4,SKIRT[i],t=>{const L=SKIRT[i];for(let y=0;y<L;y++){const u=y/L,ww=4.8*(1-u*.66);for(let q=-ww;q<=ww;q+=.8){const g=rn(R(q*2)+i*9,y>>2,3),th=(u-.5)*.7;if(u>.5&&g<th)continue;put(t,q,-y,y%7<2?.9:0,u>.5&&g<th+.06?VD:y%7===0&&u<.6?(i%2?DK[4]:GO):(R(q)+i)%3===0?DK[0]:DK[1]);}}},10);
   // the ring: burning stones, split by violet fire
   ROOM(74,20,166,46);
   const tail=k.fire('zz',6,[[0,2,0,26,3.2,13,.6]],VIO,[0,0,0],-1);
@@ -152,6 +152,34 @@ window.cinemaG=function*(A){const k=GKIT(A),{V,put,raw,lit,box,el,horn,seg,crop,
   mk('c_banner','Torn war banner',46,[D('p',NO,-1,t=>{box(t,0,0,0,44,0,0,'W');el(t,0,45,0,1.6,1.6,1.6,'#d6a53c');box(t,0,14,40,41,0,0,'W');}),...[0,1,2,3].map(i=>D('b'+i,[1+i*3.5,40,0],-1,t=>{for(let y=0;y<24+[0,-5,3,-8][i];y++)for(let x=0;x<4;x++)if(!(y>15&&rn(x+i*4,y>>1)<.35))put(t,1+i*3.5+x,39-y,0,y<2?'#d6a53c':(y>7&&y<14&&i>0&&i<3)?'#ecca62':(x+y)%6===0?'#6a1c2c':'#8a2438');},{crumb:3}))],'of the old heroes',[],['Wind'],'Props');}yield;k.B=B0;
 };
 /* ---------- poses ---------- */
+/* His cloak in the hurricane (owner: "Make the cloak move more naturally, as if he is in a hurricane"): real cloth. Every strip is a row of points with weight, tied to its neighbours; a storm with gusts and whirls that travel along the cloth
+   pushes against the side of it that faces the wind. Never again one stiff piece per strip that only swings. */
+const CLW=[.8,.3,-.56];// main direction of the storm: to his left (drawing), backwards, a little up
+const CLOTH=(I,S,g,t,out,jo)=>{const H=1/60,hyp=Math.hypot;let C=I.clo;
+ const anch=()=>[Array.from({length:NC},(_,i)=>{const x=(i-(NC-1)/2)*6.8;return g.w('bd',[x,91-Math.abs(x)*.06,-14+Math.abs(x)*.12]);}),Array.from({length:7},(_,i)=>{const a=(i-3)*.42;return g.w('bd',[sn(a)*14,46,cs(a)*7]);})];
+ const A=anch(),mid=g.w('bd',[0,68,0]),sp0=.5+.5*sn(t*.9);
+ if(!C||t<C.t-1e-4||t-C.t>.6){C=I.clo={t:t-2.4,A,G:[[NC,8,CAPE,1],[7,4,SKIRT,1.35]].map(([n,K,Ls],q)=>({n,K,Ls,p:Array.from({length:n},(_,i)=>Array.from({length:K+1},(_,j)=>{const u=j/K,f=q?0:(i-(n-1)/2)*7*u;return [A[q][i][0]+f+u*20,A[q][i][1]-Ls[i]*u*.8,A[q][i][2]-u*30];}))}))};for(const G of C.G){G.o=G.p.map(r=>r.map(v=>[...v]));G.sp=Array.from({length:G.K+1},(_,j)=>G.n===NC?6.8+j/G.K*7.4:5.8+j/G.K*2.6);}}
+ const N=Math.min(160,Math.floor((t-C.t)/H+1e-6)),A0=C.A;for(let st=1;st<=N;st++){const T=C.t+H,w=st/N;C.t=T;
+  // gusts: the storm breathes in long waves, every few seconds it hits with full force, and its direction swings round
+  const gu=.62+.3*sn(T*1.13)+.22*sn(T*2.37+1)+.16*sn(T*4.1+2.2),hit=Math.pow(Math.max(0,sn(T*.83+.6)),6)*.75,U=(330+out*120)*Math.max(.3,gu+hit),sw=sn(T*.47)*.55+sn(T*1.3+1)*.22,wx=CLW[0]*cs(sw)-CLW[2]*sn(sw),wz=CLW[0]*sn(sw)+CLW[2]*cs(sw),wy=CLW[1]+.24*sn(T*1.7)+.12*sn(T*3.1+.8);
+  C.G.forEach((G,gi)=>{const {n,K,p,o,Ls}=G;
+   const q0=gi?.42:1;for(let i=0;i<n;i++){/* the strips spread like a torn flag: the one nearest to the storm flies lowest */const fan=gi?0:(i/(n-1)-.5)*.95;const a0=A0[gi][i],a1=A[gi][i];p[i][0]=[0,1,2].map(q=>a0[q]+(a1[q]-a0[q])*w);
+    for(let j=1;j<=K;j++){const P=p[i][j],O=o[i][j],l=p[Math.max(0,i-1)][j],r=p[Math.min(n-1,i+1)][j],u=p[i][j-1],ex=r[0]-l[0],ey=r[1]-l[1],ez0=r[2]-l[2],fx=u[0]-P[0],fy=u[1]-P[1],fz=u[2]-P[2];let nx=ey*fz-ez0*fy,ny=ez0*fx-ex*fz,nz=ex*fy-ey*fx;const nl=hyp(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+     // whirls that are carried along by the wind: they make the waves that run down the cloth
+     const s0=P[0]*wx+P[1]*wy+P[2]*wz,ph=s0*.075-T*12,f1=sn(ph+i*.55)*.95+sn(ph*1.8+i*1.2+1.7)*.5+sn(T*13+i*2.3+j)*.12,vx=(P[0]-O[0])/H,vy=(P[1]-O[1])/H,vz=(P[2]-O[2])/H,rx=U*(wx-wz*f1*.8)-vx,ry=U*(wy+fan+f1*.55)-vy,rz=U*(wz+wx*f1*.8)-vz,d=(rx*nx+ry*ny+rz*nz)*3.1*q0,e=.55*q0;
+     const ax=d*nx+rx*e,ay=d*ny+ry*e-170,az=d*nz+rz*e,m=.992;const X=P[0]+(P[0]-O[0])*m+ax*H*H,Y=P[1]+(P[1]-O[1])*m+ay*H*H,Z=P[2]+(P[2]-O[2])*m+az*H*H;o[i][j]=P;p[i][j]=[X,Y,Z];}}
+   for(let it=0;it<7;it++){
+    // neighbours hold each other (they may close up, never drift apart), stronger at the shoulders than at the torn ends
+    for(let j=1;j<=K;j++)for(let i=0;i<n-1;i++){const a=p[i][j],b=p[i+1][j],d=hyp(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,mx=G.sp[j]*(1.1+j/K*j/K*1.1),mn=G.sp[j]*(gi?.62:.9),c=d>mx?(d-mx)/d:d<mn?(d-mn)/d:0;if(c){const f=c*.5*(1-j/K*.7);for(let q=0;q<3;q++){const D=(b[q]-a[q])*f;a[q]+=D;b[q]-=D;}}}
+    for(let i=0;i<n;i++){const L=Ls[i]/K;for(let j=1;j<=K;j++){const a=p[i][j-1],b=p[i][j],d=hyp(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,c=(d-L)/d,fa=j===1?0:.5;for(let q=0;q<3;q++){const D=(b[q]-a[q])*c;a[q]+=D*fa;b[q]-=D*(1-fa);}}
+     // a strip does not fold sharply
+     for(let j=2;j<=K;j++){const a=p[i][j-2],b=p[i][j],d=hyp(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,mn=L*1.62;if(d<mn){const c=(d-mn)/d*.5,fa=j===2?0:.5;for(let q=0;q<3;q++){const D=(b[q]-a[q])*c;a[q]+=D*fa;b[q]-=D*(1-fa);}}}
+     // not through his body, not through the floor
+     if(!gi)for(let j=1;j<=K;j++){const a=p[i][j],X=(a[0]-mid[0])/33,Y=(a[1]-mid[1])/36,Z=(a[2]-mid[2])/21,d=hyp(X,Y,Z);if(d<1){const back=(1-d);a[2]-=back*24;a[0]+=X*back*8;}}
+     if(!I.ig)for(let j=1;j<=K;j++)if(p[i][j][1]<1)p[i][j][1]=1;}}});}
+ if(N>0)C.A=A;
+ // points -> pieces: each piece lies between two points and is turned so that it faces like the cloth does there
+ const {sb,nm,cr,ml,dt,un}=window.GV;C.G.forEach((G,gi)=>{const nn=gi?'t':'c';for(let i=0;i<G.n;i++)for(let j=0;j<G.K;j++){const a=G.p[i][j],b=G.p[i][j+1],y=nm(sb(a,b)),l=Math.max(0,i-1),r=Math.min(G.n-1,i+1),e=sb(G.p[r][j+1],G.p[l][j+1]),f=sb(G.p[r][j],G.p[l][j]);let x=[e[0]+f[0],e[1]+f[1],e[2]+f[2]];x=sb(x,ml(y,dt(x,y)));if(hyp(...x)<.5)x=sb([1,0,0],ml(y,y[0]));x=nm(x);const z=cr(x,y);S(nn+i+'_'+j,un([x[0],y[0],z[0],x[1],y[1],z[1],x[2],y[2],z[2]]),[a[0],a[1]+j*G.Ls[i]/G.K,a[2]]);}});};
 const IDS=new Set(['maker','c_meteor','c_crater','c_fire','c_relic0','c_relic1','c_relic2','c_altar','c_banner']);
 window.CINE_POSE=(I,S,t,a,m)=>{const id=m.id;if(!IDS.has(id))return false;
  const fr=(n,N,s)=>{const f=Math.floor(t*s)%N;for(let i=0;i<N;i++)S(n+i,NO,NO,i===f?ON:OF);};
@@ -186,9 +214,9 @@ window.CINE_POSE=(I,S,t,a,m)=>{const id=m.id;if(!IDS.has(id))return false;
    if(dg){/* one arm reaches far out and strikes the ground, then drags him while the other one lifts */const u=((w0/6+(d<0?.5:0))%1),pl=u<.55,z=pl?44-u/.55*40:4+ez((u-.55)/.45)*40,l=pl?0:sn((u-.55)/.45*PI)*30;q=[44+l*.35,27+l,z];}
    g.rch('au'+s,'af'+s,h,[d*q[0],q[1],q[2]],pole,[d*.9,.1,-.6]);
    const cl0=s==='R'&&fist||cu&&w0>1.2&&w0<6.4;S('ho'+s,[s==='R'?up*.15:.25+br*.05-out*(rr?.5:0),0,0],NO,cl0?OF:ON);S('hc'+s,NO,NO,cl0?ON:OF);S('pa'+s,[0,0,(s==='R'?1:-1)*((s==='R'?up*.35:0)+cr*.4+br*.02+(rr?out*.14:0))]);}
-  for(let i=0;i<NC;i++){const w=sn(t*.9-i*.7)*.07+sn(t*1.7-i*1.3)*.03+out*sn(t*9-i)*.05,f=(i-(NC-1)/2);S('c'+i,[.1+w+up*.16+jo*.05+out*.24-dn*.3+cr*.15,0,f*(.03+out*.05)+w*.6]);}for(let i=0;i<7;i++)S('t'+i,[-.06+sn(t*1.1-i*.9)*.08-dn*.3+out*.1,0,sn(t*.8-i)*.06]);
+  CLOTH(I,S,g,t,out,jo);
   const turn=t*.07+up*.5,big=out*9+up*7+cr*5-inn*7;for(let i=0;i<NS;i++){const w=i/NS*6.283,on=idle||v>.9+i*.16,A=w+turn,r=62+big+sn(t*.7+i*2)*1.6+jo*2,dx=cs(A)*r-cs(w)*62,dy=sn(A)*r-sn(w)*62+y0+up*5-dn*12;S('s'+i,[0,0,turn],[dx,dy,0]);const fl=(Math.floor(t*11)+i*5)%6;/* tail of fire against the turning */for(let f=0;f<6;f++)S('f'+f+'_'+i,[0,0,w+PI],[cs(w)*62,92+sn(w)*62,-30],on&&fl===f?(rage>.5?[1.25,1.35,1.25]:ON):OF);}
-  ['sw','wx','wp','wh'].forEach((n,i)=>{const A=[2.72,2.1,1.04,.42][i]+sn(t*.5+i*1.7)*.04,r=96+big*.9;S(n,[0,sn(t*.4+i)*.25,A-PI/2],[cs(A)*r*1.02,82+sn(A)*r*.66+sn(t*.7+i*2)*3+y0-dn*10,-24]);pic(n+'f',6,11,idle||v>3.1,0,0,i*2);});
+  ['sw','wx','wp','wh'].forEach((n,i)=>{const A=[2.72,2.1,1.04,.42][i]+sn(t*.5+i*1.7)*.04,r=96+big*.9;S(n,[0,sn(t*.4+i)*.25,A-PI/2],[cs(A)*r*1.02,82+sn(A)*r*.66+sn(t*.7+i*2)*3+y0-dn*10,[-24,-24,2,16][i]]);pic(n+'f',6,11,idle||v>3.1,0,0,i*2);});
   const zi=cu&&w0>3.72&&w0<6.6?Math.min(2,Math.floor((w0-3.72)/.1)):-1;for(let i=0;i<3;i++)S('z'+i,NO,NO,i===zi?ON:OF);pic('zf',6,12,zi===2&&w0>3.95&&w0<5.9);return true;}
  return true;};
 
