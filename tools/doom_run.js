@@ -1,0 +1,6 @@
+const V=__vox,G=V.G,out=[];
+for(const h of ['momo','rook','rusty'])for(const mode of ['smart','blind']){newGame(h,0);ov(null);V.SAVE().hero=h;G.hero=h;newGame(h,0);ov(null);const p=G.p;G.state='play';G.en=[];const D=V.CIN.doom;D.start0?0:0;p.x=32*6;p.z=80*6;p.y=groundAt(p.x,p.z,300);while(G.tut.step<7)tutNext();G.tut.dm=1;D.start2();let n=0,t=0,max=0,stuck='';const K=V.KEYS;
+ for(let i=0;i<60*60;i++){K.clear();if(G.state==='doom'){gameStep(1/60);continue;}if(!D.on)break;t+=1/60;n++;if(D.st==='safe')break;K.add('KeyW');const a=D.log.some(q=>q.z>p.z&&q.z-p.z<13&&Math.abs(q.x-p.x)<8);if(a||(mode==='blind'&&n%70<10))K.add('Space');if(mode==='smart'){const q=D.me.find(q=>q.mark&&Math.hypot(q.x-p.x,q.z-p.z-12)<14)||D.fx.find(c=>!c.cold&&c.z>p.z&&c.z-p.z<20&&Math.abs(c.x-p.x)<8);if(q)K.add(q.x>p.x?'KeyA':'KeyD');}
+  if(n%2===0)V.cam&&0;gameStep(1/60);if(n%240===0)stuck+=' '+Math.round(p.z/6)+'/'+Math.round(D.wall/6);}
+ const z0=p.z/6;for(let i=0;i<300;i++){K.clear();gameStep(1/60);}out.push([h,mode,D.st,t.toFixed(1)+'s','hits '+D.hits,'hp '+p.hp,'z '+z0.toFixed(0),stuck,'insts '+G.insts.length,G.state].join(' '));}
+K0=V.KEYS;K0.clear();newGame('momo',1);out.push('after: '+V.CIN.doom.on+' '+document.querySelector('.stage').className);return out.join('\n');

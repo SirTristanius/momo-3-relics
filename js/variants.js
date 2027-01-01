@@ -97,6 +97,7 @@ window.variantModelsG=function*(A){const {V,put,get,box,part,model,reg}=A;
    'Spark Beetle of the Crystal Hollows · a stone scarab whose shell no longer closes over its glowing belly. Both jaws have grown into branching antlers',[[0,9,-6,'#ffc81a',34,1],[0,12,22,'#ffe050',18,2]],['Idle','Move','Fuse','Hurt','Shatter']);}yield;
  if(window.emberFoesG){const f=function*(){yield*window.emberFoesG(A,{pt,el,horn,seg,flesh,xt,VIEW});if(window.depthsG)yield*window.depthsG(A);};if(document.documentElement.dataset.app==='game')window.emberLater=f;/* world 7 is hidden: the game builds its creatures only when that world is loaded (levelSteps) */else yield*f();} // Emberforge Depths, js/ember_foes.js
  if(window.groveG){const f=function*(){yield*window.groveG(A);if(window.groveNatureG)yield*window.groveNatureG(A);if(window.groveFoesG)yield*window.groveFoesG(A);if(window.groveMobsG)yield*window.groveMobsG(A);if(window.groveBossG)yield*window.groveBossG(A);if(window.groveHydraG)yield*window.groveHydraG(A);if(window.groveArenaG)yield*window.groveArenaG(A);if(window.CRUMBLE)yield*CRUMBLE.build();};if(document.documentElement.dataset.app==='game')window.groveLater=f;else yield*f();} // Haunted Grove, js/grove.js (hidden, like Emberforge)
+ if(window.cinemaG)yield*window.cinemaG(A); // the last enemy, meteors, the old war: js/cinema.js
  if(window.variantModels2G){const f=()=>window.variantModels2G(A,{pt,el,horn,seg,flesh,xt,VIEW});if(document.documentElement.dataset.app==='game')window.varLater=f;else yield*f();} // the other worlds, js/variants2.js
 };
 

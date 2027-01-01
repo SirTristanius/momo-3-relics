@@ -229,10 +229,12 @@ T.finish=function(){if(!T.ST||T.ready)return;const M=T.MODELS;T.props=[];T.mobs=
  for(const q of T.ST.mobs){const m=M[q.id];if(!m)continue;const g=q.pool?PH*BS:gy(q.x,q.z),I={m,x:q.x*BS,y:g+(q.fly||0)+(q.y||0),z:q.z*BS,ry:0,s:q.s||1,anim:q.boss?(m.anims||['Idle'])[0]:(m.anims||[]).includes('Move')?'Move':(m.anims||['Idle'])[0],t:h1(q.x|0,q.z|0)*9,tour:1,x0:q.x*BS,pr:(q.patrol||0)*BS*.7,ph:h1(q.z|0,7)*6.28,boss:q.boss,off:(q.fly||0)+(q.y||0),fly:q.fly||q.ay,ay:q.ay};if(q.ay)I.y=q.ay;if(q.anim)I.anim=q.anim;T.mobs.push(I);}
  T.ready=true;};
 const AHEAD=160,BACK=100;
-const want=(c,z)=>c.cz>z-BACK&&c.cz<z+AHEAD,drop=c=>{T.A.freeChunk(c);c.built=false;c.I=c.W=null;};
+const WB=()=>T.win?T.win[0]:BACK,WA=()=>T.win?T.win[1]:AHEAD;// the opening film (js/cinema.js) flies the other way and sets its own window
+T.bias=20;T.pathX=pathX;
+const want=(c,z)=>c.cz>z-WB()&&c.cz<z+WA(),drop=c=>{T.A.freeChunk(c);c.built=false;c.I=c.W=null;};
 // build missing chunks, nearest first, for at most ms milliseconds; returns how far (world z) everything is complete
-T.stream=function(z,ms){const t0=performance.now();for(const c of T.Q)if(c.built&&!want(c,z)&&!(c.cz>z-BACK-70&&c.cz<z+AHEAD+70))drop(c);
- while(performance.now()-t0<ms){if(!T.job){let best=null,bd=1e9;for(const c of T.Q)if(!c.built&&want(c,z)){const d=Math.abs(c.cz-z-20)+Math.abs(c.cx-W*BS/2)*.25;if(d<bd){bd=d;best=c;}}if(!best)break;T.job={c:best,g:T.A.chunkG(best)};}
+T.stream=function(z,ms){const t0=performance.now();for(const c of T.Q)if(c.built&&!want(c,z)&&!(c.cz>z-WB()-70&&c.cz<z+WA()+70))drop(c);
+ while(performance.now()-t0<ms){if(!T.job){let best=null,bd=1e9;for(const c of T.Q)if(!c.built&&want(c,z)){const d=Math.abs(c.cz-z-T.bias)+Math.abs(c.cx-W*BS/2)*.25;if(d<bd){bd=d;best=c;}}if(!best)break;T.job={c:best,g:T.A.chunkG(best)};}
   let r;T.A.within(T.ST,T.job.c.th,()=>{r=T.job.g.next();});if(r.done)T.job=null;}
  let front=1e9;for(const c of T.Q)if(!c.built&&want(c,z))front=Math.min(front,c.cz-CB*BS/2);return front;};
 T.free=function(){T.job=null;if(T.Q)for(const c of T.Q)if(c.built)drop(c);T.primed=false;};
@@ -240,6 +242,7 @@ T.free=function(){T.job=null;if(T.Q)for(const c of T.Q)if(c.built)drop(c);T.prim
 /* ---------- per-frame: camera path, visible list, creatures, light, sky, particles ---------- */
 const lerpL=(a,b,t)=>{const o={};for(const k in a)o[k]=Array.isArray(a[k])?a[k].map((v,i)=>v+(b[k][i]-v)*t):a[k]+(b[k]-a[k])*t;return o;};
 const hexRGB=h=>{const v=parseInt(h.slice(1),16);return [v>>16&255,v>>8&255,v&255];},mixHex=(a,b,t)=>{const A=hexRGB(a),B=hexRGB(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
+T.mixHex=mixHex;T.mixRgb=(a,b,t)=>{const A=a.match(/\d+/g).map(Number),B=hexRGB(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')';};
 const groundY=zw=>{const z=zw/BS,s=T.sky;if(s&&z>s[0][1]&&z<s[s.length-1][1])for(let i=0;i<s.length-1;i++)if(z<=s[i+1][1])return (s[i][3]+(s[i+1][3]-s[i][3])*(z-s[i][1])/(s[i+1][1]-s[i][1]))*BS;return PH*BS;};
 const START=60,front0=z=>T.front==null||T.front>z+AHEAD-70;
 T.go=function(lock){T.lock=lock;T.z=0;T.ty=null;T.primed=false;T.ff=null;T.out=0;};   // restart the flight, for one biome (0-9) or the whole strip (-1)
@@ -247,7 +250,7 @@ T.lockLen=()=>T.lock>=0?(SEG-BL)*BS-START-20:LEN*BS-START-150;
 T.prime=(front,zt)=>{if(!T.primed&&front>zt+110){T.primed=true;T.born=T.t;T.bornAt=performance.now();}};
 // loading step: build the first stretch of the flight straight away, independent of the frame rate
 T.primeG=function*(){for(let i=0;i<4000&&!T.primed;i++){const zt=Math.min(LEN*BS-1,(T.lock>=0?(T.lock*SEG+BL)*BS:0)+T.z+START);T.prime(T.stream(zt,8),zt);yield;}};
-T.step=function(dt,cam,G,ms){if(!T.tilesReady)return null;T.t+=dt;const lk=T.lock>=0&&T.lock<NB,z0=lk?(T.lock*SEG+BL)*BS:0,Lw=T.lockLen();
+T.step=function(dt,cam,G,ms){if(!T.tilesReady)return null;if(T.film)return T.film.step(dt,ms);T.t+=dt;const lk=T.lock>=0&&T.lock<NB,z0=lk?(T.lock*SEG+BL)*BS:0,Lw=T.lockLen();
  if(T.z>=Lw){T.z=0;T.primed=false;T.ty=null;T.ff=null;}
  const zt=Math.min(LEN*BS-1,z0+T.z+START),front=T.stream(zt,T.primed?Math.max(front0(zt)?6:14,dt*250):ms||24);T.front=front;T.prime(front,zt);
  // the camera never outruns the terrain: it slows down when the next chunks are not ready yet

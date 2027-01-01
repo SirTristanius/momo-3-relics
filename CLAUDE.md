@@ -429,6 +429,14 @@ A new section needs its group in `IGRP`, or it lands under "Other".
 - Under Playwright (`navigator.webdriver`) the overlay, tour terrain, world loader and flyover are skipped so tests stay synchronous;
   set `window.__bootTest=1` in an init script to test them (`__vox.BOOT`, `__vox.fly()`).
 
+### Cinema (`js/cinema.js`, after grove_mobs.js on all pages) – the owner's answers (Jan 1)
+- "Make the intro more cinematic and hint the final boss with its shadow": new opening film, boss entrances and the tutorial (not the world flights). One long unbroken shot; film 35 s the first time, then short (from `CUT`; flag `momo3d-film` in localStorage); any key skips.
+- Story of the film (`X.film`): the last battle of the old heroes (`old_blade` Aldric, `old_bow` Ysolde, `old_hammer` Brannoc against `dark_sol`), meteors, one relic flies over the worlds and lands beside the three heroes, title. It uses the blocks of the tour (`T.film`, `T.win`, `T.bias` in tour.js). Camera keys `SH`.
+- **Last boss = The Hollow Maker** (`maker`, "planned"; mix of three ideas he chose: forged the three relics and wants them back, huge horns and a ring of burning stones, empty giant armour without legs, endless arms). Shown **only in the tutorial, only as a dark shadow** that casts a meteor shower. Never show him clearly before his own world.
+- Meteor night (`X.doom`, state `doom`, started by `tutTick` step 7): 12.6 s film, then the run through falling meteors to the orb (marks before every hit, a wall of fire behind, hearts never reach zero, dome of light round the orb, the hero stays on the glade's way `WAY`). `newGame` calls `CIN.doom.end()`.
+- Boss entrances (`X.shot`, table `SHOT`): 12 s, one shot per boss; keys `[time, distance, angle, pitch, look height, lens]`; `w` bends the old `CINE` clock so it fits. Inside the arena, whole boss between the bars when distance > 1.05. A retry stays short, mini bosses have none. **A new boss needs a row in `SHOT`.**
+- Under Playwright film and night are off unless `__bootTest=1`. Tools: `cinema_film.py OUT COLS film|short|doom t0,t1,step`, `boss_scenes.py OUT "1:queen"`; through `eval_game.py`: `doom_run.js` (bots run), `boss_skip.js` (ends and skips; two or three bosses per run, memory).
+
 ### World tour (loading animation and start card background)
 - `js/tour.js` (loaded before momo.js on both pages): a strip of ten biomes (`BIO`: the six worlds plus the future Volcano Forge, Sky Islands,
   Sunken Reef, Haunted Grove), 50×500 blocks, 50 per biome. It is a **real block world drawn by the levels' own code**: `buildWorld` fills a

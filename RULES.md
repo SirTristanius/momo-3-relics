@@ -108,7 +108,7 @@ This table is confirmed. **(you)**
 9. A boss is not beaten by standing next to him: too much damage in a short time makes him leap away. **(you, for the Colossus)**
 10. Health: a boss lasts 2 to 3½ minutes, a mini boss about 1 minute. **(you)**
 11. The health bar is always visible in the fight. **(you)**
-12. The entrance is a short scene with his name. On a retry it is skipped quickly. **(new)**
+12. The entrance of a boss is one shot of 12 seconds, different for each boss, with his name. Any time it can be skipped; a retry stays very short. Mini bosses have none. **(you)**
 
 ## 11. Arena and camera
 

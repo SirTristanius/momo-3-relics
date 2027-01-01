@@ -2,7 +2,7 @@
 // Written in place of this script tag so both pages stay identical.
 document.currentScript.insertAdjacentHTML('beforebegin',`<main class="stage" id="stage">
  <div id="tourname"></div><div id="boot"><div class="bvig"></div><div class="blogo"><b><span>Momo</span> <i>&amp;</i> <span>the Three Relics</span></b><em id="bsub">A voxel adventure</em></div><div class="bbox"><div class="bmsg" id="bmsg">Stacking blocks…</div><div class="bbar"><div class="bfill" id="bfill"></div></div><div class="bkey">Press any key to start</div><div class="btip" id="btip"></div></div></div>
- <canvas id="gl" aria-label="3D view of the game models"></canvas><div id="tourfade"></div>
+ <canvas id="gl" aria-label="3D view of the game models"></canvas><div id="tourfade"></div><div id="filmcap" aria-live="polite"></div><div id="filmtitle"><b><span>Momo</span> <i>&amp;</i></b><b>the Three Relics</b></div>
  <canvas id="halo" aria-hidden="true"></canvas><div id="ulv"></div>
  <div class="vig"></div>
  <div class="labels" id="labels"></div>
