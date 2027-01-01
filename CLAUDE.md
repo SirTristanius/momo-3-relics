@@ -370,6 +370,17 @@ A new section needs its group in `IGRP`, or it lands under "Other".
 - **Music**: `haunt` (music box and soft choir) and `haunt_g` (made from it, backwards and hollow); switching the world keeps the place in the song. `mini8`, `boss8`, `seed8`.
 - **Village**: Old Otto the bell ringer (`otto`, cage near node 17), site `bell` at the west end of the lane: small bell tower, plan `bell` in village.js. Portal `portal8`, world map `grove` (`lv:8`, open like all built worlds).
 
+### Skyreef Isles (world 9) – the owner's answers (Jan 1), build exactly this
+- **Place**: floating islands, **green with white marble** and **ropes, sails and wood**. Feeling: wonder and freedom, danger and height, mystery, epic war. About **40 minutes**. Landmark at the end: "None".
+- **Main idea: the world itself moves**: islands **fly by themselves** (jump over at the right moment), **tip and turn** under weight, **break apart** behind you. Not chosen: moving islands yourself with machines.
+- **War**: the **Hollow Maker's army** attacks the islands. Soldiers (up to 3 blocks): Hollow soldiers (empty dark armour, purple fire, groups, climb over the edge), Chain jumpers (hook from island to island, land beside you), Forge hawks (iron blades, circle, dive), Wind knights (armour held by a whirlwind, blow you to the edge).
+- **Dangers**: gusts of wind (push to the edge, also carry long jumps), lightning (marks the ground first; metal draws it away), crumbling ground. Not chosen: cannon fire.
+- **Ride**: slide on ropes between the islands, jump from rope to rope. **Falling**: as always, 1 heart and back to firm ground. **Puzzles**: weights (tip an island), steer wind streams (fans and sails).
+- **Village**: Sky sailors (patched airships, sails, goggles, loud and friendly). **Quest**: bring **4 lost islands home**, each flies back and docks, the village really grows.
+- **Must never be**: empty islands, unfair falls (edge and distance always visible), too cute, the same island again and again.
+- **Mini boss** (up to 6): a siege machine, a walking iron tower that throws hooks and pulls islands down. **Boss** (up to 9, last form 13): a **sky whale in iron chains**, turned into a weapon by the army. **Arena**: made of islands that fly, dock and break, with ropes between them. Not chosen: tipping arena, closing storm.
+- **Reward**: he chose "None" of four weapon ideas (storm spear, wind scythe, thunder hammer, feather daggers): ask again before making one.
+
 ### Thornwood water and lily pads
 - Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush
   with the water) are drawn per cluster by `lilyBlock` from `LILY` (centres recorded in `buildLevel`): one round leaf with notch, veins, rim and sometimes a flower.
