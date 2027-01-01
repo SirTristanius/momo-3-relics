@@ -40,7 +40,7 @@ async def main():
           for(let i=0;i<240;i++)gameStep(1/60);
           // walk somewhere along the route: pick a later route sample on dry ground
           const S=__vox.SAMP();for(let i=Math.floor(S.length*.45);i<S.length;i++){const s=S[i],x=s.x*6,z=s.z*6,g=groundAt(x,z,999);if(g>0&&waterTop(x,z)==null&&!G.en.some(e=>!e.dead&&Math.hypot(e.x-x,e.z-z)<40)){p.x=x;p.z=z;p.y=g;p.vy=0;break;}}
-          p.hp=Math.max(1,p.hp-2);for(let i=0;i<60;i++)gameStep(1/60);return RUN.save();})()""")
+          p.hp=Math.max(1,p.hp-2);p.inv=99;for(let i=0;i<60;i++)gameStep(1/60);return RUN.save();})()""")
         before = await ev(STATE)
         saved = await ev("!!RUN.get(__vox.G.lvl)")
         # reload and continue

@@ -151,7 +151,7 @@ window.groveFoesG=function*(A,X){const k=GKIT(A),{V,put,raw,lit,box,el,horn,seg,
 const NO=[0,0,0],ON=[1,1,1],OF=[.001,.001,.001],IDS=new Set(['lghost','scare','bknight','bknight_g','rwitch','rpup','bat_ghost','g_thorn','g_rwall','g_bones','g_bfire']);
 // keys [time, value, 1 = hard blow]: soft between keys, a blow gets faster until it hits
 const hit=(p,K)=>{let i=0;while(i<K.length-2&&p>K[i+1][0])i++;const [a0,x0]=K[i],[a1,x1,h]=K[i+1],u=cl((p-a0)/(a1-a0));return x0+(x1-x0)*(h?u*u*u:u*u*(3-2*u));},mx=(a,b,q)=>a.map((v,i)=>v+(b[i]-v)*q),jolt=(p,f=38,k=7)=>p>0&&p<.6?sn(p*f)*Math.exp(-p*k):0;
-window.GFOE_POSE=(I,S,t,a,m)=>{const id=m.id;if(window.GBOSS_POSE&&GBOSS_POSE(I,S,t,a,m))return true;if(!IDS.has(id))return false;const ig=I.ig,g=GRIG(m,S),on=(n,q,r=NO,o=NO)=>S(n,r,o,q?ON:OF),L=(n)=>ig?t:t%n,w0=I.wt??t,hr=I.hr??(a==='Hurt'?t%1.2:9),hu=hr<.05?hr/.05:hr<.9?Math.exp(-(hr-.05)*5.5)*cs((hr-.05)*13):0;
+window.GFOE_POSE=(I,S,t,a,m)=>{const id=m.id;if(window.GMOB_POSE&&GMOB_POSE(I,S,t,a,m))return true;if(window.GBOSS_POSE&&GBOSS_POSE(I,S,t,a,m))return true;if(!IDS.has(id))return false;const ig=I.ig,g=GRIG(m,S),on=(n,q,r=NO,o=NO)=>S(n,r,o,q?ON:OF),L=(n)=>ig?t:t%n,w0=I.wt??t,hr=I.hr??(a==='Hurt'?t%1.2:9),hu=hr<.05?hr/.05:hr<.9?Math.exp(-(hr-.05)*5.5)*cs((hr-.05)*13):0;
  if(a==='Hurt'&&!ig)I.tint=[1,1,1,Math.max(0,hu)*.6];
  if(id==='lghost'){let p=0,gh=ig?I.gh??1:a==='Living world'?0:1,b1=[.1,0,0],b2=[.08,0,0],h=[-.1,sn(t*.9)*.35,sn(t*.7)*.12],jw=.12+Math.max(0,sn(t*1.7))**6*.5,aU=[-.5,0,.1],aF=[-.5,0,0],P=[0,5+sn(t*1.8)*1.4,0],lr=[sn(t*1.5)*.12,0,sn(t*1.9+1)*.14],phi=null,st=1;
   if(a==='Drift'){b1=[.42+sn(t*2.2)*.06,0,sn(t*1.6)*.12];b2=[.18,0,0];h=[-.45,sn(t*1.1)*.2,0];aU=[-1.1,0,.05];aF=[-.35,0,0];lr=[.5+sn(t*2.6)*.12,0,sn(t*1.9)*.16];}

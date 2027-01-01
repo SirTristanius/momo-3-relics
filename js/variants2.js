@@ -1,4 +1,4 @@
-/* ---------- special enemies of the other worlds (NOT approved yet: loaded by models.html only) ----------
+/* ---------- special enemies of the other worlds (approved Jan 1, in the game: table VARW in momo.js; the game builds them when one of these worlds is loaded first) ----------
    Same rules as js/variants.js: each from a blank page, own body, face and movement. One colour per world:
    Glowroot Mine = overgrown by glowing fungus (blue), Thornwood = strangled by thorns (crimson), Windy Dunes = cursed temple statue (sandstone, gold, green signs), Frostbite Peaks = furry snow beasts (white and ice blue).
    Every body is built as one half (x >= 0) and mirrored. Defeat: spore cloud / snapping vines / rubble / ice and tufts of fur. */

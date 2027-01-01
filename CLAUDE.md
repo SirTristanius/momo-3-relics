@@ -150,10 +150,14 @@ A new section needs its group in `IGRP`, or it lands under "Other".
   `beetle_crystal` Geode scarab (gold, two antler jaws, `Fuse` uses `inst.charge`). `xt` = crystal with clean faces; each has its own branch in `VAR_POSE`.
 - In the game they **replace** the normal ones in world 4: `CRYS` (size, colour) and `spawnEnemy` (`e.cry`). Slimes come only in its ambush, the burr was added to the spawn pattern. `kill` leaves the light model `shat_<id>` flying apart (anim `Shatter`; in the viewer the shards are parts `x0..x13`).
   A new world needs its own table like `CRYS`. `tools/crystal_foes.py` checks which version lives where, movement and the burst.
-- **The other worlds: `js/variants2.js`, NOT approved yet**: loaded by `models.html` only, never by `index.html` until the owner says so. His answers: one colour per world, a fitting burst per world (`bits`), models first.
+- **The other worlds: `js/variants2.js`** (approved Jan 1, "Put all 10 in the game"): in the game through the table `VARW` in momo.js (model, size, burst colour, sounds); `spawnEnemy` puts them in place of the normal ones, `e.vc` = the row of the table. Built only when world 2, 3, 5 or 6 is loaded first (`window.varLater`). World 6 got slime, burr and beetle in `FR.pat` (its run saves have version 3, `RUN.ver`). One colour per world, a fitting burst per world (`bits`).
   Glowroot Mine = overgrown by glowing fungus, blue (`bat_fungus`, `burr_fungus`, `beetle_fungus`); Thornwood = strangled by thorns, crimson (`slime_thorn`, `bat_thorn`, `burr_thorn`);
   Windy Dunes = cursed temple statue (`burr_statue`, three drums that turn against each other); Frostbite Peaks = furry snow beasts (`slime_fur`, `burr_fur`, `beetle_fur`; the ice bat stays).
-  `W` = middle part, `T` = a pair (`nR`, `nL`), both from one half; poses in `VAR_POSE2` (`T2` moves a pair). After approval: script tag in `index.html`, tables like `CRYS` for worlds 2, 3, 5, 6, slime/burr/beetle added to the spawns of world 6, sounds.
+  `W` = middle part, `T` = a pair (`nR`, `nL`), both from one half; poses in `VAR_POSE2` (`T2` moves a pair).
+- **Haunted Grove** (`js/grove_mobs.js`, on all pages after grove_foes.js; his answers, Jan 1: slime, burr and shardling only; "made of the forest"; "they show their ghost"; about 30 more enemies):
+  `slime_moss` Moss slime (soul: a frog), `burr_root` Root burr (soul: a hedgehog), `shard_stump` Stump mole (waits as an old stump; soul: the mole). Every joint carries two drawings: `L..` living, `x4..` = `veil` (the same body as a hollow, glowing glass shell), and `x5..` = the soul. `I.gh` switches.
+  Fighting: `HG.MOB` (model, size, stats), `HG.mob`. One stronger move each in the ghost world: slime leaps onto a marked ring and leaves ghost fire, burr throws eight `g_spine` when its roll ends, mole brings up a ring of roots with its bite. Places: end of `HG.PLACE` (30).
+- `tools/variant_foes.py` (`LV=`) checks which version lives where, that all move, hurt and die, and the ghost moves. Must print PASS.
 - The slime's hop runs on `I.t`, which only frame() advances: in tests with `gameStep` alone add to `e.I.t` yourself.
 
 ### Weapons (each one plays differently)
