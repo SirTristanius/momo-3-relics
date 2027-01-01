@@ -381,6 +381,9 @@ A new section needs its group in `IGRP`, or it lands under "Other".
 - **Mini boss** (up to 6): a siege machine, a walking iron tower that throws hooks and pulls islands down. **Boss** (up to 9, last form 13): a **sky whale in iron chains**, turned into a weapon by the army. **Arena**: made of islands that fly, dock and break, with ropes between them. Not chosen: tipping arena, closing storm.
 - **Reward**: he chose "None" of four weapon ideas (storm spear, wind scythe, thunder hammer, feather daggers): ask again before making one.
 
+**State of the work**: step 1 = the moving islands as models (`js/sky_isles.js`, loaded after cinema.js only in the viewer; section "Moving islands"): `sk_temple` (flies), `sk_tip` (real weight: ball and island move each other), `sk_break` (eight pieces, seams glow), `sk_sail` (lost island, docks). Ground = y 0, one voxel = one world unit. `ISLE` = bare rock, own materials `M`.
+In the game: `I.ig`, lean `I.tx/I.tz`, `I.load` (weight on the seesaw), `I.bk` (seconds since it began to break). Next: map, army, village, bosses. Not on the world map and not in the public game before it is finished.
+
 ### Thornwood water and lily pads
 - Swamp water colour is `swampC(X,Z,frame)`: soft drifting patches of several greens, no sparkles. Lily pads (block 17, standing height 5 = flush
   with the water) are drawn per cluster by `lilyBlock` from `LILY` (centres recorded in `buildLevel`): one round leaf with notch, veins, rim and sometimes a flower.
