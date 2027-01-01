@@ -160,6 +160,7 @@ window.skyIslesG=function*(A){const k=GKIT(A),{V,raw,crop}=k,B0=[...k.B];
   for(let i=0;i<3;i++){const u=V(-5,-5,-5,5,5,5);el(u,0,0,0,2.4+i,2+i*.8,2.4+i,i?'#d8dce8':'#b8bccc');p.push(shift('sm'+i,-20,35,-18,'b',u,1));}
   k.mk0('sk_sail','Sailors\' isle · comes home',118,p,'One of the four lost islands. Free it and it flies back to the village, docks with its jetty and its people move in again',[[-10,8,2,'#ffd27a',46,0],[...L1,'#ffc860',34,0],[...L2,'#4ad8ff',32,0],[24,18,-6,'#ffd27a',28,0],[57,2,19,'#ffc860',26,0]],['Fly','Dock']);}yield;
  if(window.skyWorldG)yield*window.skyWorldG({k,put,el,box,seg,cyl,lit,room,D,ISLE,MEAD,LIFE,column,ivy,crate,lamp,shift,vine,tree2,TREE,puff,HT,M,crop,raw});
+ if(window.skyWhaleG)yield*window.skyWhaleG({k,V,put,el,box,seg,cyl,lit,room,D,ISLE,MEAD,LIFE,shift,crop,M});
  k.B=B0;
 };
 const y0t=w=>Math.abs(Math.atan2(sn(w-PI/2),cs(w-PI/2)))>.45;
