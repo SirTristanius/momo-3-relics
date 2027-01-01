@@ -429,3 +429,4 @@ html[data-app=game]{touch-action:pan-x pan-y}
 .top{transition:opacity .5s}body.filming .top{opacity:0;pointer-events:none}
 body.filming{background:#050407}
 .stage.doomrun #tutp,.stage.doomrun #keyhelp,.stage.doomrun #relics{opacity:0!important;pointer-events:none}
+.stage.doomrun #prompt{display:none!important}

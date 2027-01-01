@@ -6,41 +6,130 @@
    Part 1 models (both pages) · part 2 poses · part 3 window.CINEMA(api): film, doom, shots (game only; momo.js hands in what it needs). */
 (()=>{
 const PI=Math.PI,sn=Math.sin,cs=Math.cos,R=Math.round,cl=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),ez=x=>{x=cl(x);return x*x*(3-2*x);},e5=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10);},NO=[0,0,0],ON=[1,1,1],OF=[.001,.001,.001],hx=(a,b=0,c=0)=>{let h=Math.imul(a|0,374761393)^Math.imul(b|0,668265263)^Math.imul(c|0,2147483647);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;},rn=(a,b=0,c=0)=>hx(a,b,c)%9973/9973;
-const NS=14,NC=9;// stones of the ring, strips of the cape
+const NS=14,NC=9,mixq=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);// stones of the ring, strips of the cape
 window.cinemaG=function*(A){const k=GKIT(A),{V,put,raw,lit,box,el,horn,seg,crop,D,T,P,PAL,mk}=k,B0=[...k.B];
- /* ===== THE LAST ENEMY: an empty suit of armour as big as a mountain. Drawn nearly black: he is only ever seen against a burning sky ===== */
- {k.B=[84,-12,152,52];const DK=PAL.I,plate=(x,y,z)=>{const q=((y%9)+9)%9;return q===0?DK[0]:q===8?DK[3]:'I';},GO=(x,y,z)=>hx(x>>1,y>>1,z>>1)%4?'A':PAL.A[1],HOT=['#ff6a1e',1],WH=['#ffd890',1];
-  const parts=[D('bd',[0,64,0],-1,t=>{// breastplate: a hollow shell, torn open in front
-     for(let y=44;y<=92;y++){const u=(y-44)/48,rx=12+13*Math.sin(Math.min(1,u*1.15)*1.5)+(y>86?-(y-86)*1.3:0),rz=rx*.62;for(let x=-30;x<=30;x++)for(let z=-22;z<=22;z++){const q=Math.hypot(x/rx,z/rz);if(q>1||q<.8)continue;if(z>0&&Math.abs(x)<9-Math.abs(y-66)*.28&&(y%6)>1)continue;put(t,x,y,z,Math.abs(x)<2&&z<0?GO:plate);}}
-     box(t,-9,9,90,95,-7,7,'I');for(let a=0;a<40;a++){const w=a/40*6.283;el(t,cs(w)*11,94+sn(w*5)*.6,sn(w)*8,2,2.2,2,GO);}
-     // torn lower edge and a belt
-     for(let a=0;a<46;a++){const w=a/46*6.283,l=3+hx(a,5)%9;for(let q=0;q<l;q++)put(t,cs(w)*(12-q*.25),44-q,sn(w)*(7.5-q*.2),q>l-2?DK[0]:plate);put(t,cs(w)*12.6,46,sn(w)*8,GO);put(t,cs(w)*12.6,47,sn(w)*8,GO);}}),
-   ...k.fire('ef',8,[[0,58,0,26,7,14,.3],[3,62,2,16,4,8,1.4]],k.HOT,[0,58,0],'bd'),
-   D('hd',[0,95,0],'bd',t=>{el(t,0,106,1,9,12,10,plate);el(t,0,104,8,6,8,6,'#050308');for(let y=94;y<=112;y++)for(let x=-6;x<=6;x++)for(let z=6;z<=16;z++)if(raw(t,x,y,z)&&z>11)put(t,x,y,z,'#050308');
-      // cheek guards and a long nose guard
-      for(const s of [-1,1])seg(t,[s*8,110,7],[s*5,93,13],2.4,1.2,'I');seg(t,[0,116,10],[0,101,13],1.7,1,GO);
-      // the broken crown
-      for(let i=0;i<9;i++){const w=i/9*6.283+.2,L=[13,5,16,11,3,15,9,17,6][i];horn(t,[cs(w)*9.4,113,1+sn(w)*9.8],[cs(w)*11,118,1+sn(w)*11.4],[cs(w)*(11+L*.16),114+L,1+sn(w)*(11.4+L*.16)],2.3,.7,(x,y,z,q)=>L<7&&q>.8?WH:GO);}
-      for(let a=0;a<44;a++){const w=a/44*6.283;el(t,cs(w)*9.6,112,1+sn(w)*10,1.6,1.6,1.6,GO);}
-      for(const s of [-1,1]){horn(t,[s*8,110,-1],[s*30,112,-6],[s*33,140,2],5,.8,(x,y,z,q)=>R(q*26)%4===0?DK[0]:'I');horn(t,[s*9,103,-2],[s*20,98,-8],[s*27,106,-4],2.6,.7,'I');}},{}),
-   P('ey',(()=>{const v=V(-9,98,8,9,112,17);for(const s of [-1,1])for(let x=2;x<=7;x++)for(let y=0;y<(x<6?3:2);y++)for(let z=12;z<=14;z++)put(v,s*x,103+y+Math.round((x-2)*.5),z,y===1?'#fff2c8':'#ffb04a',1);return v;})(),[0,105,12],'hd',{noise:0}),
-   ...T('pa',[22,88,0],'bd',t=>{for(let q=0;q<4;q++)el(t,29+q*4.4,91-q*5.4,0,12-q*1.3,7.4-q*.6,13-q*1.5,(x,y,z)=>y>91-q*5.4+4.4-q*.4&&hx(x>>1,z>>1)%5===0?GO:plate);for(const [x,y,z] of [[24,96,-5],[31,97,0],[38,93,4]])horn(t,[x,y,z],[x+2,y+8,z],[x+8,y+17,z-2],3,.6,'I');}),
-   ...T('au',[36,84,0],'bd',t=>{seg(t,[36,84,0],[54,56,3],4.6,3.4,plate);for(const q of [.3,.6,.9])el(t,36+18*q,84-28*q,3*q,5.6,2.6,5.6,GO);el(t,54,56,3,5.4,5.4,5.4,'I');horn(t,[56,57,1],[61,60,-3],[66,67,-7],2.4,.6,'I');}),
-   ...T('af',[54,56,3],'*au',t=>{seg(t,[54,56,3],[58,20,12],3.4,4.4,plate);for(let i=0;i<3;i++)horn(t,[57+i*.4,46-i*9,4+i*2],[62,48-i*9,0+i*2],[67,52-i*9,-4+i*2],2,.6,'I');for(let a=0;a<16;a++){const w=a/16*6.283;el(t,58+cs(w)*4.6,22,12+sn(w)*4.6,1.5,2,1.5,GO);}}),
-   ...T('ho',[58,20,12],'*af',t=>{el(t,58,15,13,5.6,5,4.4,'I');for(const [x,z,d] of [[-5,2,-5],[-2,4,-1.6],[2,4,1.8],[5.4,2,5]]){horn(t,[58+x,13,13+z],[58+x+d*1.3,5,18+z],[58+x+d*1.5,-7,16+z],2,.6,(a,b,c,q)=>q>.75?PAL.I[3]:'I');}horn(t,[52,16,13],[46,13,18],[46,4,21],2.1,.6,'I');}),
-   ...T('hc',[58,20,12],'*af',t=>{el(t,58,13,14,6.4,6,6.4,'I');for(let i=-1;i<=2;i++)seg(t,[55+i*3,14,20],[55+i*3,8,20],1.8,1.8,(x,y,z)=>y>12?GO:'I');for(let i=0;i<20;i++){const w=i*2.4;put(t,58+cs(w)*6,9+i*.45,14+sn(w)*6,'#ff8a2a',1);}})];
-  // cape: nine long strips, torn, that hang far below him and fade out. He has no legs
-  for(let i=0;i<NC;i++){const x0=(i-(NC-1)/2)*9.4,w=6.2;parts.push(D('c'+i,[x0*.72,90,-11],'bd',t=>{const L=76+[18,2,24,10,30,8,22,0,16][i];for(let y=0;y<L;y++){const u=y/L,xx=x0*(.72+u*.75),ww=w*(1+u*.35)*(u>.72?1-(u-.72)*2.6:1);for(let x=-ww;x<=ww;x+=.8){if(u>.35&&rn(R(x*2)+i*31,y>>2,7)<(u-.35)*.75)continue;put(t,xx+x,90-y,-11-u*12-Math.abs(x)*.12,Math.abs(x)>ww-1.4?DK[2]:(R(x)+i)%4===0?DK[0]:DK[1]);}}},{crumb:14}));}
-  for(let i=0;i<7;i++){const a=(i-3)*.42,x=sn(a)*13,z=cs(a)*6;parts.push(D('t'+i,[x,46,z],'bd',t=>{const L=34+hx(i,9)%22;for(let y=0;y<L;y++){const u=y/L,ww=4.4*(1-u*.72);for(let q=-ww;q<=ww;q+=.8)if(!(u>.5&&rn(R(q*2)+i*9,y>>2,3)<(u-.5)*.7))put(t,x*(1+u*.5)+q,46-y,z+u*3,(R(q)+i)%3===0?DK[0]:DK[1]);}},{crumb:10}));}
-  // the ring: burning stones turn slowly behind his head
-  for(let i=0;i<NS;i++){const w=i/NS*6.283,x=cs(w)*62,y=92+sn(w)*62,z=-30,r=5+hx(i,2)%4;parts.push(D('s'+i,[x,y,z],-1,t=>{el(t,x,y,z,r,r*.86,r*.9,(a,b,c)=>{const q=Math.abs(sn(a*.7+i)+sn(b*.8+i*2)+sn(c*.7));return q<.28?HOT:'I';},0,(a,b,c)=>rn(a>>1,b>>1,c>>1)>.1||Math.hypot(a-x,b-y,c-z)<r*.7);},{crumb:6}));
-   for(let f=0;f<2;f++){const v=k.V(-20,-20,-5,20,20,5),n=9+f*3;/* a tail of fire along the circle */for(let q=0;q<n;q++){const u=q/n,rr=(1-u)*3.4*(f?.9:1);for(let j=-rr;j<=rr;j++)for(let m=-rr*.6;m<=rr*.6;m++)if(rn(q+f*9,R(j)+20,R(m)+i)>u*.55)put(v,-cs(0)*0+(r-1)*0+j,-(r*.5+q*1.3),m,u<.3?'#ffe0a0':u<.6?'#ff9430':'#c8401a',1);}parts.push(P('f'+f+'_'+i,crop(v),[0,0,0],'s'+i,{noise:0}));}}
-  // four weapons he once forged, black with a hot edge
-  [['sw',t=>{for(let y=0;y<46;y++)for(let x=-3+(y>38?(y-38)*.35:0);x<=3-(y>38?(y-38)*.35:0);x++)put(t,x,y,0,Math.abs(x)>=2.4-(y>38?(y-38)*.35:0)?HOT:DK[1]);box(t,-9,9,-3,-1,-1,1,'I');box(t,-1,1,-14,-3,-1,1,DK[2]);el(t,0,-15,0,2.4,2.4,2,GO);}],
-   ['wx',t=>{box(t,-1,1,-16,44,-1,1,DK[2]);for(const s of [-1,1])for(let y=18;y<42;y++){const w=15-Math.abs(y-30)*.35-Math.max(0,8-Math.abs(y-30))*.4;for(let x=2;x<w;x++)put(t,s*x,y,0,x>w-1.6?HOT:DK[1]);}horn(t,[0,44,0],[0,49,0],[0,54,0],2,.6,'I');}],
-   ['wp',t=>{box(t,-1,1,-26,36,-1,1,DK[2]);for(let y=34;y<62;y++){const w=(y<42?(y-34)*.7:5.6*(62-y)/20);for(let x=-w;x<=w;x++)put(t,x,y,0,Math.abs(x)>w-1.5?HOT:DK[1]);}}],
-   ['wh',t=>{box(t,-1,1,-18,32,-1,1,DK[2]);box(t,-14,14,30,44,-5,5,'I');box(t,-15,-13,29,45,-6,6,GO);box(t,13,15,29,45,-6,6,GO);for(let x=-11;x<=11;x++)if(x%4)put(t,x,37,5,HOT);}]].forEach(([n,f])=>parts.push(D(n,[0,0,0],-1,f,{crumb:1})));
-  mk('maker','The Hollow Maker · planned',150,parts,'the last enemy of the game. He forged the three relics, was thrown into the sky for it, and wants them back. An empty suit of armour with a broken crown, arms without end and a ring of burning stones. In the game only his shadow is seen: in the tutorial, when he calls down the meteors',[[0,62,6,'#ff7a2a',90,0]],['Idle','Call the meteors','Rise'],'Bosses');}yield;
+ /* ===== THE LAST ENEMY: an empty suit of armour as big as a mountain (second look, Jan 1: "More detail, more wrath").
+    His answers: the helmet tears open into a roaring mouth, burning eyes, glowing rage cracks, PURPLE flames · forged layers, battle damage, a forge working inside his chest · four better weapons · slow and crushing.
+    Purple fire = his wrath; orange = only the iron on the anvil in his chest. Every armour part n has its cracks in two pictures: n+'x' (dim) and n+'y' (raging) */
+ {const DK=PAL.I,GO='A',VF=['#7c26d8',1],VW=['#c88cff',1],VD=['#4a12a0',1],VIO=['#d6a8ff','#9a46f0','#7020d0','#4c12a4','#2c0a66'],ROOM=(...b)=>{k.B=b;},
+   vn=(x,y,z,s,o)=>{x/=s;y/=s;z/=s;const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),f=x-X,g=y-Y,h=z-Z,q=(a,b,c)=>rn(X+a+o*57,Y+b,Z+c),l=(a,b,t)=>a+(b-a)*t;return l(l(l(q(0,0,0),q(1,0,0),f),l(q(0,1,0),q(1,1,0),f),g),l(l(q(0,0,1),q(1,0,1),f),l(q(0,1,1),q(1,1,1),f),g),h);},
+   mirr=v=>k.mir(v),
+   // takes the cracks out of a finished drawing: a thin dim picture and a bright one
+   crk=v=>{const a=V(v.x0,v.y0,v.z0,v.x1,v.y1,v.z1),b=V(v.x0,v.y0,v.z0,v.x1,v.y1,v.z1);let n=0;for(let z=v.z0;z<=v.z1;z++)for(let y=v.y0;y<=v.y1;y++)for(let x=v.x0;x<=v.x1;x++){if(!raw(v,x,y,z))continue;if(raw(v,x+1,y,z)&&raw(v,x-1,y,z)&&raw(v,x,y+1,z)&&raw(v,x,y-1,z)&&raw(v,x,y,z+1)&&raw(v,x,y,z-1))continue;const m=vn(x,y,z,17,2);if(m<.5)continue;const n0=vn(x,y,z,11,1),q=Math.abs(n0-.5)/Math.max(.022,Math.hypot(vn(x+1,y,z,11,1)-n0,vn(x,y+1,z,11,1)-n0,vn(x,y,z+1,11,1)-n0)),wd=Math.min(1.15,.5+(m-.5)*3);if(q<wd){put(v,x,y,z,null);put(a,x,y,z,q<wd*.45?'#4a12a0':'#2c0a66',1);put(b,x,y,z,q<wd*.45?'#d6a8ff':'#7c26d8',1);n++;}}return n?[crop(a),crop(b)]:null;},
+   AR=(n,piv,par,f,o={})=>{const out=[];for(const [s,q] of o.two?[['R',1],['L',-1]]:[['',1]]){const t=V(-k.B[0],k.B[1],-k.B[3],k.B[0],k.B[2],k.B[3]);f(t,s);k.tidy(t,o.crumb||6);lit(t);const c=o.nocrack?null:crk(t),w=q<0?mirr:x=>x,pv=[q*piv[0],piv[1],piv[2]],pa=typeof par==='string'&&par[0]==='*'?par.slice(1)+s:par;out.push(P(n+s,w(crop(t)),pv,pa));if(c)out.push(P(n+s+'x',w(c[0]),pv,n+s,{noise:0}),P(n+s+'y',w(c[1]),pv,n+s,{noise:0}));}return out;},
+   // a limb of plates that lie over each other like scales: every plate flares out at its lower end
+   lam=(t,a,b,r0,r1,n,fl=1.7,gold=2)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),N=Math.ceil(L*2);for(let i=0;i<=N;i++){const u=i/N,p=(u*n)%1,j=Math.floor(u*n),r=r0+(r1-r0)*u+p*fl;el(t,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,r,Math.max(1.2,r*.5),r,p>.84?(gold&&j%gold===0?GO:DK[4]):p<.14?DK[0]:'I');}},
+   // blow a piece out of a plate: bare bright metal round the hole
+   hole=(t,x,y,z,a,b,c)=>{el(t,x,y,z,a+1.3,b+1.3,c+1.3,DK[4],0,(X,Y,Z)=>raw(t,X,Y,Z));el(t,x,y,z,a,b,c,null,0,(X,Y,Z)=>Math.hypot((X-x)/a,(Y-y)/b,(Z-z)/c)+rn(X,Y,Z)*.25<1.05);},
+   cut=(t,a,b,r=1)=>{const n=40;for(const [q,m] of [[r+1.2,DK[4]],[r,null]])for(let i=0;i<=n;i++){const u=i/n,w=Math.sin(u*PI)*.7+.3;el(t,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,q*w+.3,q*w+.3,q*w+.3,m,0,(X,Y,Z)=>raw(t,X,Y,Z));}},
+   // what the old heroes left in him
+   stab=(t,p,d,kind)=>{const l=Math.hypot(...d),u=d.map(v=>v/l),at=q=>p.map((v,i)=>v+u[i]*q),sd=Math.abs(u[1])<.8?[u[2],0,-u[0]]:[1,0,0],cr=(q,w,m,r=1)=>seg(t,at(q).map((v,i)=>v-sd[i]*w),at(q).map((v,i)=>v+sd[i]*w),r,r,m);
+     if(kind==='sword'){seg(t,at(-3),at(13),1.5,1.9,'P');cr(14,5,'A',1.1);seg(t,at(15),at(20),1,1,(x,y,z)=>(x+y+z)%3===0?'L':'K');el(t,...at(21.5),1.6,1.6,1.6,'A');}
+     else if(kind==='arrow'){seg(t,at(-2),at(13),.6,.6,'K');for(const q of [10,11,12,13])cr(q,1.8,q%2?'R':'Z',.5);}
+     else if(kind==='spear'){seg(t,at(-3),at(5),1.6,1,'P');seg(t,at(5),at(25),.9,.9,(x,y,z)=>(x+y+z)%7===0?'L':'K');cr(6,2,'A',.8);for(let i=0;i<8;i++)el(t,at(8)[0],at(8)[1]-i,at(8)[2],1.6-i*.12,1,.6,'R');}
+     else if(kind==='axe'){seg(t,at(-1),at(16),1,1,'K');for(let i=-5;i<=5;i++)for(let j=0;j<7-Math.abs(i)*.5;j++){const q=at(1+i*.5);put(t,q[0]+sd[0]*i,q[1]-j*.9+2,q[2]+sd[2]*i,j>4?PAL.P[4]:'P');}}},
+   cog=(t,x0,y0,z0,r,n,m='I')=>{for(let z=z0-1;z<=z0+1;z++)for(let y=Math.floor(y0-r-3);y<=y0+r+3;y++)for(let x=Math.floor(x0-r-3);x<=x0+r+3;x++){const q=Math.hypot(x-x0,y-y0),w=Math.atan2(y-y0,x-x0),T=((w/6.283*n)%1+1)%1<.5;if(q<(T?r+2:r)&&(q>r-2.6||q<2.4||Math.abs(Math.sin(w*2))<.3))put(t,x,y,z,q<2.4?GO:q>r-.6&&z===z0+1?DK[4]:m);}};
+  const open=(y,s)=>y<49||y>86?-1:17*Math.pow(Math.sin(PI*(y-48)/39),.5)+(rn(y>>1,s)-.5)*4.4,prof=y=>12+16*Math.sin(Math.min(1,(y-42)/52*1.22)*1.5)+(y>88?-(y-88)*1.6:0);
+  const parts=[];ROOM(40,20,112,34);
+  parts.push(...AR('bd',[0,64,0],-1,t=>{
+     // six heavy bands over each other, each with a bright lower edge and rivets
+     for(let y=42;y<=95;y++){const p=((95-y)%9)/9,j=Math.floor((95-y)/9),rx=prof(y)+p*2.6,rz=rx*.68;for(let x=-34;x<=34;x++)for(let z=-24;z<=24;z++){const q=Math.hypot(x/rx,z/rz);if(q>1||q<.78)continue;put(t,x,y,z,p>.86?(j===3?GO:DK[4]):p<.1?DK[0]:'I');}}
+     // two breast plates with a gold rim and engraved signs
+     for(const s of [-1,1]){el(t,s*17,82,8,13,10.5,11.5,(x,y,z)=>{const q=Math.hypot((x-s*17)/13,(y-82)/10.5);if(q>.9)return GO;if(q>.8)return DK[0];return q>.58&&q<.66?'A':'I';});}
+     for(let j=1;j<6;j++){const y=95-j*9+3,rx=prof(y)+1.8;for(let a=0;a<26;a++){const w=(a+.5)/26*6.283;if(Math.cos(w)>.86&&j<3)continue;el(t,sn(w)*rx,y,cs(w)*rx*.68,1.2,1.2,1.2,a%2?DK[4]:GO);}}
+     // hollow inside, torn open in front; the edges of the tear are bent outwards
+     for(let y=44;y<=93;y++){const rx=prof(y)*.8,rz=rx*.68;for(let x=-34;x<=34;x++)for(let z=-24;z<=24;z++){const s=x<0?1:2,o=open(y,s),ax=Math.abs(x);if(Math.hypot(x/rx,z/rz)<1)put(t,x,y,z,null);else if(z>0&&ax<o)put(t,x,y,z,null);else if(z>0&&ax<o+1.7&&raw(t,x,y,z))put(t,x,y,z,DK[4]);}}
+     for(const y of [57,79])for(const s of [-1,1]){const o=open(y,s<0?1:2),rx=prof(y),z=rx*.68*Math.sqrt(Math.max(0,1-(o/rx)**2));horn(t,[s*(o+1.5),y,z],[s*(o+1),y+1,z+4],[s*(o+4),y+3,z+8],2.2,.5,(x,Y,Z,q)=>q>.6?DK[4]:'I');}
+     // collar
+     for(let a=0;a<48;a++){const w=a/48*6.283;el(t,cs(w)*12.5,95,sn(w)*9.5,2.4,2.6,2.4,a%4?GO:DK[0]);}for(let i=-3;i<=3;i++)horn(t,[i*4.4,95,-9],[i*5.2,101,-12],[i*6.4,106+(3-Math.abs(i))*2,-12],2.3,.6,(x,y,z,q)=>q>.8?DK[4]:'I');
+     // neck
+     for(let i=0;i<=26;i++){const u=i/26;el(t,0,92+u*16,u*5,5.4-u,1.2,5.4-u,i%5===0?DK[4]:i%5===1?VF:'I');}
+     // spine
+     for(let i=0;i<6;i++){const y=90-i*8,z=-prof(y)*.68-1;horn(t,[0,y,z],[0,y+3,z-6],[0,y-2,z-12+i],3.2,.6,(a,b,c,q)=>q<.2?GO:'I');}
+     // battle damage: two holes, three deep cuts
+     hole(t,-21,58,12,5.5,6.5,7);hole(t,24,66,-8,6,5,6);cut(t,[7,91,20],[27,73,16],1.3);cut(t,[-30,80,10],[-12,70,21],1.1);cut(t,[10,58,17],[22,48,10],1.1);
+     // torn lower edge, belt with a skull-less buckle
+     for(let a=0;a<60;a++){const w=a/60*6.283,l=4+hx(a>>1,5)%12;for(let q=0;q<l;q++)el(t,cs(w)*(13-q*.2),44-q,sn(w)*(9-q*.15),1,1,1,q>l-2?DK[4]:'I');}
+     for(let a=0;a<60;a++){const w=a/60*6.283;el(t,cs(w)*15,47,sn(w)*10.4,1.6,2.4,1.6,a%5===0?DK[0]:GO);}el(t,0,47,11,5,5,2.4,GO);el(t,0,47,13,2.6,2.6,1.6,VF);},{crumb:20}));
+  parts.push(D('st',[0,64,0],'bd',t=>{stab(t,[18,86,18],[.45,.5,.8],'sword');stab(t,[-25,73,8],[-.8,.25,.55],'spear');stab(t,[-15,90,10],[-.3,.75,.6],'arrow');stab(t,[-9,88,15],[-.1,.5,.9],'arrow');stab(t,[20,56,10],[.7,-.1,.7],'arrow');stab(t,[13,80,-17],[.3,.4,-.85],'sword');stab(t,[-14,74,-17],[-.4,.3,-.85],'arrow');stab(t,[-8,66,-17],[-.1,.3,-.95],'arrow');},{crumb:3}));
+  // the forge in his chest: anvil with a glowing blade, two cogwheels, a hammer that never stops
+  ROOM(26,40,92,22);
+  parts.push(D('an',[0,64,0],'bd',t=>{box(t,-9,9,46,48,-7,6,'I');box(t,-5,5,49,51,-4,4,'I');box(t,-10,8,52,55,-5,6,'I');horn(t,[8,54,1],[13,54,1],[16,55.5,1],2.4,.7,'I');for(let x=-9;x<=7;x++)put(t,x,55,6,DK[4]);box(t,-7,4,56,57,0,2,'#ffd890',1);box(t,-9,-8,56,57,0,2,'#ff9430',1);put(t,5,56,1,'#ff6a1e',1);/* bellows pipes and bars behind the fire */for(const x of [-13,13])seg(t,[x,46,-4],[x*.9,86,-4],1.4,1.4,(a,b)=>b%8<2?GO:DK[1]);},{crumb:4}),
+   D('g0',[-8,76,-4],'bd',t=>cog(t,-8,76,-4,8,12),{crumb:2}),D('g1',[7,70,-6],'bd',t=>cog(t,7,70,-6,6,9,'A'),{crumb:2}),
+   D('hm',[14,68,1],'bd',t=>{seg(t,[14,68,1],[-2,62,1],1.3,1.3,(x,y)=>x%5===0?GO:'I');box(t,-6,0,58,66,-3,4,'I');box(t,-6,0,58,59,-3,4,DK[4]);box(t,-7,1,63,64,-4,5,GO);el(t,14,68,1,2.4,2.4,2.4,GO);},{crumb:2}),
+   ...[0,1,2].map(f=>P('sk'+f,(()=>{const v=V(-20,50,-8,16,76,20);for(let i=0;i<16;i++){const a=rn(i,3)*6.283,q=[3,8,13][f]*(.5+rn(i,8));put(v,Math.max(-20,Math.min(16,-2+cs(a)*q)),58+Math.abs(sn(a))*q*.8-f*f*.8,2+rn(i,1)*q*.9,f===0?'#ffffff':f===1?'#ffd070':'#ff8a2a',1);}return v;})(),[0,64,0],'bd',{noise:0})),
+   ...k.fire('ef',8,[[-5,50,-9,34,7,12,.3],[6,52,-9,28,6,10,1.4]],VIO,[0,58,0],'bd'),
+   // fire that leaks out of the holes in his sides
+   ...k.fire('eh',6,[[-23,56,14,15,2.8,6,.7],[25,64,-10,15,2.8,6,2.1]],VIO,[0,58,0],'bd'));
+  // head: helmet torn open below the eyes
+  ROOM(50,80,158,34);
+  parts.push(...AR('hd',[0,97,-2],'bd',t=>{
+     el(t,0,111,0,11.5,13,12.5,(x,y,z)=>y%7===0?DK[0]:'I');for(let y=100;y<=124;y++){const q=(y-111)/13.6;if(Math.abs(q)<1){const z=12.8*Math.sqrt(1-q*q);el(t,0,y,z,1.2,1,1.8,GO);el(t,0,y,-z,1.2,1,1.8,GO);}}
+     // the hollow: nothing but black behind eyes and mouth
+     el(t,0,99,8,9,7.5,10,null);el(t,0,103,2,8,7,8,'#050308');for(let x=-11;x<=11;x++)for(let y=102;y<=113;y++)for(let z=5;z<=16;z++){const a=Math.abs(x);if(a>1.6&&a<10&&y<107+a*.42&&y>104+a*.18)put(t,x,y,z,z>9?null:'#050308');}
+     // angry brows, thick and sharp
+     for(const s of [-1,1]){for(let i=0;i<=26;i++){const u=i/26;el(t,s*(1+u*13),107.6+u*6.6,14.6-u*6.5,2.2,1.9+u*.5,2.6,u>.9?GO:'I');}horn(t,[s*13,113,7],[s*17,115,3],[s*20,121,-3],2.2,.5,(x,y,z,q)=>q>.6?DK[4]:'I');
+      // cheek plates, riveted, ending in torn metal
+      for(let i=0;i<=20;i++){const u=i/20;el(t,s*(11-u*2.2),107-u*9,6+u*4.5,2.1,1.6,3.6-u*.8,u>.9?DK[4]:'I');}el(t,s*12,104,8,1.1,1.1,1.1,GO);el(t,s*11,100.5,10,1.1,1.1,1.1,GO);}
+     // the torn edge: shards of iron hang down like teeth
+     for(let i=-4;i<=4;i++){const a=Math.abs(i),x=i*2.05,z=14.4-a*a*.28,l=[7,4,8,5,4][a]+(i>0&&a%2?1.6:0);horn(t,[x,104.5,z],[x*1.02,103-l*.5,z+.9],[x*.96,103-l,z-.4],1.5,.5,(X,Y,Z,q)=>q>.3?'#d8d2e2':'I');}
+     seg(t,[0,112,13.6],[0,103.4,16],1.9,1.2,GO);
+     // broken crown: forged of two rings, points snapped, one melted
+     for(let a=0;a<60;a++){const w=a/60*6.283;el(t,cs(w)*12,118,sn(w)*12.6,1.7,1.5,1.7,GO);el(t,cs(w)*11.6,121,sn(w)*12.2,1.2,1,1.2,a%6<2?DK[0]:PAL.A[3]);}
+     for(let i=0;i<11;i++){const w=i/11*6.283+.25,L=[15,6,18,12,4,20,9,16,5,19,8][i],bk=L<7;horn(t,[cs(w)*12,119,sn(w)*12.6],[cs(w)*13.5,125,sn(w)*14],[cs(w)*(13+L*.14),120+L,sn(w)*(13.6+L*.14)],2.5,bk?1.7:.6,(x,y,z,q)=>bk&&q>.75?VF:q>.3&&q<.42?PAL.A[1]:GO);if(!bk)el(t,cs(w)*13.6,121,sn(w)*14.2,1.3,1.3,1.3,i%2?VF:DK[0]);}
+     // horns with rings; his left one is broken off
+     for(const s of [-1,1]){const br=s>0,e=br?[36,131,1]:[-38,149,5];horn(t,[s*9,113,-3],[s*33,111,-9],e,5.6,br?3:.8,(x,y,z,q)=>{return (q*(br?5:8))%1<.16?DK[0]:!br&&q>.86?DK[4]:'I';});if(br){for(let i=0;i<5;i++)horn(t,[36+cs(i*1.26)*1.8,130,1+sn(i*1.26)*1.8],[36+cs(i*1.26)*2.2,132,1+sn(i*1.26)*2.2],[36.6+cs(i*1.26)*2.4,134+hx(i,4)%4,1+sn(i*1.26)*2.4],1.1,.5,DK[4]);el(t,36,131.6,1,1.9,1.4,1.9,VW);}
+      horn(t,[s*11,103,-4],[s*24,98,-10],[s*31,107,-5],3,.7,(x,y,z,q)=>(q*12)%1<.2?DK[0]:'I');}
+     cut(t,[-10,121,8],[-2,108,14],1);},{crumb:10}));
+  // lower jaw: torn off iron, its joints stay inside the helmet
+  parts.push(...AR('jw',[0,103,0],'hd',t=>{for(const s of [-1,1]){el(t,s*8.8,103,0,1.9,2.6,2.6,GO);seg(t,[s*8.8,103,0],[s*8.6,95,5],2.2,2.2,'I');}
+     for(let i=0;i<=40;i++){const w=(i/40-.5)*2.9;el(t,sn(w)*9,93.6-cs(w)*.8,3+cs(w)*10.5,2.1,2.7,2.1,Math.abs(i-20)<3?GO:'I');}
+     for(let i=-4;i<=4;i++){const w=i*.3;horn(t,[sn(w)*9,95,3+cs(w)*10.6],[sn(w)*9,97,3.4+cs(w)*10.8],[sn(w)*8.4,98+[3,1.6,4.4,2,3][Math.abs(i)],2.6+cs(w)*10.4],1.4,.5,(x,y,z,q)=>q>.25?'#d8d2e2':'I');}
+     for(const [x,l] of [[-5,8],[0,14],[5,9]])horn(t,[x,92,12-Math.abs(x)*.3],[x*1.1,88,16],[x*1.2,92-l,15],2,.5,(a,b,c,q)=>q>.7?DK[4]:x?'I':GO);},{crumb:5,nocrack:1}),
+   P('ey',(()=>{const v=V(-12,100,6,12,116,17);for(const s of [-1,1])for(let x=2;x<=9;x++)for(let y=102;y<=113;y++)if(y<106.5+x*.42&&y>104.4+x*.2)for(let z=10;z<=13-(x>6?1:0);z++)put(v,s*x,y,z,x<7&&y<105.4+x*.42?'#ecd2ff':'#a04cff',1);return v;})(),[0,107,11],'hd',{noise:0}),
+   ...k.fire('eg',8,[[-8,109.5,13,17,1.9,9,.4],[8,109.5,13,17,1.9,9,1.9]],VIO,[0,107,12],'hd',{lean:-.45}),
+   // fire in the mouth, and the great breath of the roar (drawn upwards from 0, turned forwards in the pose)
+   ...k.fire('mf',8,[[-3.5,94,8,10,3,8,.9],[3.5,94,8,10,3,8,1.8]],VIO,[0,97,6],'hd'),
+   ...k.fire('mr',8,[[0,0,0,70,5.4,34,.2],[3,2,0,46,3.6,16,1.3],[-3,2,0,46,3.6,16,2.3]],VIO,[0,0,0],'hd'));
+  // shoulders: five plates, gold signs, spikes
+  ROOM(64,62,122,24);
+  parts.push(...AR('pa',[24,88,0],'bd',(t,s)=>{for(let q=4;q>=0;q--){const cx=31+q*4,cy=93-q*5.6,rx=14.5-q*1.1,ry=8.6-q*.5,rz=15.5-q*1.3;el(t,cx,cy,0,rx,ry,rz,(x,y,z)=>{const e=Math.hypot((x-cx)/rx,(z)/rz);return y<cy-ry*.3?DK[0]:e>.93?(q===0||q===4?GO:DK[4]):q===0&&e>.56&&e<.64?GO:'I';},0,(x,y)=>y>cy-ry*.55);for(let a=0;a<14;a++){const w=a/14*6.283;if(cs(w)>-.3)el(t,cx+cs(w)*rx*.9,cy+ry*.28,sn(w)*rz*.9,1.1,1.1,1.1,a%2?GO:DK[4]);}}
+     for(const [x,y,z,l,b] of [[24,99,-7,17,0],[31,101,-1,23,s==='L'],[39,97,5,18,0],[46,90,-4,13,0]])horn(t,[x,y-2,z],[x+2,y+l*.45,z],[x+(b?4:9),y+(b?l*.5:l),z-3],3.6,b?2.2:.6,(X,Y,Z,q)=>q<.14?GO:b&&q>.85?VF:q>.75?DK[4]:(q*9)%1<.2?DK[0]:'I');
+     if(s==='L'){hole(t,45,84,10,5,4,6);cut(t,[26,100,10],[42,92,14],1.2);}else cut(t,[24,101,-9],[44,92,-10],1.2);},{two:1,crumb:10}),
+   D('sR',[24,88,0],'paR',t=>{stab(t,[41,94,9],[.5,.7,.5],'axe');stab(t,[28,98,10],[.1,.7,.7],'arrow');},{crumb:3}),D('sL',[24,88,0],'paL',t=>{stab(t,[-34,99,-6],[-.2,.85,-.5],'sword');stab(t,[-46,88,6],[-.8,.5,.3],'arrow');stab(t,[-42,92,-3],[-.6,.8,-.1],'arrow');},{crumb:3}));
+  // endless arms
+  ROOM(80,-12,100,34);
+  parts.push(...AR('au',[36,84,0],'bd',t=>{lam(t,[36,86,0],[54,56,3],5,4,5,2.2,0);el(t,54,56,3,6.6,6.6,6.6,(x,y,z)=>Math.hypot(x-54,y-56)<2.6&&z>6?VF:Math.hypot(x-54,y-56)<4.2&&z>5?GO:'I');horn(t,[56,57,0],[64,61,-5],[70,70,-10],3.4,.6,(x,y,z,q)=>(q*8)%1<.2?DK[0]:q>.7?DK[4]:'I');horn(t,[56,55,0],[62,55,-6],[67,58,-12],2.2,.5,'I');},{two:1}),
+   ...AR('af',[54,56,3],'*au',(t,s)=>{lam(t,[54,54,3],[58,21,12],3.8,5.8,5,2.4,0);for(let i=0;i<4;i++)horn(t,[57+i*.5,48-i*7.4,3+i*2],[63,51-i*7.4,-1+i*2],[69-i*.7,57-i*7.4,-7+i*2],2.5,.6,(x,y,z,q)=>q>.7?DK[4]:'I');for(let a=0;a<28;a++){const w=a/28*6.283;el(t,58+cs(w)*6.6,23,12+sn(w)*6.6,1.8,2.6,1.8,a%4?GO:DK[0]);if(a%7===0)el(t,58+cs(w)*8,23,12+sn(w)*8,1.5,1.5,1.5,VF);}if(s==='L')hole(t,60,38,12,4,5,5);},{two:1}),
+   D('sA',[54,56,3],'afR',t=>{stab(t,[59,40,12],[.6,.2,.8],'arrow');stab(t,[57,33,14],[.3,-.1,.9],'arrow');},{crumb:3}),
+   // open hand: three plates per finger, long claws
+   ...T('ho',[58,20,12],'*af',t=>{el(t,58,14,13,7,6.4,5.4,'I');el(t,58,17,16,5.4,3,3,'I');el(t,58,17,18.4,2.4,2,1.2,VF);for(const [x,z,d] of [[-6,2,-5.4],[-2,4,-1.8],[2.4,4,2],[6.4,2,5.6]]){const A=[58+x,12,13+z],B=[58+x+d*.8,4,18+z],C=[58+x+d*1.2,-3,19+z],E=[58+x+d*1.3,-11,15+z];el(t,...A,2.8,2.8,2.8,DK[4]);lam(t,A,B,2,1.8,2,1,2);el(t,...B,2.1,2.1,2.1,DK[3]);lam(t,B,C,1.6,1.4,2,.9,0);horn(t,C,[C[0],C[1]-4,C[2]],E,1.7,.5,(a,b,c,q)=>q>.35?'#aaa3b8':'I');}lam(t,[51,16,13],[45,10,18],2.2,1.8,2,1,0);horn(t,[45,10,18],[43,5,20],[45,1,19],1.8,.5,(a,b,c,q)=>q>.35?'#aaa3b8':'I');},{crumb:6}),
+   ...T('hc',[58,20,12],'*af',t=>{el(t,58,12,14,8,7.4,8,'I');for(let i=-1;i<=2;i++){const x=56.4+i*3.6;seg(t,[x,15,20],[x,8,21],2.2,2.2,'I');el(t,x,15.5,21,2.3,2,2.3,DK[4]);horn(t,[x,15,22],[x,16,25],[x,15,28],1.6,.5,DK[4]);}lam(t,[50,14,15],[54,7,21],2.4,2,2,1,0);for(let i=0;i<26;i++){const w=i*2.4;put(t,58+cs(w)*8,7+i*.4,14+sn(w)*8,i%3?'#7c26d8':'#c88cff',1);}},{crumb:6}));
+  // cape: nine long torn strips; the edges smoulder in violet. He has no legs
+  ROOM(84,-20,98,34);
+  for(let i=0;i<NC;i++){const x0=(i-(NC-1)/2)*9.4,w=6.4;parts.push(D('c'+i,[x0*.72,90,-13],'bd',t=>{const L=78+[18,2,24,10,30,8,22,0,16][i];for(let y=0;y<L;y++){const u=y/L,xx=x0*(.72+u*.75),ww=w*(1+u*.35)*(u>.72?1-(u-.72)*2.6:1);for(let x=-ww;x<=ww;x+=.8){const q=rn(R(x*2)+i*31,y>>2,7),th=(u-.35)*.75;if(u>.35&&q<th)continue;const e=u>.5&&q<th+.07,hem=Math.abs(x)>ww-1.6,sg=u<.5&&y%16>4&&y%16<11&&Math.abs(Math.abs(x)-(y%16-7)*.5)<.8;put(t,xx+x,90-y,-13-u*12-Math.abs(x)*.14-sn(x*1.1)*.9,e?(q*991%1<.3?VF:VD):hem?DK[3]:y<4?GO:sg&&i%4===0?PAL.A[1]:(R(x)+i)%4===0?DK[0]:DK[1]);}}if(i%2===0)el(t,x0*.72,90,-13,2.4,2.4,2.4,GO);},{crumb:14}));}
+  for(let i=0;i<7;i++){const a=(i-3)*.42,x=sn(a)*14,z=cs(a)*7;parts.push(D('t'+i,[x,46,z],'bd',t=>{const L=36+hx(i,9)%22;for(let y=0;y<L;y++){const u=y/L,ww=4.8*(1-u*.72);for(let q=-ww;q<=ww;q+=.8){const g=rn(R(q*2)+i*9,y>>2,3),th=(u-.5)*.7;if(u>.5&&g<th)continue;put(t,x*(1+u*.5)+q,46-y,z+u*3+(y%7<2?.9:0),u>.5&&g<th+.06?VD:y%7===0&&u<.6?(i%2?DK[4]:GO):(R(q)+i)%3===0?DK[0]:DK[1]);}}},{crumb:10}));}
+  // the ring: burning stones, split by violet fire
+  ROOM(74,20,166,46);
+  const tail=k.fire('zz',6,[[0,2,0,26,3.2,13,.6]],VIO,[0,0,0],-1);
+  for(let i=0;i<NS;i++){const w=i/NS*6.283,x=cs(w)*62,y=92+sn(w)*62,z=-30,r=5.6+hx(i,2)%4;parts.push(D('s'+i,[x,y,z],-1,t=>{const ax=[];for(let a=0;a<7;a++){const u=rn(a,i)*6.283,q=rn(i,a,4)*2-1,c=Math.sqrt(1-q*q);ax.push([cs(u)*c,q,sn(u)*c,r*(.72+.24*rn(a,i,8))]);}el(t,x,y,z,r,r,r,(a,b,c)=>{const q=Math.abs(vn(a,b,c,5,i+9)-.5);return q<.035?VW:q<.085?VF:'I';},0,(a,b,c)=>ax.every(n=>(a-x)*n[0]+(b-y)*n[1]+(c-z)*n[2]<n[3]));},{crumb:6}));
+   tail.forEach((p,f)=>parts.push({...p,n:'f'+f+'_'+i,par:'s'+i}));}
+  /* the four weapons he forged for himself: thick, engraved, chipped, on fire. Local +y = away from him */
+  ROOM(26,-34,76,10);
+  const wrap=(t,y0,y1,r=1.5)=>{for(let y=y0;y<=y1;y++)el(t,0,y,0,r,.6,r,(y+40)%4<2?'L':DK[1]);},W4=[
+   ['sw',t=>{for(let y=0;y<=64;y++){const tp=y>50?(y-50)*.42:0,w=6-tp+(y%13<5?1.2:0)*(y<50?1:0);if(w<.4)continue;for(let x=-w;x<=w;x+=.5)for(let z=-2;z<=2;z++){const e=Math.abs(x)/w;if(Math.abs(z)>2.4-e*2.2)continue;if(Math.abs(x)<1.2&&y<48&&Math.abs(z)>1){put(t,x,y,z,y%8<5?VF:DK[0]);continue;}put(t,x,y,z,Math.abs(x)>w-1?'#aaa3b8':e>.55?DK[3]:'I');}}
+     hole(t,6.5,33,0,2.4,2.6,4);hole(t,-7,19,0,2,1.8,4);for(const s of [-1,1]){horn(t,[0,-2,0],[s*9,-3,0],[s*15,4,0],2.8,.7,(x,y,z,q)=>(q*7)%1<.25?DK[0]:GO);horn(t,[s*4,1,0],[s*8,5,0],[s*7,11,0],1.6,.5,'I');}el(t,0,-2,0,4,3.6,3.4,GO);el(t,0,-2,3,1.8,1.8,1.4,VW);wrap(t,-19,-5);el(t,0,-21,0,3,3,3,GO);horn(t,[0,-22,0],[0,-25,0],[0,-28,0],1.8,.5,'I');}],
+   ['wx',t=>{wrap(t,-30,48,1.6);for(const y of [-24,-10,4,14,46])el(t,0,y,0,2.8,1.6,2.8,GO);for(const s of [-1,1])for(let y=8;y<=56;y++){const v=(y-32)/24,o=21-v*v*5-(s>0&&y>40&&y<45?5:0),n=3+Math.pow(Math.abs(v),1.5)*13;for(let x=2;x<=o;x+=.5){if(x<n&&Math.abs(v)>.42)continue;const u=x/21;for(let z=-3;z<=3;z++){if(Math.abs(z)>3.3-u*2.9)continue;const rim=x>o-2,sg=Math.abs(Math.hypot(x-11,y-32)-5)<.7||Math.abs(y-32)<.7&&x>7&&x<15;put(t,s*x,y,z,rim?'#aaa3b8':sg&&Math.abs(z)>=1?VF:x>o-5?DK[3]:'I');}}}
+     el(t,0,32,0,5,8,4,GO);el(t,0,32,3.6,2.4,2.4,1.6,VW);horn(t,[0,48,0],[0,56,0],[0,68,0],2.8,.6,(x,y,z,q)=>q>.6?'#aaa3b8':'I');horn(t,[0,-30,0],[0,-32,0],[0,-34,0],2,.7,GO);}],
+   ['wp',t=>{wrap(t,-32,30,1.5);for(const y of [-28,-12,6,24])el(t,0,y,0,2.6,1.4,2.6,GO);for(let y=30;y<=74;y++){const u=(y-30)/44,w=(u<.25?2+u*22:7.5*Math.pow(1-(u-.25)/.75,.8))+(y%6<3?.9:0);for(let x=-w;x<=w;x+=.5)for(let z=-2;z<=2;z++){const e=Math.abs(x)/w;if(Math.abs(z)>2.5-e*2.2)continue;put(t,x,y,z,Math.abs(x)<1&&u<.8?(Math.abs(z)>1?VF:'I'):e>.78?'#aaa3b8':'I');}}
+     for(const s of [-1,1]){horn(t,[s*2,32,0],[s*14,32,0],[s*14,50,0],2.4,.6,(x,y,z,q)=>q>.7?'#aaa3b8':q<.2?GO:'I');horn(t,[s*2,29,0],[s*9,26,0],[s*10,18,0],1.6,.5,'I');for(let i=0;i<20;i++)for(let x=0;x<4;x++)if(!(i>12&&rn(x+i,s)<.35))put(t,s*(2+x+i*.35),27-i,sn(i*.5)*1.5,x%3===0?PAL.V[1]:PAL.V[0]);}hole(t,7,44,0,1.8,2.4,4);}],
+   ['wh',t=>{wrap(t,-32,30,1.8);for(const y of [-28,-14,0,16])el(t,0,y,0,3,1.6,3,GO);box(t,-15,15,30,50,-7,7,'I');for(const s of [-1,1]){box(t,s*16,s*18,28,52,-9,9,(x,y,z)=>(y===28||y===52||Math.abs(z)===9)?DK[4]:'I');box(t,s*19,s*21,31,49,-6,6,(x,y,z)=>Math.abs(x)===21&&Math.hypot(y-40,z)<4?VF:GO);box(t,s*10,s*11,29,51,-8,8,GO);for(const y of [33,47])for(const z of [-9,9])el(t,s*17,y,z,1.3,1.3,1.3,GO);}
+     /* a furnace in the head: violet bars of fire */for(const z of [-7,7])for(let x=-7;x<=7;x++)for(let y=34;y<=46;y++)put(t,x,y,z,(x+20)%4<1?'I':Math.abs(y-40)<3?VW:VF);for(let x=-5;x<=5;x+=5)horn(t,[x,50,0],[x,55,0],[x*1.3,62-Math.abs(x)*.6,0],2.6,.6,(a,b,c,q)=>q>.6?DK[4]:'I');hole(t,18,52,8,5,5,5);cut(t,[-15,49,7],[-8,31,8],1);}]];
+  W4.forEach(([n,f],i)=>{parts.push(D(n,[0,0,0],-1,f,{crumb:3}));parts.push(...k.fire(n+'f',6,[[[-5,24,0,34,2.2,10,.3],[5,30,0,34,2.2,10,1.3]],[[-19,34,0,26,2.6,10,.5],[19,34,0,26,2.6,10,1.4]],[[-6,38,0,30,2,9,.8],[6,42,0,30,2,9,1.9]],[[-9,49,0,22,3,9,.2],[9,49,0,22,3,9,1.1],[0,49,0,26,2.6,8,2.1]]][i],VIO,[0,0,0],n));});
+  // what a blow leaves on the floor: three pictures, the cracks race outwards
+  for(let f=0;f<3;f++){const Q=[24,44,64][f],v=V(-70,0,-30,70,2,110);for(let a=0;a<13;a++){let w=a/13*6.283+rn(a,2)*.3,x=0,z=42;for(let q=0;q<Q*(.75+.25*rn(a,9));q++){w+=(rn(a,q>>2,3)-.5)*.42;x+=cs(w);z+=sn(w);const r=Math.max(.5,2.4*(1-q/Q));for(let j=-r;j<=r;j++){const X=x-sn(w)*j,Z=z+cs(w)*j;if(Math.abs(X)<69&&Z>-29&&Z<109)put(v,X,0,Z,Math.abs(j)<r*.45?(q<Q*.6?'#ecd2ff':'#a04cff'):q<Q*.7?'#7c26d8':'#4a12a0',1);}}}parts.push(P('z'+f,crop(v),[0,0,42],-1,{noise:0}));}
+  parts.push(...k.fire('zf',6,[[-24,0,36,34,3.4,15,.2],[24,0,38,34,3.4,15,.9],[0,0,64,40,4,17,1.7],[-40,0,62,24,2.8,11,2.2],[40,0,58,24,2.8,11,2.8],[-12,0,50,22,2.4,10,3.1],[14,0,54,22,2.4,10,3.7]],VIO,[0,0,42],-1));
+  mk('maker','The Hollow Maker · planned',150,parts,'the last enemy of the game. He forged the three relics, was thrown into the sky for it, and wants them back. His helmet is torn open by his own rage; in the empty chest a forge still hammers; the weapons of everyone who tried to stop him are stuck in his armour. In the game only his shadow is seen: in the tutorial, when he calls down the meteors',[[0,62,10,'#a060ff',90,'bd'],[0,98,20,'#b878ff',46,'hd']],['Idle','Roar','Crush','Drags himself on','Call the meteors','Rise'],'Bosses');}yield;
  /* ===== meteors, craters, fire ===== */
  {k.B=[30,-20,90,30];const rock=D('rk',[0,0,0],-1,t=>{el(t,0,0,0,6.4,5.8,6.2,(x,y,z)=>{const q=Math.abs(sn(x*.9)+sn(y*.8+1)+sn(z*.85+2));return q<.5?['#ff8a2a',1]:y<-3?['#ffc864',1]:'I';},0,(x,y,z)=>rn(x>>1,y>>1,z>>1)>.12||Math.hypot(x,y,z)<4.4);});
   mk('c_meteor','Meteor',40,[rock,...k.fire('f',8,[[0,-2,0,62,4.6,22,.3],[3,0,2,38,2.8,10,1.5],[-3,0,-2,46,2.6,10,2.4]],k.HOT,NO,-1)],'falls from a black sky when the Hollow Maker closes his fist. The ring on the ground shows where',[[0,4,0,'#ff8a2a',70,0]],['Fall'],'Traps & machines');
@@ -71,17 +160,36 @@ window.CINE_POSE=(I,S,t,a,m)=>{const id=m.id;if(!IDS.has(id))return false;
  if(id==='c_crater'){return true;}
  if(id.startsWith('c_relic')){if(a==='In the ground'){S('root',[.2,0,.16],[0,17,0]);S('r',[PI,0,0]);}else S('r',[I.rx||0,t*1.2,I.rz||0],[0,I.ig?0:sn(t*1.7)*2+4,0]);return true;}
  if(id==='c_banner'){for(let i=0;i<4;i++)S('b'+i,[sn(t*3.4-i*.9)*.16*(i+1)*.5,0,0],[0,0,sn(t*3.4-i*.9)*.9*(i+.4)]);return true;}
- if(id==='maker'){/* slow as a mountain: every movement takes seconds, cape and ring lag behind */
-  const v=I.ct??(a==='Call the meteors'?t%11:a==='Rise'?Math.min(3.8,t%6):99),idle=v>90,br=sn(t*.6);
-  // v: 0..3.6 he rises (the stones of the ring catch fire one after another), 3.6..6.4 the right arm goes up, open hand, 6.4 the fist closes, 9 he sinks back
-  const up=idle?0:ez((v-3.7)/2.3)*(1-ez((v-9)/1.8)),fist=!idle&&v>6.4&&v<9.6,jo=fist?Math.exp(-(v-6.4)*2.4)*sn((v-6.4)*17):0,eye=idle?1:cl((v-3.1)/.25),lean=up*.1;
-  S('bd',[-lean*.7+jo*.03+br*.012,sn(t*.31)*.05-up*.16,jo*.02],[0,br*1.1+up*3-jo*1.6+(I.ig||idle?0:-90*(1-ez(v/3.4))),0]);S('hd',[.16-up*.34+(idle?0:.3*(1-ez((v-2.6)/1.2))),sn(t*.4)*.09+up*.12,jo*.03]);S('ey',NO,NO,eye<.02?OF:[1,eye*(fist?1.6:1),1]);fr('ef',8,11);
-  const g=GRIG(m,S),q=[-46-up*19,30+up*(112+jo*6),16+up*4],l=[46,26+br*2+up*4,22-up*4];
-  for(const [s,tg,dn] of [['R',[-q[0],q[1],q[2]],1],['L',[-l[0],l[1],l[2]],-1]]){const h=[dn*58,20,12];/* R part = his own left in the drawing; the raised arm is the R part */g.rch('au'+s,'af'+s,h,dn>0?[tg[0],tg[1],tg[2]]:[tg[0],tg[1],tg[2]],[dn*.9,dn>0?-.6+up*.5:-.5,-.7],[dn*.9,.1,-.6]);}
-  const cur=fist?1:0;S('hoR',[up*.15,0,0],NO,cur?OF:ON);S('hcR',[0,0,0],NO,cur?ON:OF);S('hoL',[.25+br*.05,0,0]);S('hcL',NO,NO,OF);for(const s of ['R','L'])S('pa'+s,[0,0,(s==='R'?1:-1)*(s==='R'?up*.35:0)+(s==='R'?1:-1)*br*.02]);
-  for(let i=0;i<NC;i++){const w=sn(t*.9-i*.7)*.07+sn(t*1.7-i*1.3)*.03,f=(i-(NC-1)/2);S('c'+i,[.1+w+up*.16+jo*.05,0,f*.03+w*.6]);}for(let i=0;i<7;i++)S('t'+i,[-.06+sn(t*1.1-i*.9)*.08,0,sn(t*.8-i)*.06]);
-  const y0=I.ig||idle?0:-90*(1-ez(v/3.4)),turn=t*.07+up*.5;for(let i=0;i<NS;i++){const w=i/NS*6.283,on=idle||v>.9+i*.16,A=w+turn,r=62+up*7+sn(t*.7+i*2)*1.6+jo*2,dx=cs(A)*r-cs(w)*62,dy=sn(A)*r-sn(w)*62+y0+up*5;S('s'+i,[0,0,turn],[dx,dy,0]);const fl=Math.floor(t*9+i)%2;/* tail of fire against the turning */for(let f=0;f<2;f++)S('f'+f+'_'+i,[0,0,w],[cs(w)*62,92+sn(w)*62,-30],on&&fl===f?(fist?[1.3,1.5,1.3]:ON):OF);}
-  ['sw','wx','wp','wh'].forEach((n,i)=>{const A=[2.45,2.0,1.14,.7][i]+sn(t*.5+i*1.7)*.04,r=90+up*8;S(n,[0,0,A-PI/2],[cs(A)*r*.94,84+sn(A)*r*.72+sn(t*.7+i*2)*3+y0,-20]);});return true;}
+ if(id==='maker'){/* slow and crushing (owner): every movement takes seconds and nothing stops it; the weight arrives last. cape, ring and weapons lag behind */
+  const CALL=a==='Call the meteors',v=I.ct??(CALL?t%11:a==='Rise'?Math.min(3.8,t%6):99),idle=v>90,br=sn(t*.6),acts={Roar:6.5,Crush:8,'Drags himself on':6},w0=idle&&acts[a]?t%acts[a]:0,
+   rr=a==='Roar'&&idle,cu=a==='Crush'&&idle,dg=a==='Drags himself on'&&idle,bump=(x,a0,b0,c0,d0)=>ez((x-a0)/(b0-a0))*(1-ez((x-c0)/(d0-c0)));
+  // v: 0..3.6 he rises, 3.6..6.4 the right arm goes up, open hand, 6.4 the fist closes, 9 he sinks back
+  const up=idle?0:ez((v-3.7)/2.3)*(1-ez((v-9)/1.8)),fist=!idle&&v>6.4&&v<9.6,sh=(x,t0,k0=17)=>x>t0?Math.exp(-(x-t0)*2.4)*sn((x-t0)*k0):0,eye=idle?1:cl((v-3.1)/.25),
+   // Roar: breathes in for 1.8 s, then it breaks out of him
+   inn=rr?bump(w0,0,1.7,1.9,2.15):0,out=rr?bump(w0,1.95,2.2,4.6,5.6):!idle?Math.max(bump(v,2.7,3,3.9,4.5)*.7,bump(v,6.3,6.5,8,9)):0,
+   // Crush: 3 s up, half a second of stillness, .22 s down, then he leans on his fists
+   cr=cu?ez(w0/3)*(1-e5((w0-3.5)/.22)):0,dn=cu?e5((w0-3.5)/.22)*(1-ez((w0-5.9)/1.8)):0,jo=(fist?sh(v,6.4):0)+(cu?sh(w0,3.72,21)*1.6:0),trem=(cu&&w0>2.6&&w0<3.5||out>.5?1:0)*sn(t*47)*.5,
+   rage=cl(Math.max(out,cu?Math.max(cl((w0-1.2)/1.6)*(1-dn),dn*1):0,fist?1:0,idle?0:up*.7)),beat=I.ig?(v>6.35&&v<6.85?1:0)/* in the tutorial he stays a shadow: the cracks only flare when the fist closes */:rage>.5?1:idle||v>3.1?(sn(t*2.1)>.55?1:0):0;
+  const dr=dg?w0/3:0,pull=dg?sn(dr*PI*2)*.5+.5:0,y0=I.ig||idle?0:-90*(1-ez(v/3.4)),by=br*1.1+up*3-jo*1.6+inn*4-out*3+cr*9-dn*19+(dg?-9+Math.abs(sn(w0*PI/3))*3.5:0)+y0;
+  S('bd',[br*.012-up*.07+jo*.03-inn*.16+out*.17-cr*.2+dn*.42+(dg?.2:0),sn(t*.31)*.05-up*.16+(dg?sn(w0*PI/3*1)*.16*(w0<3?1:-1):0),jo*.02+trem*.012],[trem*.5,by,dn*5-cr*4+out*4]);
+  const jaw=.44+br*.04+out*.62+cr*.25+dn*.3+(CALL||!idle?up*.15:0)+Math.max(0,trem)*.05*out-inn*.1;
+  S('hd',[.16-up*.34-inn*.28+(out&&rr?out*-.08:0)-cr*.18-dn*.22-(dg?.2:0)+(idle?0:.3*(1-ez((v-2.6)/1.2))),sn(t*.4)*.09*(1-rage)+up*.12,jo*.03+trem*.02],[0,8.5,5]);S('jw',[cl(jaw,.05,.85),0,0]);
+  S('ey',NO,NO,eye<.02?OF:[1,eye*(rage>.5?1.25:1),1]);const pic=(n,N,s,on=1,rot,pos,o=0)=>{const f=Math.floor(t*s+o)%N;for(let i=0;i<N;i++)S(n+i,rot||NO,pos||NO,i===f&&on?ON:OF);};
+  pic('ef',8,11);pic('eh',6,11);pic('eg',8,13,eye>.5);pic('mf',8,13,eye>.5);pic('mr',8,15,out>.55&&!I.ig,[1.42,0,0],[0,98,10]);
+  for(const n of ['bd','hd','paR','paL','auR','auL','afR','afL']){S(n+'x',NO,NO,beat?OF:ON);S(n+'y',NO,NO,beat?ON:OF);}
+  // the forge in his chest: the hammer is lifted slowly and falls, sparks fly; it beats faster when he rages
+  {const H=rage>.5?1.1:2,h=(t%H)/H,lf=h<.78?ez(h/.72):1-Math.pow((h-.78)/.1,2),hz=h>.88?Math.max(0,sn((h-.88)/.12*PI))*.08:cl(lf);S('hm',[0,0,-.5*hz]);const sp=h>.88?Math.floor((h-.88)/.04):9;for(let i=0;i<3;i++)S('sk'+i,NO,NO,i===sp?ON:OF);const g=t*.5;S('g0',[0,0,g]);S('g1',[0,0,-g*12/9+.17]);}
+  const g=GRIG(m,S);/* the arms hang from the moving body */g.s('bd',[br*.012-up*.07+jo*.03-inn*.16+out*.17-cr*.2+dn*.42+(dg?.2:0),sn(t*.31)*.05-up*.16+(dg?sn(w0*PI/3)*.16*(w0<3?1:-1):0),jo*.02+trem*.012],[trem*.5,by,dn*5-cr*4+out*4]);
+  for(const [s,d] of [['R',1],['L',-1]]){const h=[d*58,20,12];let q=s==='R'?[46+up*19,30+up*(112+jo*6),16+up*4]:[46,27+br*2+up*4,22-up*4],pole=[d*.9,-.55+(s==='R'?up*.5:0),-.7];q[1]+=y0;
+   if(inn||out&&rr){const z=Math.max(inn,0);q=mixq(q,[74,62,-14],inn);q=mixq(q,[78,48,18],rr?out:0);}
+   if(cr||dn){q=mixq(q,[34,150,26],cr);q=mixq(q,[20,14-jo*2,46],dn);pole=[d*(1-.1*cr),-.4-cr*.1,-.5];}
+   if(dg){/* one arm reaches far out and strikes the ground, then drags him while the other one lifts */const u=((w0/6+(d<0?.5:0))%1),pl=u<.55,z=pl?44-u/.55*40:4+ez((u-.55)/.45)*40,l=pl?0:sn((u-.55)/.45*PI)*30;q=[44+l*.35,27+l,z];}
+   g.rch('au'+s,'af'+s,h,[d*q[0],q[1],q[2]],pole,[d*.9,.1,-.6]);
+   const cl0=s==='R'&&fist||cu&&w0>1.2&&w0<6.4;S('ho'+s,[s==='R'?up*.15:.25+br*.05-out*(rr?.5:0),0,0],NO,cl0?OF:ON);S('hc'+s,NO,NO,cl0?ON:OF);S('pa'+s,[0,0,(s==='R'?1:-1)*((s==='R'?up*.35:0)+cr*.4+br*.02+(rr?out*.14:0))]);}
+  for(let i=0;i<NC;i++){const w=sn(t*.9-i*.7)*.07+sn(t*1.7-i*1.3)*.03+out*sn(t*9-i)*.05,f=(i-(NC-1)/2);S('c'+i,[.1+w+up*.16+jo*.05+out*.24-dn*.3+cr*.15,0,f*(.03+out*.05)+w*.6]);}for(let i=0;i<7;i++)S('t'+i,[-.06+sn(t*1.1-i*.9)*.08-dn*.3+out*.1,0,sn(t*.8-i)*.06]);
+  const turn=t*.07+up*.5,big=out*9+up*7+cr*5-inn*7;for(let i=0;i<NS;i++){const w=i/NS*6.283,on=idle||v>.9+i*.16,A=w+turn,r=62+big+sn(t*.7+i*2)*1.6+jo*2,dx=cs(A)*r-cs(w)*62,dy=sn(A)*r-sn(w)*62+y0+up*5-dn*12;S('s'+i,[0,0,turn],[dx,dy,0]);const fl=(Math.floor(t*11)+i*5)%6;/* tail of fire against the turning */for(let f=0;f<6;f++)S('f'+f+'_'+i,[0,0,w+PI],[cs(w)*62,92+sn(w)*62,-30],on&&fl===f?(rage>.5?[1.25,1.35,1.25]:ON):OF);}
+  ['sw','wx','wp','wh'].forEach((n,i)=>{const A=[2.72,2.1,1.04,.42][i]+sn(t*.5+i*1.7)*.04,r=96+big*.9;S(n,[0,sn(t*.4+i)*.25,A-PI/2],[cs(A)*r*1.02,82+sn(A)*r*.66+sn(t*.7+i*2)*3+y0-dn*10,-24]);pic(n+'f',6,11,idle||v>3.1,0,0,i*2);});
+  const zi=cu&&w0>3.72&&w0<6.6?Math.min(2,Math.floor((w0-3.72)/.1)):-1;for(let i=0;i<3;i++)S('z'+i,NO,NO,i===zi?ON:OF);pic('zf',6,12,zi===2&&w0>3.95&&w0<5.9);return true;}
  return true;};
 
 /* ---------- part 3: what happens in the game ---------- */
