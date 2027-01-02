@@ -3,7 +3,7 @@ At every edge it looks for the next ground ahead and only jumps when it can reac
 import os
 from playwright.sync_api import sync_playwright
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))
-JS='''([hero,from])=>{const V=__vox,G=V.G,TS=V.TS,K=V.KEYS;localStorage.removeItem('momo3d-run');newGame(hero,9);ov(null);G.gs=gearStats();const p=G.p,E=G.sk,log=[];let n=0,falls=0,hits0=0,say='';
+JS='''([hero,from])=>{const V=__vox,G=V.G,TS=V.TS,K=V.KEYS;localStorage.removeItem('momo3d-run');newGame(hero,9);ov(null);G.gs=gearStats();G.en=G.en.filter(e=>!e.sky);/* only the way is tested here; the army has tools/sky_army.js */const p=G.p,E=G.sk,log=[];let n=0,falls=0,hits0=0,say='';
  const F=i=>()=>[E.fe[i].x,E.fe[i].z],W=(x,z)=>()=>[x*6,z*6],use=q=>({use:q});
  const S=[['first isles',W(44,16.5),W(52,20),W(60,24.5),W(65.4,25.4),W(73,29.5),W(84.5,35.5),W(94,42),W(100,44)],['ferry',W(108,46.5),F(0),W(144,53)],['wind ridge',W(149.6,54.4),W(152.5,56.8),W(157,62.9),W(161.4,69),W(163.5,76)],['storm',W(160,84),W(153,92),W(147.6,98)],['tipping',W(138,99.5),W(129.5,101),W(119.4,104.9),W(108.4,109.3),W(98,113)],
   ['side: lone 1',W(90,103),F(1),W(90,86),F(1),W(90,106)],['rope 1',W(84,116),W(81.5,119.6),use('rope')],['wreck',W(44,153),W(49,159)],['tower isle',W(57.8,160.5),W(64.5,165),W(71.4,168.4),W(77.6,172.2),W(84,176.6),W(90.3,181),W(97,185)],
