@@ -400,7 +400,7 @@ In the game: `I.ig`, lean `I.tx/I.tz`, `I.load` (weight on the seesaw), `I.bk` (
 `tools/sky_walk.py` = a bot walks everything incl. all side isles, scale, sails and ropes; prints `done:true` for momo, rook and rusty (Jan 2; the pure way takes 3–4 min, the rest of the 40 min must come from fights, quest and bosses). Run it after every change of the map.
 Places where somebody lands or jumps off stay free of trees (`SK.open9`). The three convoy ferries share one beat (9 s), each waits for the next. `E.low` must follow the hero on a rope (long ropes go 15 blocks down), or the game takes the ride for a fall. Hand-placed trees and ruins: `SK.HAND`, wild grass in town: `SK.garden`.
 Done: map, portal `portal9`, song `sky`, ambience, flyover, run save. World 9 is on the world map only when `window.__sky` is set; the game builds its models only when world 9 loads (`skyLater`).
-Private test page for the owner: artifact "Skyreef Isles: test" = the game with `window.__sky=1` and a button that goes straight there (its index.html is made from index.html, see `tools/sky_test_page.py`). Never put world 9 into the public game before it is finished.
+Private test page for the owner: artifact "Skyreef Isles: test" (slug 50f4ac70-ee19-44ba-b754-192d8d5bd311) = the game with `window.__sky=1` and a button that goes straight there (its index.html is made from index.html, see `tools/sky_test_page.py`). Never put world 9 into the public game before it is finished.
 Still missing: the army in the game, both bosses, mini boss (siege tower), village with sailors and the four lost islands, songs `mini9`/`boss9`.
 
 ### Thornwood water and lily pads
