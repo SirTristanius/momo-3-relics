@@ -1265,7 +1265,7 @@ const INDEX=[
  ['Daggers',0,'w_irondag w_venomdag w_boltdag'],
  ['Items',1,'p_gem p_heart bp dkey gkey seal|Sun_seal charm idol parcel oilcrate mitten'],
  ['Chests',1,'p_key chest chest_rare chest_epic_mush|Epic_chest_·_Mine chest_epic_moss|Epic_chest_·_Thornwood chest_epic_crystal|Epic_chest_·_Crystal chest_epic_sand|Epic_chest_·_Dunes chest_epic_frost|Epic_chest_·_Frost chest_boss chestb'],
- ['Portals',1,'rune portal portal2 portal3 portal4 portal5 portal6 portal7 portal8 p_rift'],
+ ['Portals',1,'rune portal portal2 portal3 portal4 portal5 portal6 portal7 portal8 portal9 p_rift'],
  ['Key doors & gates',1,'door_key_mine|Key_door_·_Mine door_gate_mine|Switch_gate_·_Mine door_key_thorn|Key_door_·_Thornwood door_gate_thorn|Switch_gate_·_Thornwood door_key_crystal|Key_door_·_Crystal door_gate_crystal|Switch_gate_·_Crystal door_key_dunes|Key_door_·_Dunes door_gate_dunes|Switch_gate_·_Dunes door_key_frost|Key_door_·_Frost door_gate_frost|Switch_gate_·_Frost'],
  ['Boss gates',1,'vaultdoor thornwall greatdoor sungate frostgate e_sgate g_gate runeseal'],
  ['Maze walls',1,'mwall_mine|Maze_wall_·_Mine mwall_thorn|Maze_wall_·_Thornwood mwall_crystal|Maze_wall_·_Crystal mwall_dunes|Maze_wall_·_Dunes mwall_frost|Maze_wall_·_Frost'],
@@ -4810,7 +4810,7 @@ function newGame(hero,lvl){lvl=lvl??G.lvl??1;if(hero==='rusty'&&SAVE.hero==='rus
  else if(mine){G.vault={x:qx,z:qz,R:(A[3]-2)*BS,started:false,cleared:false};const I=add(mkInst('chestb',qx,gy(qx,qz),qz-20,PI,'Still',{s:1.2,open:0}));G.chests.push({x:qx,z:qz-20,y:gy(qx,qz),I,open:false,big:true,tier:'rare'});}
  if(lvl<=1)for(let i=0;i<14;i++){const side=i%2?-1:1,x=side<0?-EXT*BS-60-hx(i,1)%50:(LW+EXT)*BS+60+hx(i,2)%50,z=10+i*92+hx(i,3)%30,y=-10+hx(i,4)%70;add(mkInst('isl'+(i%4),x,y,z,hx(i,5)%6,'Still',{s:1+(hx(i,6)%6)/8}));}
  if(AR)for(const [x,z,top,an] of AR.pil){const cx=x*BS+3,cz=z*BS+3,ix=-Math.cos(an),iz=-Math.sin(an);add(mkInst('p_torch',cx,top*BS,cz,0,'Still',{s:.8}));if(!thorn&&!frost&&!tut)add(mkInst(mine?'bannerM':'bannerQ',cx+ix*3.6,top*BS-19,cz+iz*3.6,Math.atan2(ix,iz),'Still'));}
- let ppr=A[3]-3.5;while(ppr>2.5){const [tx,tz]=bw(A[0],A[1]+ppr);if(waterTop(tx,tz)==null&&Math.abs(gy(tx,tz)-A[2]*BS)<1)break;ppr-=.5;}const [px,pz]=bw(A[0],A[1]+ppr);if(!tut){G.portal=add(mkInst(['','portal','portal2','portal3','portal4','portal5','portal6','portal7','portal8','portal'][lvl],px,gy(px,pz)-40,pz,PI,'Still',{s:1,va:0}));G.portal.y0=gy(px,pz);G.portal.rise=0;}else G.portal=null;
+ let ppr=A[3]-3.5;while(ppr>2.5){const [tx,tz]=bw(A[0],A[1]+ppr);if(waterTop(tx,tz)==null&&Math.abs(gy(tx,tz)-A[2]*BS)<1)break;ppr-=.5;}const [px,pz]=bw(A[0],A[1]+ppr);if(!tut){G.portal=add(mkInst(['','portal','portal2','portal3','portal4','portal5','portal6','portal7','portal8','portal9'][lvl],px,gy(px,pz)-40,pz,PI,'Still',{s:1,va:0}));G.portal.y0=gy(px,pz);G.portal.rise=0;}else G.portal=null;
  const [sx,sz]=bw(R0[0],R0[1]-4);G.cp={x:sx,y:gy(sx,sz),z:sz};GH.reset();const H0=HERO[hero];
  G.p={x:sx,y:gy(sx,sz),z:sz,vx:0,vy:0,vz:0,ry:0,ground:true,coyote:0,buf:0,jumps:0,glide:false,roll:0,rollCd:0,rd:[0,1],inv:0,hp:maxHP(),atk:null,phase:0,hs:0,turn:0,land:0,flip:0,cut:false,fallV:0};
  G.pI=add({player:1,m:heroModel(),x:sx,y:0,z:sz,ry:0,anim:'Play',t:0,s:.6});
@@ -6507,13 +6507,13 @@ let SCALE=null;const SND=window.SOUND?window.SOUND({ac:()=>AC,music:musBus,fx:sf
 function acStart(){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended'&&!document.hidden)AC.resume();}catch(e){}}
 for(const ev of ['pointerdown','keydown','touchend'])window.addEventListener(ev,acStart,{passive:true});
 document.addEventListener('visibilitychange',()=>{if(AC)try{document.hidden?AC.suspend():AC.resume();}catch(e){}});
-const WTH=['meadow','meadow','mine','thorn','crystal','dunes','frost','ember','haunt','meadow'];
+const WTH=['meadow','meadow','mine','thorn','crystal','dunes','frost','ember','haunt','sky'];
 // who is fighting you right now (boss or mini boss)?
 function sndBoss(){if(G.mini&&!G.mini.dead)return G.mini;if(!G.lockC&&G.state!=='cine')return null;return G.en.find(e=>!e.dead&&['queen','matriarch','bramble','wyrm','titan','djinn','rime','forge','hollow'].includes(e.t)&&e.state!=='wait')||null;}
 // the theme of the place Momo is in; Frostbite Peaks has one for the sled, the ice cave and Frosthold
 function sndPlace(){const l=G.lvl||0,F=G.fr;if(l===7&&G.em&&G.em.wag){if(G.em.wag.st==='go'&&G.em.wag.dir>0)return 'oreride';if(G.em.lift.st==='down'&&G.em.lift.foe&&!G.em.lift.foe.dead)return 'mini7';}if(l===8)return G.hg&&G.hg.w?'haunt_g':'haunt';if(l!==6||!F)return l?WTH[l]:'title';if(G.ride)return 'sled';if(F.cave)return 'icecave';return F.hall||['fort','ramp','mini'].includes(F.kind)?'hold':'frost';}
-const SURF={44:'grass',45:'dirt',49:'stone',40:'stone',41:'stone',47:'stone',65:'sand',66:'stone',1:'grass',17:'grass',16:'grass',2:'dirt',3:'dirt',19:'dirt',4:'dirt',5:'wood',12:'wood',18:'wood',20:'wood',25:'sand',26:'sand',29:'stone',33:'snow',36:'snow',38:'snow',57:'snow',58:'snow',35:'ice',37:'ice',53:'ice',55:'ice',60:'ice',54:'ice',22:'crystal',23:'crystal',24:'crystal',21:'stone'};
-function sndSurf(){const p=G.p;if(p.onDyn)return G.lvl===5||G.lvl===6?(G.lvl===6?'ice':'sand'):'wood';const x=Math.floor(p.x/BS),z=Math.floor(p.z/BS),y=Math.floor((p.y-.6)/BS);if(gget(x,Math.floor((p.y+1)/BS),z)===9)return 'water';return SURF[gget(x,y,z)]||'stone';}
+const SURF={70:'grass',75:'dirt',71:'dirt',72:'stone',73:'stone',74:'wood',44:'grass',45:'dirt',49:'stone',40:'stone',41:'stone',47:'stone',65:'sand',66:'stone',1:'grass',17:'grass',16:'grass',2:'dirt',3:'dirt',19:'dirt',4:'dirt',5:'wood',12:'wood',18:'wood',20:'wood',25:'sand',26:'sand',29:'stone',33:'snow',36:'snow',38:'snow',57:'snow',58:'snow',35:'ice',37:'ice',53:'ice',55:'ice',60:'ice',54:'ice',22:'crystal',23:'crystal',24:'crystal',21:'stone'};
+function sndSurf(){const p=G.p;if(p.onDyn)return G.lvl===9?(/fly2|tip1/.test(p.onDyn.f&&p.onDyn.f.id||'')?'wood':'grass'):G.lvl===5||G.lvl===6?(G.lvl===6?'ice':'sand'):'wood';const x=Math.floor(p.x/BS),z=Math.floor(p.z/BS),y=Math.floor((p.y-.6)/BS);if(gget(x,Math.floor((p.y+1)/BS),z)===9)return 'water';return SURF[gget(x,y,z)]||'stone';}
 const EHIT={lghost:'metal',scare:'plant',bknight:'metal',rwitch:'plant',rpup:'shell',wwisp:'shade',gkeep:'flesh',hollow:'plant',slime:'slime',queen:'slime',bat:'wing',owl:'wing',matriarch:'wing',gloom:'wing',burr:'plant',bramble:'plant',wyrm:'flesh',shard:'crystal',shardback:'crystal',titan:'crystal',beetle:'shell',scorp:'shell',scorpk:'shell',djinn:'wind',yeti:'flesh',wolf:'flesh',iguard:'metal',lbat:'wing',tbrk:'metal',gbomb:'flesh',cimp:'flesh',lcent:'shell',mortar:'metal',lmage:'lava',hound:'lava',wyrml:'metal',forge:'metal',fmage:'ice',rime:'ice',jarl:'flesh',shade:'shade'},EDIE={lghost:'crumble',scare:'crumble',bknight:'crumble',rwitch:'crumble',rpup:'crumble',wwisp:'shade',lbat:'crumble',tbrk:'crumble',gbomb:'crumble',iguard:'crumble',cimp:'crumble',lcent:'crumble',mortar:'crumble',lmage:'crumble',shade:'shade',slime:'slime',bat:'wing',owl:'owl',burr:'plant',shard:'crystal',beetle:'shell',scorp:'shell',yeti:'beast',wolf:'wolf',fmage:'ice'};
 const EROAR={queen:'queen',matriarch:'owl',gloom:'owl',wyrm:'wyrm',bramble:'wyrm',titan:'titan',shardback:'titan',djinn:'djinn',scorpk:'beast',rime:'rime',jarl:'jarl',hound:'hound',wyrml:'wyrml',forge:'forge',gkeep:'keep',hollow:'tree'};
 const SW={};// last seen player state
@@ -8640,15 +8640,15 @@ var SK={
  AW:.52,
  hOf(i,x,z){const s=SK.ISL[i];if(s[5]==null)return s[2];const u=clamp(((x-s[0])*(s[5]-s[0])+(z-s[1])*(s[6]-s[1]))/((s[5]-s[0])**2+(s[6]-s[1])**2),0,1);return Math.round(s[2]+(s[7]-s[2])*u);},
  // flying islands: model, the two ends [x,z,height], seconds for the way there and back, start
- FE:[['sk_temple',38,[118.6,47.5,26],[134.6,50.5,26],15,0],['si_fly0',20,[90,97.6,31],[90,95.2,33],9,.3],['si_fly1',20,[91.6,301,27],[83,312,28],9,0],['si_fly0',20,[76.4,308,28],[75.6,321,28],8,.35],['si_fly2',17,[68.6,324,28],[68.2,325,32.4],7.5,.1],['si_fly2',17,[36.2,321.6,33],[34,321,34],6,.4],['si_fly1',20,[143.6,452.6,28],[140.2,471.4,28],9,.2]],
+ FE:[['sk_temple',38,[118.6,47.5,26],[134.6,50.5,26],15,0],['si_fly0',20,[90,97.6,31],[90,95.2,33],9,.3],['si_fly1',20,[91.6,301,27],[83,312,28],9,0],['si_fly0',20,[76.4,308,28],[75.6,321,28],9,.52],['si_fly2',17,[68.6,324,28],[68.2,325,32.4],9,.04],['si_fly2',17,[36.2,321.6,33],[34,321,34],6,.4],['si_fly1',20,[143.6,452.6,28],[140.2,471.4,28],9,.2]],
  // tipping pieces: model, x, z, height, half length, half width, steepest lean
- TI:[['sk_tip',133.7,100,28.2,46,20,.1],['si_tip0',118.8,105,28.2,26,18,.14],['si_tip1',107.6,109.6,28.8,25,17,.13],['si_tip1',146,199.5,43,25,17,.19],['si_tip0',104.6,391.5,37.4,26,18,.17]],
+ TI:[['sk_tip',133.7,100,28.2,46,20,.1],['si_tip0',119.6,104.8,28.2,26,18,.14],['si_tip1',108.6,109.3,28.5,25,17,.13],['si_tip1',146,199.5,43,25,17,.19],['si_tip0',104.6,391.5,37.4,26,18,.17]],
  // breaking pieces (the tower isle sk_break with its eight pieces is BT)
- BR:[[72.6,169,22.6,0],[78.9,172.8,23,1],[85,177,23.4,2],[91,181.4,23.8,0],[58.6,361,40,1],[64.2,365.6,40,0],[69.7,370.7,39.6,2],[75,376,39,1]],BT:[62,164,22],
+ BR:[[71.4,168.4,22.3,0],[77.6,172.2,22.8,1],[84,176.6,23.3,2],[90.3,181,23.7,0],[58.6,361,40,1],[64.2,365.6,40,0],[69.7,370.7,39.6,2],[75,376,39,1]],BT:[61.3,164,22],
  // slide ropes: start, end [x,z,height of the rope above the void in blocks]
  RO:[[[81.5,121.5,35.6],[49,149.5,26]],[[133,217.4,47.6],[146.4,240.6,41]],[[148.4,244.6,40.6],[138,266.6,35]],[[134.4,270.4,34.6],[119.5,289,29.6]],[[130,409.6,41.6],[150.6,435.4,32]]],
  // rising wind: x, z, bottom, top, always on
- UP:[[116.2,196.6,24,46,0],[134.6,391.4,36,50.5,1]],
+ UP:[[116.2,196.6,24,46,0],[133.6,391.8,32.5,50.5,1]],
  // gusts [x0,z0,x1,z1, direction, seconds calm, first]; lightning [x,z,radius]; rods
  GU:[[139,46,171,80,-PI*.25,3.4,0],[116,192,142,219,PI*.5,4.2,1],[36,343,57.5,364,0,3.6,.5],[57.5,357,80,381,PI*.25,4.4,2],[109,388,134,413,PI,4.6,1]],
  ZA:[[156,94,13],[128,205,13],[88,384,11],[47,353,9]],ROD:[[150,90],[160,101],[158,85],[121,200],[133,211],[83,380],[92,390],[50,350]],
@@ -8670,6 +8670,10 @@ function skyCell(x,z){const Q=SK.at(x+.5,z+.5);if(!Q)return true;const [i,q]=Q,s
  return true;}
 // how grass, earth, rock, marble and planks look (drawn only, 6 x 6 x 6 voxels)
 SK.pal={e:['#3c7a30','#4a8c38','#5f9e40','#98c858'],g:['#2e6c34','#3a7e38','#4b9040','#7cbc54'],h:['#2a6434','#337438','#42843c','#70b04e']};
+// where tall grass may grow on the town isle: never on the old quarter, round houses or on the way
+SK.garden=(x,z)=>!(x<24&&z<19)&&![[37,4.5,5],[23,20,5],[33,18,3],[37.5,13,3.5],[29,13,2.5],[33,11,2.5],[36,8,2.5],[30.5,24,3]].some(([a,b,r])=>Math.hypot(a-x-.5,b-z-.5)<r);
+// trees and ruins set by hand: town isle and the six isles round the arena [model, x, z, size]
+SK.HAND=[['si_tr1',42,9,.9],['si_tr0',38,24,.95],['si_tr2',26.5,26,.85],['si_tr1',17,23.5,.9],['si_tr3',9,20.5,.8],['si_tr0',33,3.4,.8]];
 SK.block=(v,bx,by,bz,t,x0,y0,z0)=>{const open=!SOLID(gget(bx,by+1,bz)),N=(a,b)=>SOLID(gget(bx+a,by,bz+b)),n=[N(-1,0),N(1,0),N(0,-1),N(0,1)],low=GQ==='low';
  const tone=(X,Z)=>{const q=sn(X*.06+Z*.03+1)+sn(Z*.08-X*.025)+sn((X+Z)*.04+2);return q>.95?'e':q<-.75?'h':'g';};
  for(let z=0;z<6;z++)for(let x=0;x<6;x++){const X=x0+x,Z=z0+z,ed=(x===0&&!n[0])||(x===5&&!n[1])||(z===0&&!n[2])||(z===5&&!n[3]),in1=(x<=1&&!n[0])||(x>=4&&!n[1])||(z<=1&&!n[2])||(z>=4&&!n[3]);
@@ -8681,7 +8685,7 @@ SK.block=(v,bx,by,bz,t,x0,y0,z0)=>{const open=!SOLID(gget(bx,by+1,bz)),N=(a,b)=>
    else if(t===73){const q=((X%12)+12)%12,w=((Z%12)+12)%12,tile=(Math.floor(X/12)+Math.floor(Z/12))%2,br=hx(Math.floor(X/12),Math.floor(Z/12),5)%7===0;if(open&&y===5){c=q===0||w===0?'#746c86':br&&Math.hypot(q-(hx(Math.floor(X/12),2)%12),w-(hx(Math.floor(Z/12),3)%12))<3.6?'#4b9040':tile?'#9d96aa':'#b2acba';if((q===1||w===1)&&!br)c=tile?'#aca5b6':'#c4bfca';if(!br&&q>4&&q<8&&w>4&&w<8&&hx(Math.floor(X/12),Math.floor(Z/12),9)%5===0)c='#d6a53c';}else c=Y%6===0?'#8f86a0':ed?'#c2bcc8':'#a49eb0';}
    else if(t===74){const p=Math.floor((X+300)/4),o=(X+300)%4===0;c=o?'#4a2e1c':hx(p,Math.floor((Z+p*7)/17))%4===0?'#9a6a40':hx(p,Math.floor((Z+p*7)/17))%4===1?'#8a5c36':'#7e5432';if((Z+p*7)%17===0)c='#573d2e';if(y<4)c=y===0?'#452f24':'#624026';}
    if(c)put(v,X,Y,Z,c,g);}}
- if(!open)return;const C=CELL&&CELL[bz*LW+bx],q=LVL===9?SK.at(bx+.5,bz+.5):null,wild=C&&q&&C.d>2&&q[1]<.93&&SK.ISL[q[0]][4]!=='arena'&&!(q[0]===0&&bx>2&&bx<40);
+ if(!open)return;const C=CELL&&CELL[bz*LW+bx],q=LVL===9?SK.at(bx+.5,bz+.5):null,wild=C&&q&&C.d>2&&q[1]<.93&&SK.ISL[q[0]][4]!=='arena'&&!(q[0]===0&&!SK.garden(bx,bz))||!!q&&q[0]===21&&Math.hypot(bx+.5-120,bz+.5-492)>18&&q[1]<.93;
  // at the edge grass hangs over, so that you always see where the island ends
  if(t===70||t===75){const P=SK.pal.g;[[-1,0,0],[1,0,1],[0,-1,2],[0,1,3]].forEach(([a,b,j])=>{if(n[j])return;for(let u=0;u<6;u++){const X=a?x0+(a>0?6:-1):x0+u,Z=b?z0+(b>0?6:-1):z0+u,l=1+hx(X,Z,3)%5;for(let y=0;y<l;y++)put(v,X,y0+5-y,Z,y===0?P[3]:y===l-1?P[1]:P[2]);}});}
  if(t!==70)return;
@@ -8704,7 +8708,9 @@ SK.setup=()=>{const add=I=>{G.insts.push(I);return I;},gy=(x,z)=>groundAt(x,z,LH
  for(const [id,x,z,ry,s,w] of SK.PR){let y=gy(x*BS,z*BS);if(w===-1)y=24*BS-8;if(y<0)continue;const I=add(mkInst(id,x*BS,y,z*BS,ry,'Idle',{s,ig:1,far:/ship|mill|tower|wreck/.test(id)?1:0}));if(id==='si_sock')E.so.push(I);const r={si_mill:10,si_wreck:0,si_pole:3,si_col0:4,si_crate:7,si_rod:3}[id];if(r)E.tr.push({x0:I.x-r*s,x1:I.x+r*s,z0:I.z-r*s,z1:I.z+r*s,y0:y-2,y1:y+(id==='si_crate'?8:40)});if(id==='si_wreck')E.tr.push({x0:I.x-26,x1:I.x+24,z0:I.z-9,z1:I.z+10,y0:y-2,y1:y+13});if(id==='si_arch')for(const d of [-1,1]){const X=I.x+cs(ry)*d*20*s,Z=I.z-sn(ry)*d*20*s;E.tr.push({x0:X-4,x1:X+4,z0:Z-4,z1:Z+4,y0:y-2,y1:y+40});}if(id==='si_tower')for(let j=0;j<10;j++){const a=j*.628+.3,X=I.x+sn(a)*12,Z=I.z+cs(a)*12;if(Math.abs(wrapA(a-ry))<.5)continue;E.tr.push({x0:X-3.4,x1:X+3.4,z0:Z-3.4,z1:Z+3.4,y0:y-2,y1:y+34});}}
  for(const o of E.ti)if(o.ball)for(const a of [-1,1])o.post=1;
  // trees: wild places away from the way, mostly on the far side so they never hide the hero
- SK.ISL.forEach((s,i)=>{if(['arena','ridge','land'].includes(s[4]))return;const n=i===0?0:Math.round(s[3]*(s[4]==='orch'?1.5:s[4]==='storm'||s[4]==='scale'?.5:.8));let c=0;for(let j=0;j<160&&c<n;j++){const a=hx(j,i,5)%628/100,w=(.45+hx(i,j,6)%45/100)*s[3],x=Math.floor(s[0]+cs(a)*w)+.5,z=Math.floor(s[1]+sn(a)*w)+.5,C=CELL[Math.floor(z)*LW+Math.floor(x)],q=SK.at(x,z);if(!q||q[1]>.84||!C||C.d<2.8||(x-s[0])+(z-s[1])<(s[4]==='orch'?-9:-1))continue;const X=x*BS,Z=z*BS;if(SK.ROD.some(r=>Math.hypot(r[0]-x,r[1]-z)<3)||SK.PR.some(r=>Math.hypot(r[1]-x,r[2]-z)<(/mill|tower|wreck/.test(r[0])?5:3))||SK.RO.some(r=>Math.hypot(r[0][0]-x,r[0][1]-z)<4)||E.trees&&E.trees.some(t=>Math.hypot(t.x-X,t.z-Z)<17)||G.chests.some(h=>Math.hypot(h.x-X,h.z-Z)<14))continue;
+ {const H=SK.HAND.slice();for(let k=0;k<6;k++){const w=k*PI/3+SK.AW,a=(d,e)=>[120+cs(w)*d-sn(w)*e,492+sn(w)*d+cs(w)*e],near=cs(w)+sn(w)<-.5;if(near){H.push(['si_crate',...a(24.5,2),.8]);}else{H.push([['si_col0','si_tr1','si_col1','si_tr0','si_tr2','si_col0'][k],...a(25,0),.9],[k%2?'si_col1':'si_tr2',...a(23,3.4),.8]);}}
+  for(const [id,x,z,s] of H){const X=x*BS,Z=z*BS,y=gy(X,Z);if(y<0)continue;const I=add(mkInst(id,X,y-.5,Z,hx(x|0,z|0)%6,'Idle',{s,ig:1,far:z>400?1:0}));if(/_tr/.test(id))(E.trees=E.trees||[]).push(I);const r=/_tr/.test(id)?1.6:id==='si_crate'?5.6:4*s;E.tr.push({x0:X-r,x1:X+r,z0:Z-r,z1:Z+r,y0:y-2,y1:y+(id==='si_crate'?8:22)});}}
+ SK.ISL.forEach((s,i)=>{if(['arena','ridge','land'].includes(s[4]))return;const n=i===0?0:Math.round(s[3]*(s[4]==='orch'?1.5:s[4]==='storm'||s[4]==='scale'?.5:.8));let c=0;for(let j=0;j<160&&c<n;j++){const a=hx(j,i,5)%628/100,w=(.45+hx(i,j,6)%45/100)*s[3],x=Math.floor(s[0]+cs(a)*w)+.5,z=Math.floor(s[1]+sn(a)*w)+.5,C=CELL[Math.floor(z)*LW+Math.floor(x)],q=SK.at(x,z);if(!q||q[1]>.84||!C||C.d<2.8||(x-s[0])+(z-s[1])<(s[4]==='orch'?-9:-1))continue;const X=x*BS,Z=z*BS;if(SK.ROD.some(r=>Math.hypot(r[0]-x,r[1]-z)<3)||SK.PR.some(r=>Math.hypot(r[1]-x,r[2]-z)<(/mill|tower|wreck/.test(r[0])?5:3))||SK.open9(x,z)||SK.RO.some(r=>Math.hypot(r[0][0]-x,r[0][1]-z)<4)||E.trees&&E.trees.some(t=>Math.hypot(t.x-X,t.z-Z)<17)||G.chests.some(h=>Math.hypot(h.x-X,h.z-Z)<14))continue;
    const k=s[4]==='orch'?(j%4?3:2):s[4]==='storm'||s[4]==='rods'?4:s[4]==='cliff'||s[4]==='field'?0:[1,2,0,1][hx(i,c)%4],I=add(mkInst('si_tr'+k,X,gy(X,Z)-.5,Z,hx(j,i)%6,'Idle',{s:.8+hx(j,c)%4*.09,ig:1}));(E.trees=E.trees||[]).push(I);E.tr.push({x0:X-1.6,x1:X+1.6,z0:Z-1.6,z1:Z+1.6,y0:I.y,y1:I.y+20});c++;}});
  // clouds far below
  for(let i=0;i<46;i++){const x=(hx(i,1)%200-10)*BS,z=(hx(i,2)%540-10)*BS;E.cl=E.cl||[];E.cl.push(add(mkInst('si_cloud'+i%3,x,-60-hx(i,3)%50,z,hx(i,4)%6,'Idle',{s:1.6+hx(i,5)%8*.2,far:1,ig:1,v:3+hx(i,6)%4})));}
@@ -8716,6 +8722,8 @@ SK.setup=()=>{const add=I=>{G.insts.push(I);return I;},gy=(x,z)=>groundAt(x,z,LH
 SK.rp=(o,u)=>[o.a[0]+(o.b[0]-o.a[0])*u,o.a[2]+(o.b[2]-o.a[2])*u-sn(u*PI)*o.L*.035,o.a[1]+(o.b[1]-o.a[1])*u];
 SK.late=()=>{const E=G.sk;G.dyn=G.dyn||[];for(const o of E.fe)G.dyn.push(...o.bx);for(const o of E.ti)G.dyn.push(o.b);for(const o of E.br)G.dyn.push(...o.bx);G.dyn.push(...E.bt.bx,...E.lift.bx,...E.tr);};
 // a flying island: waits, flies, waits. Gives back how far it moved
+// places where somebody lands or jumps off stay free of trees
+SK.open9=(x,z)=>{const n=(a,b,r)=>Math.hypot(a-x,b-z)<r;return SK.FE.some(f=>n(f[2][0],f[2][1],f[1]/6+4.5)||n(f[3][0],f[3][1],f[1]/6+4.5))||SK.TI.some(t=>n(t[1],t[2],t[4]/6+4))||SK.BR.some(b=>n(b[0],b[1],5))||n(SK.BT[0],SK.BT[1],10)||SK.RO.some(r=>n(r[1][0],r[1][1],6))||SK.UP.some(u=>n(u[0],u[1],5));};
 SK.fly=(o,d)=>{o.t+=d;const u=(o.t/o.T)%1,k=u<.14?0:u<.5?ease((u-.14)/.36):u<.64?1:1-ease((u-.64)/.36),x=(o.a[0]+(o.b[0]-o.a[0])*k)*BS,z=(o.a[1]+(o.b[1]-o.a[1])*k)*BS,y=(o.a[2]+(o.b[2]-o.a[2])*k)*BS+sn(o.t*.8)*.5,D=[x-o.x,y-o.y,z-o.z];Object.assign(o,{x,y,z});for(const b of o.bx)Object.assign(b,{x0:x-b.hw,x1:x+b.hw,z0:z-b.hl,z1:z+b.hl,y0:y-5,y1:y+1});const vx=d?D[0]/d:0,vz=d?D[2]/d:0;o.lx=(o.lx||0)+(vz*.0016-(o.lx||0))*Math.min(1,d*2);o.lz=(o.lz||0)+(-vx*.0016-(o.lz||0))*Math.min(1,d*2);Object.assign(o.I,{x,y,z,tx:o.lx,tz:o.lz});return D;};
 SK.tip=(k,t,n=2.6)=>{const T=G.sk.tips;if(!T[k]){T[k]=1;toast(t,n);}};
 SK.snd=(x,z,id,v)=>{sndAt(x,z);sfx(id,v);sndAt();};
@@ -8730,15 +8738,15 @@ SK.pre=d=>{const E=G.sk,p=G.p;if(!E)return;E.t+=d;E.cd=Math.max(0,E.cd-d);const 
  // the great scale: three stones are as heavy as a hero
  {const L=E.lift,me=on&&L.bx.includes(on),go=L.n>=3&&(me||L.y>L.y0+2&&Math.hypot(p.x-L.x,p.z-L.z)<70&&p.y>L.y1-14),to=go?L.y1:L.y0,v=clamp((to-L.y)*1.6,-26,26),D=v*d;L.y+=D;if(me)p.y+=D;for(const b of L.bx){b.y1=L.y;b.y0=L.y-4;}L.I.y=L.y;L.A.y=L.y0+18-(L.n*3.4)-(L.y-L.y0)*.25;if(me&&L.n<3&&!E.tips.sc)SK.tip('sc','Too light on the other side! It needs three weight stones.',3);for(const s of E.st)if(s.s===2){s.y=L.A.y+.5;s.I.y=s.y;}}
  // slide ropes
- const jump=IN.jumpP;if(E.on){const o=E.on.o,R1=E.on;R1.v+=(82-R1.v)*Math.min(1,d*1.6);R1.s+=R1.v*d/o.L;const q=SK.rp(o,Math.min(1,R1.s));if(R1.s>=1||jump){E.on=null;E.cd=.35;E.last=o;p.vx=sn(o.ry)*52;p.vz=cs(o.ry)*52;p.vy=jump?64:46;p.jumps=1;p.coyote=0;p.buf=0;p.ground=false;p.leap=.9;p.cut=true;IN.jumpP=false;sfx('step',.5);}else{Object.assign(p,{x:q[0],y:q[1]-16.5,z:q[2],vx:0,vy:0,vz:0,ry:o.ry,roll:0,atk:null});p.inv=Math.max(p.inv,.12);p.jumps=1;o.P.x=q[0];o.P.y=q[1];o.P.z=q[2];if(Math.random()<d*40)burst(q[0],q[1],q[2],[1,.85,.5],1,16,.9,60);R1.n=(R1.n||0)-d;if(R1.n<=0){R1.n=.16;SK.snd(q[0],q[2],'ratch',.3);}}}
+ const jump=IN.jumpP;if(E.on){const o=E.on.o,R1=E.on;R1.v+=(82-R1.v)*Math.min(1,d*1.6);R1.s+=R1.v*d/o.L;const q=SK.rp(o,Math.min(1,R1.s));if(R1.s>=1||jump){E.on=null;E.cd=.35;E.last=o;p.vx=sn(o.ry)*52;p.vz=cs(o.ry)*52;p.vy=jump?64:46;p.jumps=1;p.coyote=0;p.buf=0;p.ground=false;p.leap=.9;p.cut=true;IN.jumpP=false;sfx('step',.5);}else{R1.k=Math.min(1,(R1.k||0)+d/.22);const f=R1.k*R1.k*(3-2*R1.k),F=R1.from;Object.assign(p,{x:F[0]+(q[0]-F[0])*f,y:F[1]+(q[1]-16.5-F[1])*f,z:F[2]+(q[2]-F[2])*f,vx:0,vy:0,vz:0,ry:o.ry,roll:0,atk:null});p.inv=Math.max(p.inv,.12);p.jumps=1;o.P.x=q[0];o.P.y=q[1];o.P.z=q[2];if(Math.random()<d*40)burst(q[0],q[1],q[2],[1,.85,.5],1,16,.9,60);R1.n=(R1.n||0)-d;if(R1.n<=0){R1.n=.16;SK.snd(q[0],q[2],'ratch',.3);}}}
  for(const o of E.ro)if(!(E.on&&E.on.o===o)&&!(o.hold>0)){const I=o.P,k=Math.min(1,d*3);I.x+=(o.a[0]-I.x)*k;I.y+=(o.a[2]-I.y)*k;I.z+=(o.a[1]-I.z)*k;}};
 // the nearest place on a rope that the hands can reach
 SK.grab=()=>{const E=G.sk,p=G.p;for(const o of E.ro){if(E.cd>0&&E.last===o)continue;const dx=o.b[0]-o.a[0],dz=o.b[1]-o.a[1],u=clamp(((p.x-o.a[0])*dx+(p.z-o.a[1])*dz)/(o.L*o.L),0,.9),q=SK.rp(o,u),D=Math.hypot(p.x-q[0],p.z-q[2]),h=q[1]-p.y;if(D<(p.ground?19:10)&&h>(p.ground?8:4)&&h<(p.ground?37:30)&&u<(p.ground?.3:.9))return {o,u};}return null;};
-SK.hang=(o,u)=>{const E=G.sk,p=G.p;E.on={o,s:u,v:Math.max(30,p.hs||0)};p.ground=false;p.hk=null;p.atk=null;sfx('clank',.5);SK.tip('ro','Jump to let go!');};
+SK.hang=(o,u)=>{const E=G.sk,p=G.p;E.on={o,s:u,v:Math.max(30,p.hs||0),from:[p.x,p.y,p.z]};p.ground=false;p.hk=null;p.atk=null;sfx('clank',.5);SK.tip('ro','Jump to let go!');};
 SK.post=(d,struck)=>{const E=G.sk,p=G.p;if(!E)return null;const near=(q,r)=>Math.hypot(q.x-p.x,q.z-p.z)<r;let ask=null;
  // safe ground to come back to, and falling
  if(p.ground&&!p.onDyn&&!E.on){const y=p.y+2;if([[5,0],[-5,0],[0,5],[0,-5],[0,0]].every(([a,b])=>Math.abs(groundAt(p.x+a,p.z+b,y)-p.y)<4)){E.safe={x:p.x,y:p.y,z:p.z};G.fp=E.safe;}}
- const ref=p.onDyn?p.y:E.safe?E.safe.y:p.y;if(!E.on&&p.y<Math.min(ref,E.low??ref)-78){p.y=-71;E.low=null;}if(p.ground)E.low=p.y;
+ const ref=p.onDyn?p.y:E.safe?E.safe.y:p.y;if(!E.on&&p.y<Math.min(ref,E.low??ref)-78){p.y=-71;E.low=null;}if(p.ground||E.on)E.low=p.y;
  // ropes: catch one in the air, or E on the ground
  if(!E.on&&!p.ground&&E.cd<=0&&!p.hk){const g=SK.grab();if(g&&p.vy<40)SK.hang(g.o,g.u);}else if(!E.on&&p.ground){const g=SK.grab();if(g)ask={t:'Slide down the rope',f:()=>SK.hang(g.o,g.u)};}
  // rising wind
